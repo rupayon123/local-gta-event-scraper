@@ -6,10 +6,12 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Choose which GTA events to hear about and get new matches by email.">
   <title>Email alerts | Local GTA Event Scraper</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="event-type-icons.css">
   <link rel="stylesheet" href="alerts.css">
   <script type="module" src="alerts.js"></script>
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <a class="skip-link" href="#alerts-main">Skip to email alerts</a>
@@ -26,6 +28,7 @@
         <a href="how-to.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .1c0 1.7-2.5 2.1-2.5 3.9m0 3h.01"/></svg><span>How to</span></a>
         <a href="alerts.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4 2 5 2 6H4c0-1 2-2 2-6Zm4 9a2 2 0 0 0 4 0"/></svg><span>Alerts</span></a>
       </nav>
+      <div id="theme-switch"></div>
     </div>
   </header>
 
@@ -58,12 +61,16 @@
           <label class="alert-field">
             <span>Region</span>
             <select id="region" name="region">
-              <option value="">All GTA</option>
+              <option value="">All areas</option>
+              <option value="GTA">GTA only</option>
               <option value="Toronto">Toronto</option>
               <option value="Durham">Durham</option>
               <option value="York">York</option>
               <option value="Peel">Peel</option>
               <option value="Halton">Halton</option>
+              <option value="Waterloo">Waterloo</option>
+              <option value="Hamilton">Hamilton</option>
+              <option value="Guelph">Guelph</option>
             </select>
           </label>
           <label class="alert-field">
@@ -112,7 +119,7 @@
             <select id="alert-campus" name="campus" aria-describedby="campus-help">
               <option value="">All listings</option>
             </select>
-            <p id="campus-help" class="alert-help">Choose a school to include frosh, orientation and other campus events. Switch back to Opportunities for ways to participate.</p>
+            <p id="campus-help" class="alert-help">Choose one school, show only campus events or exclude them. Select Opportunities to focus on ways to participate.</p>
           </div>
           <div class="alert-field alert-wide">
             <label for="min-lead">Minimum planning time</label>
@@ -148,7 +155,7 @@
           <h3 id="alert-review-title">Selected settings</h3>
           <dl id="alert-settings">
             <div><dt>Events</dt><dd id="review-events">Opportunities · All types</dd></div>
-            <div><dt>Where and when</dt><dd id="review-window">All GTA · Any date</dd></div>
+            <div><dt>Where and when</dt><dd id="review-window">All areas · Any date</dd></div>
             <div id="review-narrowing" hidden><dt>Other filters</dt><dd id="review-filters"></dd></div>
             <div><dt>Schedule</dt><dd id="review-schedule">Daily</dd></div>
           </dl>

@@ -822,6 +822,32 @@
       "municipality": "Mississauga",
       "campus": "University of Toronto",
       "checkedAt": "2026-12-22T18:53:39+00:00"
+    },
+    {
+      "id": "ccnm-tour",
+      "name": "Discover CCNM Toronto",
+      "campus": "Canadian College of Naturopathic Medicine",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "url": "https://ccnm.edu/future-students/discover-ccnm-campus-tour",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "checkedAt": "2026-12-22T19:24:25+00:00",
+      "descriptionAllowed": true
+    },
+    {
+      "id": "ccnm-health-fair",
+      "name": "CCNM Health Fair",
+      "campus": "Canadian College of Naturopathic Medicine",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "url": "https://ccnm.edu/support-ccnm/health-fair",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "checkedAt": "2026-12-22T19:24:25+00:00",
+      "descriptionAllowed": true
     }
   ],
   "events": [
@@ -4702,6 +4728,73 @@
           "url": "https://www.utm.utoronto.ca/utm-engage/about-us/contact-us"
         }
       ]
+    },
+    {
+      "campus": "Canadian College of Naturopathic Medicine",
+      "municipality": "Toronto",
+      "venue": "1255 Sheppard Avenue East",
+      "region": "Toronto",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "contacts": [
+        {
+          "name": "Canadian College of Naturopathic Medicine",
+          "role": "Campus tours",
+          "email": "info@ccnm.edu",
+          "phone": "1-888-919-1445",
+          "url": "https://ccnm.edu/future-students/discover-ccnm-campus-tour"
+        }
+      ],
+      "title": "Discover CCNM Toronto Campus Tour",
+      "start": "2027-01-15T13:00:00-05:00",
+      "url": "https://ccnm.edu/future-students/discover-ccnm-campus-tour",
+      "category": "learning",
+      "end": "2027-01-15T15:00:00-05:00",
+      "source": "ccnm-tour",
+      "allDay": false,
+      "price": "unknown"
+    },
+    {
+      "campus": "Canadian College of Naturopathic Medicine",
+      "municipality": "Toronto",
+      "venue": "1255 Sheppard Avenue East",
+      "region": "Toronto",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "contacts": [
+        {
+          "name": "Canadian College of Naturopathic Medicine",
+          "role": "Toronto fair inquiries",
+          "email": "kclaney@ccnm.edu",
+          "phone": "416-498-1255",
+          "url": "https://ccnm.edu/support-ccnm/health-fair"
+        },
+        {
+          "name": "CCNM",
+          "role": "General information",
+          "email": "info@ccnm.edu",
+          "phone": "1-888-919-1445",
+          "url": "https://ccnm.edu/support-ccnm/health-fair"
+        }
+      ],
+      "title": "CCNM Toronto Health Fair",
+      "start": "2027-01-20T09:30:00-05:00",
+      "url": "https://ccnm.edu/support-ccnm/health-fair",
+      "category": "learning",
+      "end": "2027-01-20T15:00:00-05:00",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Exhibitor registration",
+        "actionUrl": "https://ccnm.edu/support-ccnm/health-fair/toronto-exhibitor-registration-health-fair-2027",
+        "detail": "Exhibit at the Toronto health fair. Review the booth fees and confirm availability with CCNM."
+      },
+      "source": "ccnm-health-fair",
+      "allDay": false,
+      "price": "unknown",
+      "description": "CCNM invites exhibitors to meet students, interns and faculty at its Toronto campus. Booth fees apply."
     }
   ]
 }

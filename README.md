@@ -2,6 +2,8 @@
 
 The welcome page opens a separate explorer for upcoming GTA outreach, exhibit and partnership leads. Filter by region, date, admission, access details, minimum notice, and discovery channel. Interests cover audiences and themes, from first responders to winter holidays. Opportunity types describe ways to participate, such as sponsoring or exhibiting. Choices within either group match any selection, and the groups narrow one another. Follow the organizer’s exhibitor, vendor, sponsorship, or event link to check fit and capacity. Open **Calendar** to browse upcoming events on scrollable month grids.
 
+Saved events can be sorted, manually reordered and exported locally to Excel, Word, CSV, iCalendar, JSON or text. Use the PDF option to open the print dialog. Choose Save as PDF there.
+
 The collector checks [public calendars and organizer announcement feeds](config/sources.json) daily and looks for matching titles such as cultural festivals, seasonal markets and technology expos. Most feeds use a rolling 90-day window. Selected venue calendars look further ahead. [Dated organizer listings](config/opportunities.json) add longer-range opportunities with individually reviewed event links and participation details. An organizer link is a route to inquire or apply. Eligibility and open space vary. Curated listings age out after their dates, while scheduled scans continue discovering new listings from connected sources.
 
 Social discovery checks Luma calendars and selected public Bluesky organizer feeds. A Bluesky listing needs a dated, local event page. The [Togather](https://togather.foundation/) Toronto API, currently in staging, adds public CC0 listings linking to Meetup, Facebook, Eventbrite and event organizers. City of Toronto submissions can include organizer Instagram and Facebook profiles as contacts. The social filter requires a discovery platform. A profile alone does not qualify. The service does not monitor private posts, private groups or logged-in feeds.
@@ -10,7 +12,7 @@ Social discovery checks Luma calendars and selected public Bluesky organizer fee
 
 [Campus events](https://local-gta-event-scraper.pages.dev/explore?mode=calendar&campus=all) come from university, college and student union calendars or reviewed institutional listings. Choose one school or all campuses. Frosh & orientation includes welcome activities when dates are published. Post-secondary students also covers off-campus events aimed at students. A campus listing does not imply public admission or open sponsorship.
 
-The calendar serves Toronto, Durham, York, Peel, and Halton. It retains upcoming listings during temporary source outages and reports the source’s last successful refresh. Price and accessibility filters depend on organizer information.
+The calendar covers Toronto, Durham, York, Peel and Halton, plus nearby campuses in Waterloo Region, Hamilton and Guelph. Use GTA only to keep the original five regions. Exclude campuses removes institutional calendars but keeps other events aimed at students. It retains upcoming listings during temporary source outages and reports the source’s last successful refresh. Price and accessibility filters depend on organizer information.
 
 ## Run locally
 
@@ -37,7 +39,9 @@ npx --yes wrangler@4.177.0 deploy --dry-run
 
 ## Daily refresh
 
-GitHub Actions runs at 10:23 UTC daily, on relevant changes to `main`, and on manual dispatch via **Actions → Refresh GTA events → Run workflow**. Allow the workflow to commit the generated JSON files to the default branch. These snapshots contain public event data. Keep subscriber data in D1 and secrets in Cloudflare's secret store.
+GitHub Actions runs at 10:23 UTC daily, with recovery runs at 12:37 and 13:41 UTC to recheck only calendars missing a successful Toronto-day result. The full refresh also runs on relevant changes to `main`, and on manual dispatch via **Actions → Refresh GTA events → Run workflow**. Allow the workflow to commit the generated JSON files to the default branch. These snapshots contain public event data. Keep subscriber data in D1 and secrets in Cloudflare's secret store.
+
+For a Credit Valley feed outage, the collector checks the In The Hills venue calendar. For Halton Region, the official event sitemap and event pages provide another source. TCCSA centres share a paginated official calendar and allow up to 45 seconds per request. If all routes for a calendar fail, its last successful date stays unchanged and the page discloses earlier or unavailable listings.
 
 A successful run advances the snapshot timestamp and commits the refreshed data. When every source fails, the run stops before publication, preserving the prior data. GitHub may delay schedules and disables scheduled workflows in public repositories after 60 days of inactivity. [Schedule documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 

@@ -7,9 +7,12 @@
   <meta name="theme-color" content="#ffffff">
   <title>Explore GTA events | Local GTA Event Scraper</title>
   <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="event-type-icons.css">
+  <link rel="stylesheet" href="pagination.css">
   <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <a class="skip-link" href="#explore">Skip to event finder</a>
@@ -26,6 +29,7 @@
         <a href="how-to.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .1c0 1.7-2.5 2.1-2.5 3.9m0 3h.01"/></svg><span>How to</span></a>
         <a href="alerts.html" data-alerts-link><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4 2 5 2 6H4c0-1 2-2 2-6Zm4 9a2 2 0 0 0 4 0"/></svg><span>Alerts</span></a>
       </nav>
+      <div id="theme-switch"></div>
     </div>
   </header>
 
@@ -34,7 +38,7 @@
       <header class="explore-head">
         <div>
           <h1 id="explore-title">Explore GTA events</h1>
-          <p>Toronto, Durham, York, Peel, and Halton</p>
+          <p>The GTA and nearby university and college campuses</p>
         </div>
         <fieldset id="view-mode" class="segmented">
           <legend class="sr-only">Listing view</legend>
@@ -61,12 +65,16 @@
           <label>
             <span>Region</span>
             <select id="region" name="region">
-              <option value="">All GTA</option>
+              <option value="">All areas</option>
+              <option value="GTA">GTA only</option>
               <option value="Toronto">Toronto</option>
               <option value="Durham">Durham</option>
               <option value="York">York</option>
               <option value="Peel">Peel</option>
               <option value="Halton">Halton</option>
+              <option value="Waterloo">Waterloo</option>
+              <option value="Hamilton">Hamilton</option>
+              <option value="Guelph">Guelph</option>
             </select>
           </label>
           <label>
@@ -151,14 +159,45 @@
             <h2 id="result-title">Upcoming opportunities</h2>
             <p id="result-count" role="status" aria-live="polite">Loading listings…</p>
           </div>
-          <div id="freshness" class="freshness" hidden></div>
+          <div class="results-options">
+            <div id="freshness" class="freshness" hidden></div>
+            <div class="page-options" id="page-options" hidden>
+              <label class="page-size">Per page
+                <select id="page-size" aria-label="Listings per page" aria-controls="event-list"></select>
+              </label>
+              <nav id="page-stepper" class="page-stepper" aria-label="Browse results">
+                <button type="button" data-step="-1" aria-label="Previous page" aria-controls="event-list">
+                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m12.5 5-5 5 5 5"/></svg>
+                </button>
+                <span id="page-position"></span>
+                <button type="button" data-step="1" aria-label="Next page" aria-controls="event-list">
+                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7.5 5 5 5-5 5"/></svg>
+                </button>
+              </nav>
+            </div>
+          </div>
         </div>
         <p id="feed-warning" class="notice" hidden></p>
         <p id="card-action-status" class="sr-only" role="status" aria-live="polite"></p>
         <div id="event-list" class="event-grid" aria-busy="true"></div>
         <div id="feed-message" class="empty" hidden></div>
         <div id="pagination" class="pagination" hidden>
-          <button id="show-more" class="outline-button" type="button">Show more events <span aria-hidden="true">↓</span></button>
+          <nav class="page-links" aria-label="Result pages">
+            <button type="button" data-step="-1" aria-label="Previous page" aria-controls="event-list">
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m12.5 5-5 5 5 5"/></svg>
+              <span>Previous</span>
+            </button>
+            <div id="page-links"></div>
+            <button type="button" data-step="1" aria-label="Next page" aria-controls="event-list">
+              <span>Next</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7.5 5 5 5-5 5"/></svg>
+            </button>
+          </nav>
+          <form id="page-jump" class="page-jump" hidden>
+            <label>Go to page <input id="page-number" type="text" inputmode="numeric" pattern="[0-9]+" required aria-describedby="page-limit"></label>
+            <span id="page-limit"></span>
+            <button type="submit" aria-label="Go to entered page" aria-controls="event-list">Go</button>
+          </form>
         </div>
         <noscript><p class="notice">Enable JavaScript to browse and filter upcoming events.</p></noscript>
       </section>

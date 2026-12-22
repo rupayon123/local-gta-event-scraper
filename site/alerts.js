@@ -1,5 +1,5 @@
 import { focusControls } from './focus-controls.js';
-import { populateCampuses, matchesCampus } from './campus.js';
+import { populateCampuses, matchesCampus, matchesRegion, campusLabel } from './campus.js';
 import { FOCUS_LABELS, matchesFocus, extraKeywords, matchesOpportunity, EVENT_FORMATS } from './event-focus.js';
 import { dateKey, formatEventBrief, safeWebUrl } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
@@ -217,7 +217,7 @@ function previewMatches(events, filters, now) {
     if (!matchesFocus(event, filters.focus)) return false;
     if (!matchesCampus(event, filters.campus)) return false;
     if (filters.social && !event.discoveryPlatform) return false;
-    if (filters.regions.length && !filters.regions.includes(event.region)) return false;
+    if (filters.regions.length && !filters.regions.some(region => matchesRegion(event, region))) return false;
     if (filters.categories.length && !filters.categories.includes(event.category)) return false;
     if (filters.price !== 'all' && filters.price !== (event.price || 'unknown')) return false;
 
@@ -245,7 +245,7 @@ function describeSettings(filters) {
   const eventType = filters.mode === 'calendar' ? category.selectedOptions[0].label
     : filters.opportunityTypes.map((type) => typeLabels.get(type)).join(', ') || 'All types';
   const area = fields.namedItem('region').selectedOptions[0].label;
-  const school = filters.campus === 'all' ? 'All campuses' : filters.campus;
+  const school = campusLabel(filters.campus);
   const dates = fields.namedItem('date').selectedOptions[0].label;
   const admission = fields.namedItem('price').selectedOptions[0].label;
   const refinements = [
@@ -334,7 +334,7 @@ form.addEventListener('input', (event) => {
 });
 form.addEventListener('change', (event) => {
   if (!event.target.name || event.target === email) return;
-  if ((event.target === campus && campus.value) ||
+  if ((event.target === campus && campus.value && campus.value !== 'exclude') ||
       (event.target.value === 'orientation' && event.target.checked)) {
     fields.namedItem('mode').value = 'calendar';
     selectMode();

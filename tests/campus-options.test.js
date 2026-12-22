@@ -25,3 +25,15 @@ test('campus affiliation, student audiences and Frosh filter independently', () 
   assert.equal(matchesFocus(student, ['orientation']), false);
   assert.equal(matchesCampus(orientation, 'York University'), false);
 });
+
+test('exclude campuses hides only institutional events and GTA only excludes nearby cities', async () => {
+  const {matchesRegion, campusLabel} = await import('../site/campus.js');
+  const campus = {campus:'University of Waterloo',region:'Waterloo'};
+  assert.ok(validCampus('exclude'));
+  assert.equal(campusLabel('exclude'), 'Exclude campuses');
+  assert.ok(matchesCampus({audiences:['post-secondary students']}, 'exclude'));
+  assert.equal(matchesCampus(campus,'exclude'),false);
+  assert.equal(matchesRegion(campus,'GTA'),false);
+  assert.ok(matchesRegion(campus, 'Waterloo'));
+  assert.ok(matchesRegion({region:'York'}, 'GTA'));
+});

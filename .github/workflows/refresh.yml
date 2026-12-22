@@ -3,6 +3,9 @@ name: Refresh GTA events
 on:
   schedule:
     - cron: '23 10 * * *'
+    # Independent recovery runs only contact publishers that still need today's check.
+    - cron: '37 12 * * *'
+    - cron: '41 13 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -62,7 +65,14 @@ jobs:
           node --test
 
       - name: Refresh event data
-        run: python scripts/refresh.py
+        env:
+          RETRY_MISSED: ${{ github.event_name == 'schedule' && github.event.schedule != '23 10 * * *' }}
+        run: |
+          if [ "$RETRY_MISSED" = "true" ]; then
+            python scripts/refresh.py --retry-missed
+          else
+            python scripts/refresh.py
+          fi
 
       - name: Commit the refreshed snapshot
         run: |

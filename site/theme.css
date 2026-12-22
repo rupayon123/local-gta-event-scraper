@@ -1,0 +1,210 @@
+/* A separate appearance control beside the main navigation. */
+.masthead { column-gap: .7rem; }
+.masthead .site-nav { margin-inline-start: auto; }
+#theme-switch {
+  position: relative;
+  flex: none;
+  width: 7.35rem;
+  min-height: calc(44px + .4rem + 2px);
+}
+#theme-switch button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  gap: .45rem;
+  border: none;
+  border-radius: .72rem;
+  padding: .4rem .65rem;
+  background-color: transparent;
+  color: var(--ink);
+  font-size: .84rem;
+  font-weight: 630;
+}
+#theme-switch svg { flex: none; }
+#theme-switch #theme-toggle {
+  justify-content: center;
+  min-height: inherit;
+  border-radius: 99px;
+  border: 1px solid #e7e7e7;
+  background-color: #f3f3f3;
+}
+#theme-toggle::after {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: var(--chevron) center / contain no-repeat;
+}
+#theme-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+#theme-options {
+  position: absolute;
+  z-index: 8;
+  inset-block-start: calc(100% + .4rem);
+  inset-inline-end: 0;
+  width: 11rem;
+  max-width: calc(100vw - 2rem);
+  padding: .35rem;
+  background: var(--surface);
+  border-radius: 1.08rem;
+  border: 1px solid var(--rule);
+  box-shadow: 0 .6rem 2.1rem #0002;
+}
+#theme-options button { gap: .7rem; }
+#theme-options button svg:last-child { margin-inline-start: auto; width: 1.05rem; }
+#theme-options button[aria-pressed="false"] svg:last-child { visibility: hidden; }
+#theme-options button:focus-visible { outline-offset: -2px; }
+#theme-options button[aria-pressed="true"] { background-color: var(--accent-soft); }
+#theme-options button:hover, #theme-switch #theme-toggle:is(:hover, [aria-expanded="true"]) {
+  background-color: #e8e8e8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #theme-switch button { transition: background-color .15s ease, color .15s ease; }
+  #theme-toggle::after { transition: transform .18s ease; }
+  #theme-options:not([hidden]) { animation: theme-reveal .16s ease-out; }
+  @keyframes theme-reveal { from { opacity: 0; transform: translateY(-.2rem); } }
+}
+@media (max-width: 374px), (min-width: 781px) and (max-width: 64rem) {
+  #theme-switch { width: 44px; min-height: 44px; }
+  #theme-toggle span, #theme-toggle::after { display: none; }
+}
+@media (min-width: 375px) and (max-width: 780px) {
+  #theme-switch { width: 6.65rem; min-height: 44px; }
+  #theme-switch #theme-toggle { gap: .3rem; padding-inline: .42rem; }
+}
+@media (max-width: 56rem) {
+  .masthead .site-nav a { padding-inline: .6rem; }
+}
+@media (min-width: 781px) and (max-width: 52rem) {
+  .masthead .site-nav a svg { display: none; }
+  .masthead .site-nav a { padding-inline: .96rem; }
+}
+@media (max-width: 780px) {
+  .masthead { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .2rem .4rem; }
+  .masthead .brand { flex: 1 1 0; min-width: 0; white-space: normal; }
+  .masthead .site-nav { width: 100%; order: 1; }
+  .masthead .site-nav a { padding-inline: .38rem; }
+}
+@media (max-width: 355px) {
+  .masthead .site-nav a { padding-inline: .3rem; }
+}
+@media (forced-colors: active) {
+  #theme-switch #theme-toggle, #theme-options { border-color: ButtonText; }
+  #theme-options button[aria-pressed="true"] { outline: 1px solid Highlight; }
+}
+
+/* Use light text on charcoal surfaces. Keep the manga and calendar duration colours intact. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101012;
+  --surface: #1c1c1f;
+  --ink: #f6f6f7;
+  --soft-ink: #c1c1c8;
+  --rule: #414146;
+  --field: #83838b;
+  --accent: var(--ink);
+  --accent-strong: var(--ink);
+  --accent-soft: #303035;
+  --green: var(--ink);
+  --green-soft: #38383d;
+  --hover: #3c3c42;
+  --chip: #2c2c31;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d7d7dc' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4 4.5-4'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] :focus-visible:not(.calendar-span, .calendar-chip),
+[data-theme="dark"] .segmented :focus-visible + span { outline-color: var(--ink); }
+[data-theme="dark"] .skip-link { color: var(--paper); }
+[data-theme="dark"] .brand-mark { filter: invert(1); }
+[data-theme="dark"] :is(.site-nav, .segmented, .filters, .notice, .explore-alerts, .site-footer,
+  .saved-toolbar, .saved-item, .how-to-path:first-child, .how-to-skill-example, .alert-delivery),
+[data-theme="dark"] #theme-switch #theme-toggle {
+  border-color: var(--rule);
+  background-color: var(--surface);
+}
+[data-theme="dark"] :is(.masthead .site-nav a, .segmented span, .notice, .verified-contacts summary,
+  .event-focus .focus-more summary, .calendar-extra-events) { color: var(--ink); }
+[data-theme="dark"] .segmented :checked + span { background: #4a4a51; }
+[data-theme="dark"] :is(.secondary-button, .welcome-actions .secondary-button, .event-actions button) {
+  background-color: var(--chip);
+  border-color: var(--field);
+  color: var(--ink);
+}
+[data-theme="dark"] :is(.secondary-button:hover, .welcome-actions .secondary-button:hover,
+  .outline-button:hover, .event-actions button:hover, .masthead .site-nav a:hover,
+  .opportunity-picker .opportunity-choice:is(:hover, :focus-within), .how-to-overview a:hover,
+  .calendar-pill:hover, .calendar-icon-button:not(:disabled):hover, .calendar-toggle:hover, .calendar-date:hover),
+[data-theme="dark"] #theme-options button:hover,
+[data-theme="dark"] #theme-switch #theme-toggle:is(:hover, [aria-expanded="true"]) {
+  background-color: var(--hover);
+  color: var(--ink);
+}
+[data-theme="dark"] :is(.primary-button, .event-actions .save-event[aria-pressed="true"],
+  .masthead .site-nav a[aria-current="page"], .how-to-overview .how-to-overview-skill,
+  .calendar-date[aria-current="date"] .calendar-date-number) {
+  color: var(--paper);
+  background-color: var(--ink);
+  border-color: var(--ink);
+}
+[data-theme="dark"] :is(.primary-button:hover, .how-to-overview .how-to-overview-skill:hover) {
+  background-color: #dedee3;
+  color: var(--paper);
+}
+[data-theme="dark"] :is(.alert-field, .main-filters, .lead-fields, .saved-email, .calendar-filter-fields, .calendar-lead)
+  :is(input:not([type="checkbox"]), select),
+[data-theme="dark"] .opportunity-picker > summary {
+  background-color: var(--paper);
+  color: var(--ink);
+  border-color: var(--field);
+}
+[data-theme="dark"] .focus-options span { border-color: var(--field); }
+[data-theme="dark"] .focus-options :checked + span { color: var(--paper); border-color: var(--ink); }
+[data-theme="dark"] input::placeholder { color: #b0b0b8; opacity: 1; }
+[data-theme="dark"] :is(.event-planning, .action-feedback, .opportunity-detail, .alert-test-area .text-button:disabled) {
+  color: var(--soft-ink);
+}
+[data-theme="dark"] :is(.card-tags .price-tag, .feature-tag, .opportunity-info, .alert-review, .alert-delivery input:disabled) {
+  background-color: var(--chip);
+  color: var(--ink);
+}
+[data-theme="dark"] .alert-delivery .primary-button:disabled { color: var(--soft-ink); background: var(--chip); border-color: var(--rule); }
+[data-theme="dark"] #subscription-status[data-state="error"] { color: #ffa59f; }
+[data-theme="dark"] :is(.opportunity-picker-panel, #theme-options) { box-shadow: 0 .75rem 2rem #0007; }
+
+/* Event categories keep the same hue in both appearances. */
+[data-theme="dark"] span.event-type-badge {
+  --event-badge-background: #2b3441;
+  --event-badge-ink: #c6d5e7;
+}
+[data-theme="dark"] .event-type-badge[data-tone="violet"] { --event-badge-background: #3c2d50; --event-badge-ink: #dcc2ff; }
+[data-theme="dark"] .event-type-badge[data-tone="blue"] { --event-badge-background: #233b57; --event-badge-ink: #bad9ff; }
+[data-theme="dark"] .event-type-badge[data-tone="rose"] { --event-badge-background: #512a34; --event-badge-ink: #ffbcc9; }
+[data-theme="dark"] .event-type-badge[data-tone="amber"] { --event-badge-background: #473619; --event-badge-ink: #ffda91; }
+[data-theme="dark"] .event-type-badge[data-tone="teal"] { --event-badge-background: #1a403c; --event-badge-ink: #a5e9e4; }
+[data-theme="dark"] .event-type-badge[data-tone="orange"] { --event-badge-background: #4a3023; --event-badge-ink: #ffcaab; }
+[data-theme="dark"] .event-type-badge[data-tone="pink"] { --event-badge-background: #492440; --event-badge-ink: #ffc1ee; }
+[data-theme="dark"] .event-type-badge[data-tone="green"] { --event-badge-background: #273f21; --event-badge-ink: #c1e8b6; }
+
+[data-theme="dark"] .calendar-page {
+  --calendar-border: var(--rule);
+  --calendar-muted: var(--soft-ink);
+  background-color: var(--paper);
+}
+[data-theme="dark"] :is(.calendar-grid, .calendar-filter-panel, .calendar-tools, .calendar-dialog, .calendar-dialog-head) {
+  background-color: var(--surface);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+[data-theme="dark"] :is(.calendar-pill, .calendar-select, .calendar-icon-button, .calendar-toggle, .calendar-day-list li) {
+  background-color: var(--chip);
+  border-color: var(--field);
+  color: var(--ink);
+}
+[data-theme="dark"] .calendar-icon-button:disabled { color: var(--soft-ink); background: var(--surface); border-color: var(--rule); }
+[data-theme="dark"] .calendar-toggle input { accent-color: var(--ink); }
+[data-theme="dark"] :is(.calendar-weekdays, .calendar-date-preview, .calendar-count) { background: var(--accent-soft); color: var(--ink); }
+[data-theme="dark"] .calendar-date-preview.calendar-opportunity { background: var(--hover); }
+[data-theme="dark"] .calendar-date { color: var(--ink); }
+[data-theme="dark"] :is(.calendar-blank, .calendar-span-lanes) { background: var(--paper); border-color: var(--rule); }
+[data-theme="dark"] :is(.calendar-weekdays [role="columnheader"], .calendar-duration-key, .calendar-day-list p) {
+  color: var(--soft-ink);
+}
+[data-theme="dark"] dialog::backdrop { background: #000a; }

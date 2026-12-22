@@ -26,6 +26,7 @@ MAX_BYTES = 12 * 1024 * 1024
 MAX_ROWS = 12_000
 TIMEOUT_SECONDS = 15
 MAX_PAGES = 12
+CAMPUS_PARTNERS = {"utsc-welcome", "waterloo-university", "gta-campus", "waterloo-colleges", "hamilton-campus", "guelph-campus"}
 USER_AGENT = "AroundTheGTA-Events/1.0 (public events index)"
 CANCELLED = {"canceled", "cancelled", "postponed", "eventcancelled", "eventpostponed"}
 NON_EVENT_TITLE = re.compile(
@@ -140,8 +141,9 @@ def _load(url, json_data=None, *, allowed_hosts=None):
 
 
 def _read_response(opener, request):
-    deadline = time.monotonic() + TIMEOUT_SECONDS
-    with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+    timeout = 45 if urlsplit(request.full_url).hostname == "tccsa.on.ca" else TIMEOUT_SECONDS
+    deadline = time.monotonic() + timeout
+    with opener.open(request, timeout=timeout) as response:
         body = bytearray()
         while chunk := response.read1(128 * 1024):
             body.extend(chunk)
@@ -330,7 +332,11 @@ def _normalize(raw, source, base, window_start, window_end):
             event[key] = raw[key]
     if isinstance(raw.get("accessibility"), list):
         event["accessibility"] = [cleaned for value in raw["accessibility"] if (cleaned := clean_text(value, 80))][:14]
-    if source.get("kind") == "utsc-welcome" and isinstance(raw.get("opportunity"), dict):
+    if source.get("kind") in {"waterloo-university", "waterloo-colleges", "gta-campus", "hamilton-campus"}:
+        for key in ("audiences", "interests"):
+            if isinstance(raw.get(key), list):
+                event[key] = raw[key]
+    if source.get("kind") in CAMPUS_PARTNERS and isinstance(raw.get("opportunity"), dict):
         event["opportunity"] = raw["opportunity"]
     if isinstance(raw.get("contacts"), list):
         event["contacts"] = raw["contacts"][:8]
@@ -560,6 +566,7 @@ def _tribe_rows(source, window_start, window_end):
                 "price": price,
                 "status": item.get("event_status"),
                 "online": _truth(item.get("virtual")) or _truth(item.get("virtual_event")),
+                "_categoryIds": [str(category.get("id")) for category in categories if isinstance(category, dict)],
                 "tags": [category.get("name") for category in categories if isinstance(category, dict)],
             }
         total_pages = data.get("total_pages")
@@ -767,6 +774,27 @@ def fetch_source(source, window_start, window_end):
         rows = _tribe_rows(source, window_start, window_end)
     elif kind == "jsonld":
         rows = _jsonld_rows(source)
+    elif kind == "guelph-campus":
+        from guelph_campus import guelph_rows
+        rows = guelph_rows(source, window_start, window_end, _load)
+    elif kind == "halton-calendar":
+        from halton_calendar import halton_rows
+        rows = halton_rows(source, window_start, window_end, _load)
+    elif kind == "waterloo-university":
+        from waterloo_uni import waterloo_rows
+        rows = waterloo_rows(source, window_start, window_end, _load)
+    elif kind == "waterloo-colleges":
+        from waterloo_colleges import waterloo_college_rows
+        rows = waterloo_college_rows(source, window_start, window_end, _load)
+    elif kind == "gta-campus":
+        from gta_campuses import gta_rows
+        rows = gta_rows(source, window_start, window_end, _load)
+    elif kind == "hamilton-campus":
+        from hamilton_campus import hamilton_rows
+        rows = hamilton_rows(source, window_start, window_end, _load)
+    elif kind == "tccsa":
+        from tccsa_feed import tccsa_rows
+        rows = tccsa_rows(source, window_start, window_end, _tribe_rows)
     elif kind == "utsc-welcome":
         from utsc_source import utsc_rows
         rows = utsc_rows(source, _load)

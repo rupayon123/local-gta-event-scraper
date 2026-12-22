@@ -1,4 +1,5 @@
-import { populateCampuses, matchesCampus } from './campus.js';
+import { pageSizes, readPaging, writePaging, pageBounds, pageLinks } from './pagination.js';
+import { populateCampuses, matchesCampus, matchesRegion } from './campus.js';
 import { focusControls } from './focus-controls.js';
 import { eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity, EVENT_FORMATS } from './event-focus.js';
 import { copyEvent, eventPlace, leadTimeLabel, publicContacts, savedIds, savedStorageKey, toggleSaved } from './event-tools.js';
@@ -35,12 +36,14 @@ const cardActionStatus = $('#card-action-status');
 const freshness = $('#freshness');
 const warning = $('#feed-warning');
 const pagination = $('#pagination');
-const more = $('#show-more');
+const pageSize = $('#page-size');
+for (const size of pageSizes) pageSize.add(new Option(String(size), String(size)));
+const pageNumber = $('#page-number');
+const compactPages = window.matchMedia('(max-width: 580px)');
 const calendarLink = document.querySelector('a[href="calendar.html"]');
 const alertLinks = document.querySelectorAll('[data-alerts-link]');
 const timezone = 'America/Toronto';
 const dayMs = 86400000;
-const pageSize = 18;
 const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
 const basicDate = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
 const tileMonth = new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', month: 'short' });
@@ -62,7 +65,8 @@ const social = $('#social');
 const switches = [accessibility, seasonal, social];
 let feed = null;
 let records = [];
-let visible = pageSize;
+let page = 1;
+let pages = 1;
 let searchTimer;
 
 function key(date = new Date()) {
@@ -179,6 +183,9 @@ function setLead(value) {
 
 function stateFromUrl() {
   const values = new URLSearchParams(window.location.search);
+  const paging = readPaging(values);
+  page = paging.page;
+  pageSize.value = String(paging.size);
   interests.restore(values);
   query.value = (values.get(query.name) || '').slice(0, query.maxLength);
   for (const field of fields) {
@@ -221,9 +228,15 @@ function writeFilterParams(params) {
   }
 }
 
-function stateToUrl() {
+function listingsUrl(target = page) {
   const url = new URL(window.location.href);
   writeFilterParams(url.searchParams);
+  writePaging(url.searchParams, target, Number(pageSize.value));
+  return url;
+}
+
+function stateToUrl() {
+  const url = listingsUrl();
   if (url.href !== window.location.href) history.replaceState(null, '', url);
 }
 
@@ -274,7 +287,7 @@ function getMatches() {
     && (event.allDay || !event.startsAt || (event.endsAt || event.startsAt) >= now.getTime())
     && matchesFocus(event, focus)
     && matchesCampus(event, campus.value)
-    && (!region.value || event.region === region.value)
+    && matchesRegion(event, region.value)
     && (calendarMode.checked || matchesOpportunity(event.opportunity, types))
     && (category.disabled || !category.value || event.category === category.value)
     && (price.value === 'all' || event.price === price.value)
@@ -499,9 +512,48 @@ function showMessage(title, detail, action, callback) {
   message.hidden = false;
 }
 
+function drawPageLinks() {
+  const compact = compactPages.matches;
+  $('#page-position').textContent = compact ? page + ' of ' + pages : 'Page ' + number.format(page) + ' of ' + number.format(pages);
+  $('#page-jump').hidden = pages <= (compact ? 3 : 7);
+  const links = pageLinks(page, pages, compact).map(target => {
+    if (target === null) {
+      const gap = document.createElement('span');
+      gap.textContent = '…';
+      gap.setAttribute('aria-hidden', 'true');
+      return gap;
+    }
+    const link = document.createElement('a');
+    const url = listingsUrl(target);
+    url.hash = 'event-results';
+    link.href = url.href;
+    link.dataset.page = target;
+    link.textContent = String(target);
+    link.setAttribute('aria-label', 'Page ' + number.format(target));
+    if (target === page) link.setAttribute('aria-current', 'page');
+    return link;
+  });
+  $('#page-links').replaceChildren(...links);
+}
+
+function updatePagination(total) {
+  const bounds = pageBounds(total, page, Number(pageSize.value));
+  ({page, pages} = bounds);
+  $('#page-options').hidden = total === 0;
+  pagination.hidden = $('#page-stepper').hidden = pages === 1;
+  for (const button of document.querySelectorAll('#event-results [data-step]')) {
+    button.disabled = button.dataset.step === '-1' ? page === 1 : page === pages;
+  }
+  pageNumber.value = String(page);
+  pageNumber.setCustomValidity('');
+  $('#page-limit').textContent = 'of ' + number.format(pages);
+  if (pages > 1) drawPageLinks();
+  return bounds;
+}
+
 function renderResults() {
   resultTitle.textContent = calendarMode.checked
-    ? (campus.value ? 'Upcoming campus events' : 'Upcoming events')
+    ? (campus.value && campus.value !== 'exclude' ? 'Upcoming campus events' : 'Upcoming events')
     : 'Upcoming opportunities';
   const filtered = activeFilters();
   clearFilters.hidden = !filtered;
@@ -514,13 +566,14 @@ function renderResults() {
     results.focus({preventScroll: true});
     results.scrollIntoView({block: 'start'});
   });
-  const shown = matches.slice(0, visible);
+  const {start, end} = updatePagination(matches.length);
+  const shown = matches.slice(start, end);
   const unit = calendarMode.checked ? ['event', 'events'] : ['opportunity', 'opportunities'];
-  count.textContent = number.format(matches.length) + ' ' + unit[Number(matches.length !== 1)] + (shown.length < matches.length ? ' · Showing ' + number.format(shown.length) : '');
+  const range = pages > 1 ? ' · Showing ' + number.format(start + 1) + '–' + number.format(end) : '';
+  count.textContent = number.format(matches.length) + ' ' + unit[Number(matches.length !== 1)] + range;
   const today = key();
   const saved = savedIds();
   list.replaceChildren(...shown.map((event) => renderEvent(event, today, saved)));
-  pagination.hidden = shown.length === matches.length;
   message.hidden = Boolean(matches.length);
   if (!matches.length) {
     showMessage(
@@ -557,6 +610,7 @@ function renderSources(sources) {
     const status = document.createElement('span');
     const details = [source.municipality || source.region];
     if (Number.isInteger(source.eventCount)) details.push(number.format(source.eventCount) + (source.eventCount === 1 ? ' event' : ' events'));
+    if (source.backup) details.push('Checked via ' + source.backup);
     if (source.status === 'stale') {
       const checked = new Date(source.lastSuccessAt);
       details.push(Number.isFinite(checked.getTime()) ? 'Last checked ' + freshnessDate.format(checked) : 'Using previous listings');
@@ -646,6 +700,10 @@ async function loadEvents() {
     renderFreshness(data);
     renderSources(data.sources);
     renderResults();
+    // Clamp stale or malformed page links after the feed is available.
+    const url = new URL(window.location.href);
+    writePaging(url.searchParams, page, Number(pageSize.value));
+    if (url.href !== window.location.href) history.replaceState(null, '', url);
   } catch {
     count.textContent = 'Listings are temporarily unavailable';
     $('#source-list').firstElementChild.textContent = 'Calendar sources are temporarily unavailable.';
@@ -655,10 +713,10 @@ async function loadEvents() {
   }
 }
 
-function applyFilters({ sync = true } = {}) {
+function applyFilters() {
   clearTimeout(searchTimer);
-  visible = pageSize;
-  if (sync) stateToUrl();
+  page = 1;
+  stateToUrl();
   renderResults();
 }
 
@@ -692,7 +750,7 @@ form.addEventListener('input', (event) => {
   searchTimer = setTimeout(applyFilters, 140);
 });
 form.addEventListener('change', (event) => {
-  if ((event.target === campus && campus.value) ||
+  if ((event.target === campus && campus.value && campus.value !== 'exclude') ||
       (event.target.value === 'orientation' && event.target.checked)) selectMode('calendar');
   if ([minimumLead, leadUnit].includes(event.target)) setLead(minimumLead.value);
   if (event.target !== query) applyFilters();
@@ -705,20 +763,44 @@ form.addEventListener('reset', () => {
     query.focus();
   });
 });
-more.addEventListener('click', () => {
-  const firstNew = visible;
-  visible += pageSize;
+function goToPage(target) {
+  clearTimeout(searchTimer);
+  page = target;
   renderResults();
-  const newItem = list.children[firstNew];
-  const focus = newItem?.querySelector('a[href]') || newItem;
-  if (focus) {
-    if (focus === newItem) focus.tabIndex = -1;
-    focus.focus();
-  }
+  const url = listingsUrl();
+  url.hash = 'event-results';
+  if (url.href !== window.location.href) history.pushState(null, '', url);
+  const results = $('#event-results');
+  results.focus({ preventScroll: true });
+  results.scrollIntoView({ block: 'start' });
+}
+
+pageSize.addEventListener('change', () => goToPage(1));
+for (const button of document.querySelectorAll('#event-results [data-step]')) {
+  button.addEventListener('click', () => goToPage(page + Number(button.dataset.step)));
+}
+$('#page-links').addEventListener('click', (event) => {
+  const link = event.target.closest('a[data-page]');
+  if (!link || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  goToPage(Number(link.dataset.page));
+});
+pageNumber.addEventListener('input', () => {
+  const value = Number(pageNumber.value);
+  pageNumber.setCustomValidity(Number.isInteger(value) && value >= 1 && value <= pages
+    ? '' : 'Enter a page from 1 to ' + number.format(pages) + '.');
+});
+$('#page-jump').addEventListener('submit', (event) => {
+  event.preventDefault();
+  goToPage(Number(pageNumber.value));
+});
+compactPages.addEventListener('change', () => {
+  if (pages > 1) drawPageLinks();
 });
 window.addEventListener('popstate', () => {
+  clearTimeout(searchTimer);
   stateFromUrl();
-  applyFilters({ sync: false });
+  renderResults();
 });
 window.addEventListener('storage', (event) => {
   if (event.key !== null && event.key !== savedStorageKey) return;

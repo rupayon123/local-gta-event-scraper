@@ -66,6 +66,11 @@ def _covers(primary, other, normalize):
                       and other["localEndDay"] <= primary["localEndDay"])
             return inside and _same_venue(primary, other, normalize)
         return same_dates and _same_venue(primary, other, normalize)
+    if a == "rcm-concerts" and b == "toronto-festivals":
+        # Prefer the venue box office when the municipal calendar has the same
+        # concert at the same address with a slightly different doors time.
+        if all(re.search(r"\b273 bloor (?:st|street) w(?:est)?\b", normalize(row["venue"])) for row in (primary, other)):
+            return primary["localStartDay"] == other["localStartDay"]
     if a == "social-oakville" and b == "visit-oakville":
         return same_dates and (not other["venue"] or _same_venue(primary, other, normalize))
     if a == "social-dark-arts-market" and b == "ask-a-punk-toronto":
@@ -126,7 +131,8 @@ def deduplicate(events, normalize):
         for row in group:
             if by_day[row["sourceId"], row["localStartDay"]] > 1:
                 continue
-            candidates = [p for p in group if _covers(p, row, normalize)]
+            candidates = [p for p in group if _covers(p, row, normalize)
+                          and (p["sourceId"] != "rcm-concerts" or by_day[p["sourceId"], p["localStartDay"]] == 1)]
             if len(candidates) == 1:
                 matches[row["id"]] = candidates[0]
         keep = []

@@ -14,7 +14,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 FEED = "https://local-gta-event-scraper.pages.dev/data/events.json"
 MAX_FEED_BYTES = 32 * 1024 * 1024
-REGIONS = ("toronto", "durham", "york", "peel", "halton")
+GTA = ("toronto", "durham", "york", "peel", "halton")
+REGIONS = (*GTA, "gta", "waterloo", "hamilton", "guelph")
 CATEGORIES = (
     "arts", "community", "family", "food", "learning", "music",
     "outdoors", "sports", "seasonal", "other",
@@ -222,11 +223,14 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
         municipality = clean_text(event.get("municipality"), 100)
         category = event.get("category") if event.get("category") in CATEGORIES else "other"
         admission = event.get("price") if event.get("price") in ADMISSION else "unknown"
-        if not title or (filters.region and region.casefold() not in filters.region):
+        if not title or (filters.region and region.casefold() not in filters.region
+                         and not ("gta" in filters.region and region.casefold() in GTA)):
             continue
         if filters.municipality and normalized(municipality) != normalized(filters.municipality):
             continue
         campus = clean_text(event.get("campus"), 180)
+        if getattr(filters, "exclude_campus", False) and campus:
+            continue
         if campus_filter is not None and (not campus or campus_filter not in campus.casefold()):
             continue
         if filters.category and category != filters.category:
@@ -355,7 +359,9 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--region", action="append", type=str.casefold, choices=REGIONS, help="repeat for multiple regions")
     parser.add_argument("--municipality", help="exact city or town, such as Mississauga")
-    parser.add_argument("--campus", nargs="?", const="", metavar="INSTITUTION",
+    campus_group = parser.add_mutually_exclusive_group()
+    campus_group.add_argument("--exclude-campus", action="store_true", help="exclude institutional listings")
+    campus_group.add_argument("--campus", nargs="?", const="", metavar="INSTITUTION",
                         help="only campus events, optionally matching part of a college or university name")
     parser.add_argument("--query", default="", help="words to match across listing and opportunity details")
     parser.add_argument("--category", choices=CATEGORIES)

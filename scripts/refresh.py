@@ -13,11 +13,12 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from event_dedup import deduplicate
-from event_sources import fetch_source
+from event_sources import CAMPUS_PARTNERS, fetch_source
 from participation import label_actions
 
 TORONTO = ZoneInfo("America/Toronto")
 ROOT = Path(__file__).resolve().parents[1]
+TRUSTED_LEADS = {"curated", *CAMPUS_PARTNERS}
 REGIONS = {
     "Toronto": ("Toronto", "East York", "Etobicoke", "North York", "Scarborough", "York", "Downtown Toronto",
                 "Old Toronto", "The Beaches", "Parkdale", "Weston", "Toronto Islands"),
@@ -28,6 +29,9 @@ REGIONS = {
              "Woodbridge", "Maple", "Concord", "Unionville", "Thornhill", "Kleinburg", "Mount Albert", "Nobleton"),
     "Peel": ("Brampton", "Caledon", "Mississauga", "Bolton", "Caledon East", "Palgrave", "Alton", "Inglewood",
              "Cheltenham", "Mono Mills", "Port Credit", "Streetsville", "Malton"),
+    "Waterloo": ("Waterloo", "Kitchener", "Cambridge", "Wilmot", "Wellesley", "Woolwich", "North Dumfries"),
+    "Hamilton": ("Hamilton", "Ancaster", "Stoney Creek", "Flamborough", "Dundas", "Waterdown", "Glanbrook"),
+    "Guelph": ("Guelph",),
     "Halton": ("Burlington", "Halton Hills", "Milton", "Oakville", "Acton", "Georgetown", "Glen Williams"),
 }
 CATEGORY_PATTERNS = {
@@ -251,7 +255,7 @@ def classify(event, source, title):
 
 def event_opportunity(raw, source, title, category, link):
     curated = raw.get("opportunity")
-    if source.get("kind") in {"curated", "utsc-welcome"} and isinstance(curated, dict):
+    if source.get("kind") in TRUSTED_LEADS and isinstance(curated, dict):
         opportunity_type = curated.get("type")
         status = curated.get("status")
         if opportunity_type in OPPORTUNITY_TYPES and status in OPPORTUNITY_STATUSES:
@@ -260,6 +264,8 @@ def event_opportunity(raw, source, title, category, link):
             return {"type": opportunity_type, "status": status, "label": label,
                     "detail": detail, "actionUrl": website(curated.get("actionUrl")) or link}
 
+    if re.search(r"\bcareer fair prep\b", title, re.I):
+        return None
     is_program = re.search(r"\b(?:storytimes?|story time|classes?|camps?|workshops?)\b", title, re.I)
     at_library = re.search(r"\blibrar(?:y|ies)\b", source.get("name", ""), re.I)
     public_show = re.search(r"\b(?:fair|market|festival|parade|expo|convention)\b", title, re.I)
@@ -314,7 +320,7 @@ def label_focus(event, declared):
     # Composite opportunity types cannot tell us which of their topics applies.
     interests = {label for label, pattern in TOPIC_PATTERNS.items() if pattern.search(title)}
     if event.get("campus") and re.search(
-        r"\b(?:frosh|frost week|orientation|o week|welcome (?:back|yu|booth)|welcome (?:back |winter )?(?:days?|week)|"
+        r"\b(?:frosh|phrosh|frost week|orientation|o week|welcome (?:back|yu|booth)|welcome (?:back |winter )?(?:days?|week)|"
         r"(?:fall|winter|campus|student) welcome|week of welcome|welcome to (?:campus|college|university))\b",
         title,
     ):
@@ -422,12 +428,17 @@ def event_record(raw, source, start_day, end_day):
     if contacts:
         result["contacts"] = contacts
     declared = raw if source.get("kind") == "curated" else source
+    if source.get("kind") in {"waterloo-university", "waterloo-colleges", "gta-campus", "hamilton-campus"}:
+        declared = {**source, **{key: [*source.get(key, []), *raw.get(key, [])]
+                                 for key in ("audiences", "interests")}}
     # Campus is a verified affiliation, distinct from a possible student audience.
     campus = clean(declared.get("campus") or source.get("campus"), 100)
+    if source["id"] == "humber-ignite" and re.search(r"\bUofGH\b", title, re.I):
+        campus = "University of Guelph-Humber"
     if campus:
         result["campus"] = campus
     label_focus(result, declared)
-    label_actions(result, curated=source.get("kind") in {"curated", "utsc-welcome"} and bool(raw.get("opportunity")))
+    label_actions(result, curated=source.get("kind") in TRUSTED_LEADS and bool(raw.get("opportunity")))
     platform = clean(raw.get("discoveryPlatform") or source.get("discoveryPlatform"), 30)
     if platform in {"Bluesky", "Luma", "Mastodon", "Meetup", "Facebook", "Eventbrite"}:
         result["discoveryPlatform"] = platform
@@ -492,7 +503,40 @@ def collect(source, today, until):
         return source, [], f"{type(error).__name__}: {clean(str(error), 240)}"
 
 
-def refresh(registry, output, digest_output, now, window_days):
+def checked_today(details, today):
+    if details.get("status") != "ok":
+        return False
+    try:
+        checked = datetime.fromisoformat(details["lastSuccessAt"])
+        return checked.tzinfo is not None and checked.astimezone(TORONTO).date() == today
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def collect_with_backup(source, today, until, earlier, last_check):
+    """Use an alternative published calendar only if it returns usable data."""
+    original, rows, error = collect(source, today, until)
+    if not error:
+        return original, rows, None
+    if source["id"] == "credit-valley-terra-cotta":
+        alternate = dict(source, kind="jsonld", name="Terra Cotta Conservation Area · In The Hills",
+                         url="https://www.inthehills.ca/venue/terra-cotta-conservation-area/",
+                         pageUrl="https://www.inthehills.ca/venue/terra-cotta-conservation-area/",
+                         backup="In The Hills venue calendar")
+    elif source["id"] == "halton-region":
+        alternate = dict(source, kind="halton-calendar", url="https://www.halton.ca/googlesitemap.xml",
+                         _previous=earlier, _previousAt=last_check.get("lastSuccessAt"),
+                         backup="Halton Region event pages")
+    else:
+        return original, rows, error
+    alternate, events, second_error = collect(alternate, today, until)
+    if second_error or not events:
+        return original, rows, f"{error}. Alternate feed: {second_error or 'no verifiable events'}"
+    print(f"{source['id']}: {error}. Recovered {len(events)} listings via {alternate['backup']}.")
+    return alternate, events, None
+
+
+def refresh(registry, output, digest_output, now, window_days, retry_missed=False):
     today = now.astimezone(TORONTO).date()
     until = today + timedelta(days=window_days)
     timestamp = now.isoformat(timespec="seconds")
@@ -504,13 +548,33 @@ def refresh(registry, output, digest_output, now, window_days):
     initial = not previous.get("updatedAt")
     could_be_new = None if initial else timestamp
 
+    by_source = {}
+    for item in previous_events:
+        by_source.setdefault(item["sourceId"], []).append(item)
+
+    def reuse(source):
+        return retry_missed and source.get("kind") != "curated" and checked_today(old_status.get(source["id"], {}), today)
+
+    def read_source(source):
+        old = old_status.get(source["id"], {})
+        earlier = by_source.get(source["id"], [])
+        if reuse(source):
+            return source, earlier, None
+        return collect_with_backup(source, today, until, earlier, old)
+
+    calendars = [s for s in registry if s.get("kind") != "curated"]
+    if calendars and all(reuse(s) for s in calendars):
+        print("All calendars already checked successfully today. No work required.")
+        return previous
     chosen = {}
     status = []
     with ThreadPoolExecutor(max_workers=8) as executor:
-        for source, rows, error in executor.map(lambda item: collect(item, today, until), registry):
+        for source, rows, error in executor.map(read_source, registry):
             details = visible_source(source)
             old = old_status.get(source["id"], {})
-            if error:
+            if reuse(source):
+                details = dict(old)
+            elif error:
                 print(f"{source['id']}: {error}", file=sys.stderr)
                 rows = [
                     event for event in previous_events
@@ -522,18 +586,23 @@ def refresh(registry, output, digest_output, now, window_days):
                     if source.get("campus"):
                         row.setdefault("campus", source["campus"])
                     label_focus(row, row)
-                    label_actions(row, curated=source.get("kind") in {"curated", "utsc-welcome"})
+                    label_actions(row, curated=source.get("kind") in TRUSTED_LEADS)
                 details.update(status="stale" if "lastSuccessAt" in old else "unavailable")
                 if "lastSuccessAt" in old:
                     details["lastSuccessAt"] = old["lastSuccessAt"]
             else:
                 details.update(status="listed" if source.get("kind") == "curated" else "ok",
                                lastSuccessAt=source.get("checkedAt", timestamp))
-            details["eventCount"] = len(rows)
+            if not reuse(source):
+                details["eventCount"] = len(rows)
+                if source.get("backup"):
+                    details["backup"] = source["backup"]
             status.append(details)
             for event in rows:
                 key = event_key(event)
                 prior = old_ids.get(event["id"]) or old_keys.get(key)
+                if prior and source["id"] in {"credit-valley-terra-cotta", "halton-region"} and prior["sourceId"] == source["id"]:
+                    event["id"] = prior["id"]
                 event["discoveredAt"] = prior.get("discoveredAt") if prior else could_be_new
                 winner = chosen.get(key)
                 if winner is None:
@@ -574,6 +643,8 @@ def main():
     parser.add_argument("--digest-out", type=Path, default=ROOT / "site/data/digest-events.json")
     parser.add_argument("--opportunities", type=Path, default=ROOT / "config/opportunities.json")
     parser.add_argument("--window-days", type=int, default=90, choices=range(1, 366), metavar="1–365")
+    parser.add_argument("--retry-missed", action="store_true",
+                        help="Only retry calendars without a successful check today in Toronto")
     args = parser.parse_args()
     sources = read_file(args.registry, [])
     curated = read_file(args.opportunities, {})
@@ -586,7 +657,7 @@ def main():
     ids = {source["id"] for source in sources}
     if not sources or len(ids) != len(sources) or any(source["region"] not in REGIONS for source in sources):
         parser.error("Registry must contain unique source IDs and valid regions.")
-    result = refresh(sources, args.out, args.digest_out, datetime.now(timezone.utc), args.window_days)
+    result = refresh(sources, args.out, args.digest_out, datetime.now(timezone.utc), args.window_days, retry_missed=args.retry_missed)
     coverage = ", ".join(f"{name}: {count}" for name, count in result["coverage"]["regions"].items())
     calendar_checks = [source for source in result["sources"] if source["status"] != "listed"]
     active = sum(source["status"] == "ok" for source in calendar_checks)

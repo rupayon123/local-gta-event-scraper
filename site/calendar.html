@@ -7,10 +7,13 @@
   <meta name="description" content="Browse upcoming GTA events by date on a scrollable calendar.">
   <title>Calendar | Local GTA Event Scraper</title>
   <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pagination.css">
   <link rel="stylesheet" href="calendar.css">
   <link rel="stylesheet" href="event-type-icons.css">
   <script type="module" src="calendar.js"></script>
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body class="calendar-page">
   <a class="skip-link" href="#calendar-main">Skip to calendar</a>
@@ -27,19 +30,22 @@
         <a href="how-to.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .1c0 1.7-2.5 2.1-2.5 3.9m0 3h.01"/></svg><span>How to</span></a>
         <a href="alerts.html?mode=calendar" id="calendar-alerts-link"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4 2 5 2 6H4c0-1 2-2 2-6Zm4 9a2 2 0 0 0 4 0"/></svg><span>Alerts</span></a>
       </nav>
+      <div id="theme-switch"></div>
     </div>
   </header>
 
   <main id="calendar-main" class="shell calendar-shell" tabindex="-1">
     <header class="calendar-heading">
       <h1>Event calendar</h1>
-      <p>Choose a day to see events across the GTA. Dates and times use Toronto time.</p>
+      <p>Choose a day to see GTA events and nearby campus activities. Dates and times use Toronto time.</p>
     </header>
 
     <details class="calendar-filter-panel" id="calendar-filter-panel" hidden>
       <summary>
-        <span>Filters</span> <span class="calendar-filter-hint">Interests, campuses and more</span>
+        <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+        <span>Filters</span>
         <span id="calendar-filter-count" class="calendar-filter-count" hidden></span>
+        <span class="calendar-filter-hint">Interests, campuses and more</span>
       </summary>
       <form id="calendar-filter-form" aria-label="Filter calendar events">
         <fieldset class="event-focus">
@@ -112,10 +118,23 @@
               <option value="weeks">Weeks</option>
             </select>
           </div>
-          <button class="calendar-pill" id="calendar-clear" type="button" hidden>Clear filters</button>
         </div>
       </form>
     </details>
+
+    <div class="calendar-filter-tray" id="calendar-filter-tray" role="group" aria-label="Active calendar filters" hidden>
+      <div id="calendar-chips" class="calendar-chips"></div>
+      <div class="calendar-filter-actions">
+        <button id="calendar-clear" type="button" aria-label="Reset all filters">Reset all</button>
+        <button id="calendar-expand-chips" type="button" aria-controls="calendar-chips" aria-expanded="false" hidden></button>
+      </div>
+    </div>
+    <template id="calendar-chip-template">
+      <button type="button" class="calendar-chip">
+        <span></span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M4 12l8-8"/></svg>
+      </button>
+    </template>
 
     <div class="calendar-tools" id="calendar-tools" hidden>
       <div class="calendar-navigation" role="group" aria-label="Jump to a month">
@@ -130,21 +149,32 @@
       </div>
       <div class="calendar-filters" role="group" aria-label="Filter calendar">
         <select class="calendar-select" id="calendar-region" name="region" aria-label="Region">
-          <option value="">All GTA</option>
+          <option value="">All areas</option>
+          <option value="GTA">GTA only</option>
           <option>Toronto</option>
           <option>Durham</option>
           <option>York</option>
           <option>Peel</option>
           <option>Halton</option>
+          <option value="Waterloo">Waterloo</option>
+          <option value="Hamilton">Hamilton</option>
+          <option value="Guelph">Guelph</option>
         </select>
         <label class="calendar-toggle">
           <input type="checkbox" id="calendar-opportunities">
-          <span>Opportunities only</span>
+          <span>Opportunities<span class="calendar-only"> only</span></span>
         </label>
+        <button type="button" id="calendar-filter-shortcut" aria-controls="calendar-filter-panel" hidden>
+          <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+          <span></span>
+        </button>
       </div>
     </div>
 
-    <p id="calendar-status" class="calendar-status" role="status">Loading upcoming events…</p>
+    <div class="calendar-status-row">
+      <p id="calendar-status" class="calendar-status" role="status">Loading upcoming events…</p>
+      <button type="button" id="calendar-first-match" hidden></button>
+    </div>
     <p id="calendar-span-help" class="calendar-span-help" hidden>Colours show the full event length. Select a bar for exact dates.</p>
     <button class="calendar-pill" id="calendar-retry" type="button" hidden>Try again</button>
     <div id="calendar-months"></div>
@@ -155,14 +185,30 @@
     <header class="calendar-dialog-head">
       <div>
         <h2 id="calendar-day-title"></h2>
-        <p id="calendar-day-count"></p>
+        <p id="calendar-day-count" role="status"></p>
       </div>
       <form method="dialog">
         <button class="calendar-pill" type="submit">Close</button>
       </form>
+      <div class="page-options" id="calendar-day-options" hidden>
+        <label class="page-size">
+          <span class="calendar-size-label">Per page</span><span class="calendar-size-short">Show</span>
+          <select id="calendar-day-size" aria-label="Events per page" aria-controls="calendar-day-list"></select>
+        </label>
+        <div id="calendar-day-stepper" class="page-stepper" role="group" aria-label="Browse event pages">
+          <button type="button" id="calendar-day-prev" aria-label="Previous page" aria-controls="calendar-day-list">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m12.5 5-5 5 5 5"/></svg>
+          </button>
+          <span class="page-size">
+            <select id="calendar-day-page" aria-label="Jump to event page" aria-controls="calendar-day-list"></select>
+          </span>
+          <button type="button" id="calendar-day-next" aria-label="Next page" aria-controls="calendar-day-list">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7.5 5 5 5-5 5"/></svg>
+          </button>
+        </div>
+      </div>
     </header>
     <ul class="calendar-day-list" id="calendar-day-list"></ul>
-    <button class="calendar-pill" id="calendar-more" type="button" hidden>Show more</button>
   </dialog>
   <footer class="site-footer">
     <div class="shell">

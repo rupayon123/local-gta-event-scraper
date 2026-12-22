@@ -714,7 +714,7 @@ details[open] > summary::after { transform: rotate(180deg); }
   details > summary::after { transition: transform .18s ease; }
 }
 @media (max-width: 390px) {
-  .main-filters { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .main-filters { grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); }
   .main-filters select { --chevron-inset: .38rem; padding-inline-start: .45rem; }
 }
 @media (forced-colors: active) {

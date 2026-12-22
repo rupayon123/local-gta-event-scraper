@@ -1,7 +1,8 @@
+import { pageSizes, defaultSize, pageBounds } from './pagination.js';
 import { durations, eventDuration } from './calendar-duration.js';
-import { matchesCampus, populateCampuses } from './campus.js';
+import { matchesCampus, populateCampuses, matchesRegion } from './campus.js';
 import { focusControls } from './focus-controls.js';
-import { eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity } from './event-focus.js';
+import { FOCUS_LABELS, eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity } from './event-focus.js';
 import { copyEvent, dateKey, eventPlace, safeWebUrl, savedIds, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
@@ -29,6 +30,13 @@ const region = el('calendar-region');
 const opportunityOnly = el('calendar-opportunities');
 const filterPanel = el('calendar-filter-panel');
 const filterForm = el('calendar-filter-form');
+const filterSummary = filterPanel.querySelector('summary');
+const filterCount = el('calendar-filter-count');
+const filterTray = el('calendar-filter-tray');
+const filterChips = el('calendar-chips');
+const expandChips = el('calendar-expand-chips');
+const firstMatch = el('calendar-first-match');
+const filterShortcut = el('calendar-filter-shortcut');
 const query = el('calendar-query');
 const dateRange = el('calendar-date-range');
 const category = el('calendar-category');
@@ -53,7 +61,14 @@ const status = el('calendar-status');
 const retry = el('calendar-retry');
 const dialog = el('calendar-day');
 const dayList = el('calendar-day-list');
-const more = el('calendar-more');
+const dayOptions = el('calendar-day-options');
+const dayStepper = el('calendar-day-stepper');
+const daySize = el('calendar-day-size');
+const dayPage = el('calendar-day-page');
+const dayPrev = el('calendar-day-prev');
+const dayNext = el('calendar-day-next');
+for (const size of pageSizes) daySize.add(new Option(String(size), String(size)));
+daySize.value = String(defaultSize);
 const dayButtons = new Map();
 
 let events = [];
@@ -61,7 +76,6 @@ let months = [firstMonth];
 let dayIndex = new Map();
 let focusDay = today;
 let dialogEntries = [];
-let visibleCount = 0;
 let dialogOrigin = null;
 let scrollPending = false;
 let searchTimer;
@@ -162,7 +176,7 @@ function rebuildIndex() {
     return entry.last >= first && entry.first <= last && (!earliest || entry.first >= earliest)
       && matchesFocus(event, focus)
       && matchesCampus(event, campus.value)
-      && (!region.value || event.region === region.value)
+      && matchesRegion(event, region.value)
       && (!opportunityOnly.checked || matchesOpportunity(event.opportunity, types))
       && (category.disabled || !category.value || eventCategory === category.value)
       && (price.value === 'all' || price.value === admission)
@@ -314,7 +328,14 @@ function makeMonth(month) {
     }
     group.append(row);
     const lanes = makeSpanLanes(dates);
-    if (lanes) group.append(lanes);
+    if (lanes) {
+      const ranges = node('div');
+      ranges.setAttribute('role', 'row');
+      lanes.setAttribute('role', 'gridcell');
+      lanes.setAttribute('aria-colspan', '7');
+      ranges.append(lanes);
+      group.append(ranges);
+    }
     grid.append(group);
   }
   const header = node('div', 'calendar-month-header');
@@ -335,17 +356,25 @@ function makeMonth(month) {
 
 function render() {
   const count = rebuildIndex();
-  interests.showCount(count, () => {
-    const first = [...dayIndex.keys()].sort().find((day) => day >= today);
+  const dates = [...dayIndex.keys()].sort();
+  const first = dates.find((day) => day >= today);
+  const monthCount = new Set(dates.map(day => day.slice(0, 7))).size;
+  function jumpToMatch() {
     if (!first) return;
     filterPanel.open = false;
     jump(first.slice(0, 7));
     moveFocus(first);
-  });
+  }
+  interests.showCount(count, jumpToMatch);
+  firstMatch.hidden = filterTray.hidden || !first || first.startsWith(firstMonth);
+  if (!firstMatch.hidden) {
+    firstMatch.textContent = `First match · ${rangeLabel.format(utcDate(first))} ↓`;
+    firstMatch.onclick = jumpToMatch;
+  }
   const [singular, plural] = opportunityOnly.checked ? ['opportunity', 'opportunities'] : ['event', 'events'];
   status.textContent = count
-    ? `${count.toLocaleString('en-CA')} ${count === 1 ? singular : plural} across ${months.length} ${months.length === 1 ? 'month' : 'months'}`
-    : 'No events match these filters.';
+    ? `${count.toLocaleString('en-CA')} ${count === 1 ? singular : plural} across ${monthCount} ${monthCount === 1 ? 'month' : 'months'}`
+    : filterTray.hidden ? 'No upcoming events are listed.' : 'No events match these filters.';
   dayButtons.clear();
   monthsRoot.replaceChildren(...months.map(makeMonth));
   el('calendar-span-help').hidden = !monthsRoot.querySelector('.calendar-span');
@@ -385,8 +414,12 @@ function jump(month) {
 
 function trackMonth() {
   scrollPending = false;
-  if (tools.hidden) return;
-  const threshold = tools.getBoundingClientRect().bottom + 16;
+  if (tools.hidden || !monthsRoot.firstElementChild) return;
+  updateFilterShortcut();
+  // Browser jumps include both the document padding and the month heading's margin.
+  const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const margin = parseFloat(getComputedStyle(monthsRoot.firstElementChild).scrollMarginTop) || 0;
+  const threshold = Math.max(tools.getBoundingClientRect().bottom + 16, inset + margin + 1);
   let active = months[0];
   for (const section of monthsRoot.children) {
     if (section.getBoundingClientRect().top > threshold) break;
@@ -494,20 +527,25 @@ function makeDetail({ event, first, last }, saved) {
   return item;
 }
 
-function showMore(focusNew = false) {
-  const entries = dialogEntries;
-  const batch = entries.slice(visibleCount, visibleCount + 32);
-  const saved = savedIds();
-  const items = batch.map((entry) => makeDetail(entry, saved));
-  dayList.append(...items);
-  visibleCount += batch.length;
-  more.hidden = visibleCount >= entries.length;
-  if (focusNew && items.length) {
-    const firstItem = items[0];
-    const target = firstItem.querySelector('a[href]') || firstItem.querySelector('h3');
-    if (!target.matches('a')) target.tabIndex = -1;
-    target.focus();
+function renderDayPage(requestedPage) {
+  const total = dialogEntries.length;
+  const {page, pages, start, end} = pageBounds(total, requestedPage, Number(daySize.value));
+  dayOptions.hidden = total <= pageSizes[0];
+  dayStepper.hidden = pages === 1;
+  dayPrev.disabled = page === 1;
+  dayNext.disabled = page === pages;
+  if (dayPage.options.length !== pages) {
+    dayPage.replaceChildren(...Array.from({length: pages}, (_, i) => new Option(`${i + 1} of ${pages}`, String(i + 1))));
   }
+  dayPage.value = String(page);
+  const range = pages > 1 ? `${start + 1}–${end} of ` : '';
+  el('calendar-day-count').textContent = total
+    ? `${range}${total} ${total === 1 ? 'event' : 'events'}`
+    : 'No events match your filters on this day.';
+  const saved = savedIds();
+  dayList.replaceChildren(...dialogEntries.slice(start, end).map(entry => makeDetail(entry, saved)));
+  dayList.scrollTop = 0;
+  dialog.scrollTop = 0;
 }
 
 function openDay(button) {
@@ -520,14 +558,8 @@ function openEntries(button, heading, entries) {
   dialogOrigin = button;
   dialogEntries = entries;
   el('calendar-day-title').textContent = heading;
-  el('calendar-day-count').textContent = entries.length
-    ? `${entries.length} ${entries.length === 1 ? 'event' : 'events'}`
-    : 'No events match your filters on this day.';
-  dayList.replaceChildren();
-  visibleCount = 0;
-  showMore();
+  renderDayPage(1);
   dialog.showModal();
-  dialog.scrollTop = 0;
 }
 
 function filterParams() {
@@ -564,6 +596,74 @@ function setLeadLimit() {
   lead.value = String(leadAmount());
 }
 
+// Keep a way to review selections even after scrolling several months down.
+function updateFilterShortcut() {
+  filterShortcut.hidden = filterTray.hidden || filterTray.getBoundingClientRect().bottom > 0;
+}
+
+function filterLabel(key, value) {
+  if (key === 'focus') return FOCUS_LABELS.get(value);
+  if (key === 'type') return Array.from(opportunityType.options).find(option => option.value === value).label;
+  if (key === 'opportunities') return 'Opportunities only';
+  if (key === 'q') return `“${value}”`;
+  if (key === 'lead') {
+    const unit = leadUnit.value === 'weeks' ? 'week' : 'day';
+    return `${value}+ ${unit}${value === '1' ? '' : 's'} ahead`;
+  }
+  const field = selects.find(item => item.name === key);
+  if (field) return field.selectedOptions[0].label;
+  return checkboxes.find(item => item.name === key).closest('label').textContent.trim();
+}
+
+// Wrap up to two complete rows, with the remaining chips available on demand.
+function layoutChips() {
+  if (filterTray.hidden) return;
+  const chips = [...filterChips.children];
+  for (const chip of chips) chip.hidden = false;
+  const tops = chips.map(chip => chip.offsetTop);
+  const row3 = [...new Set(tops)][2];
+  const extra = row3 === undefined ? 0 : chips.length - tops.indexOf(row3);
+  const expanded = expandChips.getAttribute('aria-expanded') === 'true';
+  expandChips.hidden = !extra;
+  expandChips.textContent = expanded ? 'Show less' : `+${extra} more`;
+  expandChips.setAttribute('aria-label', expanded ? 'Show less' : `Show ${extra} more active filters`);
+  if (extra && !expanded) {
+    for (const chip of chips.slice(-extra)) chip.hidden = true;
+  }
+}
+
+function syncActiveFilters(params) {
+  // Use the same selections as shared links. A time unit belongs to its lead value.
+  const entries = [...params];
+  const chips = [];
+  for (const [key, value] of entries) {
+    if (key === 'unit') continue;
+    const label = filterLabel(key, value);
+    const chip = el('calendar-chip-template').content.firstElementChild.cloneNode(true);
+    chip.querySelector('span').textContent = label;
+    chip.setAttribute('aria-label', `Remove ${label} filter`);
+    const index = chips.length;
+    chip.addEventListener('click', () => {
+      const remaining = new URLSearchParams(entries.filter(([name, item]) => name !== key || item !== value));
+      if (key === 'opportunities') remaining.delete('type');
+      if (key === 'lead') remaining.delete('unit');
+      readFilters(remaining);
+      applyFilters();
+      const nextChip = filterChips.children[index] || filterChips.lastElementChild;
+      (nextChip?.hidden ? expandChips : nextChip || filterSummary).focus();
+    });
+    chips.push(chip);
+  }
+  filterChips.replaceChildren(...chips);
+  filterCount.textContent = `${chips.length} active`;
+  filterCount.hidden = filterTray.hidden = !chips.length;
+  if (!chips.length) expandChips.setAttribute('aria-expanded', 'false');
+  layoutChips();
+  filterShortcut.querySelector('span').textContent = chips.length;
+  filterShortcut.setAttribute('aria-label', `Edit ${chips.length} active filter${chips.length === 1 ? '' : 's'}`);
+  updateFilterShortcut();
+}
+
 function syncFilters({ write = false } = {}) {
   const params = filterParams();
   if (write) {
@@ -574,10 +674,7 @@ function syncFilters({ write = false } = {}) {
     for (const [key, value] of params) url.searchParams.append(key, value);
     if (url.href !== location.href) history.replaceState(null, '', url);
   }
-  const count = new Set(Array.from(params.keys()).filter((key) => key !== 'unit')).size;
-  const filterCount = el('calendar-filter-count');
-  filterCount.textContent = `${count} active`;
-  filterCount.hidden = clear.hidden = !count;
+  syncActiveFilters(params);
   params.delete('opportunities');
   if (!opportunityOnly.checked) params.set('mode', 'calendar');
   for (const link of [alertLink, exploreLink]) {
@@ -587,8 +684,7 @@ function syncFilters({ write = false } = {}) {
   }
 }
 
-function readFilters() {
-  const params = new URLSearchParams(location.search);
+function readFilters(params) {
   interests.restore(params);
   query.value = (params.get('q') || '').slice(0, query.maxLength);
   for (const field of selects) {
@@ -603,7 +699,6 @@ function readFilters() {
   lead.value = params.get('lead') || '0';
   setLeadLimit();
   updateModeFields();
-  syncFilters();
 }
 
 function applyFilters() {
@@ -632,6 +727,7 @@ async function load() {
     updateMonthLabels();
     tools.hidden = false;
     filterPanel.hidden = false;
+    syncFilters();
     render();
     setActiveMonth(firstMonth);
   } catch {
@@ -659,7 +755,14 @@ window.addEventListener('storage', (event) => {
     setSaved(button, saved.has(button.dataset.eventId));
   }
 });
-more.addEventListener('click', () => showMore(true));
+daySize.addEventListener('change', () => renderDayPage(1));
+dayPage.addEventListener('change', () => renderDayPage(Number(dayPage.value)));
+for (const button of [dayPrev, dayNext]) {
+  button.addEventListener('click', () => {
+    renderDayPage(Number(dayPage.value) + (button === dayNext ? 1 : -1));
+    if (button.disabled) dayPage.focus();
+  });
+}
 retry.addEventListener('click', load);
 el('calendar-today').addEventListener('click', () => {
   setActiveMonth(firstMonth);
@@ -678,7 +781,7 @@ query.addEventListener('input', () => {
 });
 filterForm.addEventListener('change', (event) => {
   if (event.target.name !== 'focus' && ![...selects, ...checkboxes, opportunityType, lead, leadUnit].includes(event.target)) return;
-  if ((event.target === campus && campus.value) ||
+  if ((event.target === campus && campus.value && campus.value !== 'exclude') ||
       (event.target.value === 'orientation' && event.target.checked)) opportunityOnly.checked = false;
   if ([lead, leadUnit].includes(event.target)) setLeadLimit();
   applyFilters();
@@ -693,7 +796,22 @@ clear.addEventListener('click', () => {
   opportunityOnly.checked = false;
   setLeadLimit();
   applyFilters();
-  query.focus();
+  filterSummary.focus();
+});
+filterShortcut.addEventListener('click', () => {
+  filterPanel.open = true;
+  filterSummary.focus({preventScroll: true});
+  filterSummary.scrollIntoView({block: 'start'});
+});
+expandChips.addEventListener('click', () => {
+  const firstHidden = filterChips.querySelector('[hidden]');
+  expandChips.setAttribute('aria-expanded', String(Boolean(firstHidden)));
+  layoutChips();
+  firstHidden?.focus();
+});
+window.addEventListener('resize', () => {
+  layoutChips();
+  updateFilterShortcut();
 });
 window.addEventListener('scroll', () => {
   if (!scrollPending) {
@@ -702,5 +820,5 @@ window.addEventListener('scroll', () => {
   }
 }, { passive: true });
 
-readFilters();
+readFilters(new URLSearchParams(location.search));
 load();

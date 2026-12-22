@@ -417,7 +417,7 @@
     "id": "tccsa-peel",
     "name": "TCCSA Peel Centre",
     "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1420",
-    "kind": "tribe",
+    "kind": "tccsa",
     "region": "Peel",
     "municipality": "Mississauga",
     "pageUrl": "https://tccsa.on.ca/all-events/list/"
@@ -738,7 +738,7 @@
     "id": "tccsa-toronto",
     "name": "TCCSA Toronto and Scarborough",
     "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1418,1419",
-    "kind": "tribe",
+    "kind": "tccsa",
     "region": "Toronto",
     "municipality": "Toronto",
     "pageUrl": "https://tccsa.on.ca/all-events/list/"
@@ -970,7 +970,7 @@
     "id": "tccsa-richmond-hill",
     "name": "TCCSA Richmond Hill Centre",
     "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1441",
-    "kind": "tribe",
+    "kind": "tccsa",
     "region": "York",
     "municipality": "Richmond Hill",
     "pageUrl": "https://tccsa.on.ca/all-events/list/"
@@ -979,7 +979,7 @@
     "id": "tccsa-york",
     "name": "TCCSA York Centre",
     "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1417",
-    "kind": "tribe",
+    "kind": "tccsa",
     "region": "York",
     "municipality": "Markham",
     "pageUrl": "https://tccsa.on.ca/all-events/list/"
@@ -2032,6 +2032,824 @@
         "url": "https://www.ece.utoronto.ca/about/contact-us/",
         "email": "eceinquiry@utoronto.ca",
         "phone": "+14169780694"
+      }
+    ]
+  },
+  {
+    "id": "guelph-humber-events",
+    "name": "University of Guelph-Humber events",
+    "campus": "University of Guelph-Humber",
+    "kind": "gta-campus",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://www.guelphhumber.ca/news-events/events",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "windowDays": 365,
+    "contacts": [
+      {
+        "name": "University of Guelph-Humber",
+        "role": "General inquiries",
+        "email": "info.officer@guelphhumber.ca",
+        "url": "https://www.guelphhumber.ca/news-events/events"
+      },
+      {
+        "name": "Career and Placement Services",
+        "role": "Career services directory",
+        "url": "https://www.guelphhumber.ca/current-students/career-placement-services/contact"
+      }
+    ]
+  },
+  {
+    "id": "utm-campus-life",
+    "name": "University of Toronto Mississauga events",
+    "campus": "University of Toronto",
+    "kind": "gta-campus",
+    "region": "Peel",
+    "municipality": "Mississauga",
+    "url": "https://www.utm.utoronto.ca/events",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "UTM Centre for Student Engagement",
+        "role": "Student life inquiries",
+        "email": "engage.utm@utoronto.ca",
+        "url": "https://www.utm.utoronto.ca/utm-engage/about-us/contact-us"
+      },
+      {
+        "name": "University of Toronto Mississauga",
+        "role": "Campus switchboard",
+        "phone": "+1 905-569-4455",
+        "url": "https://www.utm.utoronto.ca/events"
+      }
+    ]
+  },
+  {
+    "id": "tyndale-events",
+    "name": "Tyndale University campus events",
+    "campus": "Tyndale University",
+    "kind": "gta-campus",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://www.tyndale.ca/events",
+    "contacts": [
+      {
+        "name": "Tyndale University",
+        "role": "General inquiries",
+        "phone": "+1 416-226-6620",
+        "email": "contact@tyndale.ca",
+        "url": "https://www.tyndale.ca/events"
+      }
+    ]
+  },
+  {
+    "id": "boreal-toronto",
+    "name": "Collège Boréal Toronto orientation services",
+    "campus": "Collège Boréal",
+    "kind": "gta-campus",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://collegeboreal.ca/futurs-etudiants-et-etudiantes/orientation-pour-etudiants-de-1re-annee/",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "interests": [
+      "orientation"
+    ],
+    "contacts": [
+      {
+        "name": "Boréal International",
+        "role": "Orientation inquiries",
+        "email": "international@collegeboreal.ca",
+        "url": "https://collegeboreal.ca/futurs-etudiants-et-etudiantes/orientation-pour-etudiants-de-1re-annee/"
+      },
+      {
+        "name": "Collège Boréal Toronto",
+        "role": "Continuing education office",
+        "phone": "+1 416-289-5130",
+        "email": "fctoronto@collegeboreal.ca",
+        "url": "https://collegeboreal.ca/en/emplacement/toronto/"
+      }
+    ]
+  },
+  {
+    "id": "uoft-trinity",
+    "name": "Trinity College at the University of Toronto",
+    "url": "https://www.trinity.utoronto.ca/wp-json/tribe/events/v1/events",
+    "pageUrl": "https://www.trinity.utoronto.ca/events/",
+    "kind": "gta-campus",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "campus": "University of Toronto",
+    "contacts": [
+      {
+        "name": "Trinity College",
+        "role": "Welcome desk",
+        "url": "https://www.trinity.utoronto.ca/contact/",
+        "email": "trinity.welcome@utoronto.ca",
+        "phone": "+14169782522"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "uoft-st-michaels",
+    "name": "University of St. Michael’s College",
+    "url": "https://stmikes.utoronto.ca/wp-json/tribe/events/v1/events",
+    "pageUrl": "https://stmikes.utoronto.ca/events",
+    "kind": "gta-campus",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "campus": "University of Toronto",
+    "contacts": [
+      {
+        "name": "University of St. Michael’s College",
+        "role": "General inquiries",
+        "url": "https://stmikes.utoronto.ca/about-us/contact-us",
+        "phone": "+14169261300"
+      },
+      {
+        "name": "Conferences and Events",
+        "role": "Space bookings",
+        "url": "https://stmikes.utoronto.ca/about-us/contact-us/directory/conferences-events-general-inquiries-bookings",
+        "phone": "+14169262343",
+        "email": "usmc.bookings@utoronto.ca"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "cmcc-open-house",
+    "name": "CMCC open house",
+    "campus": "Canadian Memorial Chiropractic College",
+    "url": "https://www.cmcc.ca/events/open-house/",
+    "kind": "gta-campus",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "windowDays": 365,
+    "contacts": [
+      {
+        "name": "Canadian Memorial Chiropractic College",
+        "role": "Admissions",
+        "email": "admissions@cmcc.ca",
+        "phone": "416-482-2340",
+        "url": "https://www.cmcc.ca/events/open-house/"
+      }
+    ],
+    "audiences": [
+      "post-secondary students"
+    ],
+    "venue": "6100 Leslie Street"
+  },
+  {
+    "id": "cmcc-events",
+    "name": "CMCC events",
+    "campus": "Canadian Memorial Chiropractic College",
+    "url": "https://www.cmcc.ca/events/",
+    "kind": "gta-campus",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "windowDays": 365,
+    "contacts": [
+      {
+        "name": "Canadian Memorial Chiropractic College",
+        "role": "Events",
+        "email": "events@cmcc.ca",
+        "phone": "416-482-2340",
+        "url": "https://www.cmcc.ca/events/"
+      }
+    ],
+    "audiences": [
+      "post-secondary students"
+    ],
+    "venue": "6100 Leslie Street"
+  },
+  {
+    "id": "rcm-concerts",
+    "name": "Royal Conservatory concerts",
+    "campus": "Royal Conservatory of Music",
+    "url": "https://www.rcmusic.com/concerts?page=1",
+    "kind": "gta-campus",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "windowDays": 365,
+    "contacts": [
+      {
+        "name": "Royal Conservatory of Music",
+        "role": "RCM tickets",
+        "email": "tickets@rcmusic.ca",
+        "phone": "416-408-0208",
+        "url": "https://www.rcmusic.com/about-us/contact-us-canada"
+      }
+    ],
+    "venue": "273 Bloor Street West"
+  },
+  {
+    "id": "uw-wusa",
+    "name": "Waterloo Undergraduate Student Association",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://wusa.ca/wp-json/tribe/events/v1/events",
+    "windowDays": 270,
+    "pageUrl": "https://wusa.ca/events/list/",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "Waterloo Undergraduate Student Association",
+        "role": "Event inquiries",
+        "url": "https://wusa.ca/about/contact/",
+        "phone": "",
+        "email": "events@wusa.ca"
+      }
+    ]
+  },
+  {
+    "id": "uw-events",
+    "name": "University of Waterloo events",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/events/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/events/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "uw-students",
+    "name": "University of Waterloo student life",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/students/events",
+    "windowDays": 270,
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/students/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "uw-career",
+    "name": "Waterloo Centre for Career Development",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/career-development/events",
+    "windowDays": 270,
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "Waterloo Centre for Career Development",
+        "role": "Event inquiries",
+        "url": "https://uwaterloo.ca/career-development/events",
+        "phone": "",
+        "email": "careers@uwaterloo.ca"
+      }
+    ]
+  },
+  {
+    "id": "uw-grebel",
+    "name": "Conrad Grebel University College",
+    "kind": "waterloo-university",
+    "campus": "Conrad Grebel University College",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/grebel/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "Conrad Grebel University College",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/grebel/contact-us",
+        "phone": "519-885-0220",
+        "email": "congreb@uwaterloo.ca"
+      }
+    ]
+  },
+  {
+    "id": "uw-renison",
+    "name": "Renison University College",
+    "kind": "waterloo-university",
+    "campus": "Renison University College",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/renison/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "Renison University College",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/renison/events",
+        "phone": "519-884-4404",
+        "email": "renison@uwaterloo.ca"
+      }
+    ]
+  },
+  {
+    "id": "uw-renison-student",
+    "name": "Renison Student Experience and Housing",
+    "kind": "waterloo-university",
+    "campus": "Renison University College",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/renison-student-experience/events",
+    "windowDays": 270,
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "Renison Student Experience and Housing",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/renison-student-experience/contacts",
+        "phone": "519-884-4404",
+        "email": "ren-res@uwaterloo.ca"
+      }
+    ]
+  },
+  {
+    "id": "uw-st-jeromes",
+    "name": "St. Jerome's University",
+    "kind": "waterloo-university",
+    "campus": "St. Jerome's University",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/st-jeromes/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "St. Jerome's University",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/st-jeromes/events",
+        "phone": "519-884-8111",
+        "email": "info@sju.ca"
+      }
+    ]
+  },
+  {
+    "id": "uw-united",
+    "name": "United College",
+    "kind": "waterloo-university",
+    "campus": "United College",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/united-college/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "United College",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/united-college/about-st-pauls-university-college/contact-us",
+        "phone": "519-885-1460",
+        "email": "unitedcollege@uwaterloo.ca"
+      }
+    ]
+  },
+  {
+    "id": "uw-arts",
+    "name": "University of Waterloo · Arts",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/arts/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/arts/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "uw-science",
+    "name": "University of Waterloo · Science",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/science/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/science/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "uw-engineering",
+    "name": "University of Waterloo · Engineering",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/engineering/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/engineering/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "uw-environment",
+    "name": "University of Waterloo · Environment",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/environment/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/environment/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "uw-math",
+    "name": "University of Waterloo · Math",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/math/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/math/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "uw-health",
+    "name": "University of Waterloo · Health",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/health/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/health/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "uw-architecture",
+    "name": "University of Waterloo · Architecture",
+    "kind": "waterloo-university",
+    "campus": "University of Waterloo",
+    "region": "Waterloo",
+    "municipality": "Waterloo",
+    "url": "https://uwaterloo.ca/architecture/events",
+    "windowDays": 270,
+    "contacts": [
+      {
+        "name": "University of Waterloo",
+        "role": "General inquiries",
+        "url": "https://uwaterloo.ca/architecture/events",
+        "phone": "519-888-4567",
+        "email": ""
+      }
+    ]
+  },
+  {
+    "id": "laurier-campus-events",
+    "name": "Wilfrid Laurier University · Waterloo Region and Milton",
+    "url": "https://events.wlu.ca/_data/current-live.json",
+    "pageUrl": "https://events.wlu.ca/",
+    "kind": "waterloo-colleges",
+    "region": "Waterloo",
+    "campus": "Wilfrid Laurier University",
+    "requireKnownCity": true,
+    "windowDays": 365,
+    "contacts": [
+      {
+        "name": "Wilfrid Laurier University",
+        "role": "General campus inquiries",
+        "url": "https://www.wlu.ca/about/contacts/index.html",
+        "phone": "519-884-1970"
+      }
+    ]
+  },
+  {
+    "id": "conestoga-public-events",
+    "name": "Conestoga College · Waterloo Region and Milton",
+    "url": "https://blogs1.conestogac.on.ca/events/",
+    "kind": "waterloo-colleges",
+    "region": "Waterloo",
+    "campus": "Conestoga College",
+    "requireKnownCity": true,
+    "windowDays": 180,
+    "contacts": [
+      {
+        "name": "Conestoga College",
+        "role": "General campus inquiries",
+        "url": "https://www.conestogac.on.ca/contact",
+        "phone": "519-748-5220"
+      }
+    ]
+  },
+  {
+    "id": "conestoga-students-events",
+    "name": "Conestoga Students Inc. · Public student activities",
+    "url": "https://www.conestogastudents.com/getinvolved/eventslist/",
+    "kind": "waterloo-colleges",
+    "region": "Waterloo",
+    "campus": "Conestoga College",
+    "requireKnownCity": true,
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "Conestoga Students Inc.",
+        "role": "Student experience and events",
+        "url": "https://www.conestogastudents.com/getinvolved/events/",
+        "email": "csistudentexperience@conestogac.on.ca"
+      }
+    ]
+  },
+  {
+    "id": "uog-events",
+    "name": "University of Guelph · Campus events",
+    "url": "https://news.uoguelph.ca/wp-json/tribe/events/v1/events",
+    "pageUrl": "https://news.uoguelph.ca/events/",
+    "windowDays": 365,
+    "kind": "guelph-campus",
+    "campus": "University of Guelph",
+    "region": "Guelph",
+    "municipality": "Guelph",
+    "arboretumContacts": [
+      {
+        "name": "The Arboretum",
+        "role": "Workshop registration",
+        "email": "arbworks@uoguelph.ca",
+        "phone": "519-824-4120 x 52358",
+        "url": "https://arboretum.uoguelph.ca/node/34"
+      },
+      {
+        "name": "The Arboretum",
+        "role": "General inquiries",
+        "email": "arbor@uoguelph.ca",
+        "phone": "519-824-4120 x 52113",
+        "url": "https://arboretum.uoguelph.ca/contact"
+      }
+    ]
+  },
+  {
+    "id": "uog-csa",
+    "name": "University of Guelph · Central Student Association",
+    "url": "https://csaonline.ca/events/",
+    "pageUrl": "https://csaonline.ca/events/",
+    "windowDays": 365,
+    "kind": "guelph-campus",
+    "campus": "University of Guelph",
+    "region": "Guelph",
+    "municipality": "Guelph",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "Central Student Association",
+        "role": "General inquiries",
+        "email": "csamain@uoguelph.ca",
+        "phone": "519-824-4120 x 56748",
+        "url": "https://csaonline.ca/about/contact/"
+      }
+    ]
+  },
+  {
+    "id": "uog-employers",
+    "name": "University of Guelph · Employer fairs",
+    "url": "https://www.uoguelph.ca/experiential-learning/employers-partners/job-and-career-fairs",
+    "pageUrl": "https://www.uoguelph.ca/experiential-learning/employers-partners/job-and-career-fairs",
+    "windowDays": 365,
+    "kind": "guelph-campus",
+    "campus": "University of Guelph",
+    "region": "Guelph",
+    "municipality": "Guelph",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "University of Guelph",
+        "role": "Career events",
+        "email": "careerevents@uoguelph.ca",
+        "url": "https://www.uoguelph.ca/experiential-learning/employers-partners/engineering-job-fair"
+      },
+      {
+        "name": "Experiential Learning Hub",
+        "role": "Recruitment inquiries",
+        "email": "recruit@uoguelph.ca",
+        "phone": "519-824-4120 x 52323",
+        "url": "https://www.uoguelph.ca/experiential-learning/employers-partners/job-and-career-fairs"
+      }
+    ],
+    "verifiedSessions": {
+      "2027-01-13": {
+        "title": "Experience Guelph Job Fair",
+        "venue": "University Centre Courtyard",
+        "start": "11:30",
+        "end": "14:30",
+        "detail": "The university offers employer booths. Register separately for each of the two days. Confirm remaining space with Career Events."
+      },
+      "2027-01-14": {
+        "title": "Experience Guelph Job Fair",
+        "venue": "University Centre Courtyard",
+        "start": "11:30",
+        "end": "14:30",
+        "detail": "The university offers employer booths. Register separately for each of the two days. Confirm remaining space with Career Events."
+      },
+      "2027-01-19": {
+        "title": "Engineering Job Fair",
+        "venue": "Thornbrough Building",
+        "start": "11:30",
+        "end": "14:30",
+        "detail": "Meet engineering students for co-op and graduate recruitment. Check the employer page for registration fees and remaining space."
+      },
+      "2027-01-26": {
+        "title": "Commerce Job Expo",
+        "venue": "Mitchell Gym, Guelph Gryphons Athletic Centre",
+        "start": "11:00",
+        "end": "14:00",
+        "detail": "The Lang School lists January 15 as the end of standard employer registration. Check the registration page for availability."
+      },
+      "2027-01-28": {
+        "title": "Sustainable Futures & Opportunities Job Fair",
+        "venue": "University Centre Courtyard",
+        "start": "11:30",
+        "end": "14:30",
+        "detail": "Check employer eligibility and availability. The university asks employers to register by January 20."
+      }
+    }
+  },
+  {
+    "id": "mcmaster-campus-news",
+    "name": "McMaster University · Campus events",
+    "url": "https://news.mcmaster.ca/events/",
+    "kind": "hamilton-campus",
+    "campus": "McMaster University",
+    "region": "Hamilton",
+    "municipality": "Hamilton",
+    "descriptionAllowed": true,
+    "contacts": [
+      {
+        "name": "McMaster University",
+        "role": "University switchboard",
+        "url": "https://www.mcmaster.ca/contact",
+        "phone": "905-525-9140"
+      }
+    ]
+  },
+  {
+    "id": "mcmaster-student-success",
+    "name": "McMaster University · Student Success Centre",
+    "url": "https://studentsuccess.mcmaster.ca/events/",
+    "kind": "hamilton-campus",
+    "campus": "McMaster University",
+    "region": "Hamilton",
+    "municipality": "Hamilton",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "McMaster Student Success Centre",
+        "role": "General inquiries",
+        "url": "https://studentsuccess.mcmaster.ca/",
+        "email": "studentsuccess@mcmaster.ca",
+        "phone": "905-525-9140 ext. 20960"
+      }
+    ]
+  },
+  {
+    "id": "mcmaster-library-calendar",
+    "name": "McMaster University Library · Workshops and events",
+    "url": "https://libcal.mcmaster.ca/",
+    "kind": "hamilton-campus",
+    "campus": "McMaster University",
+    "region": "Hamilton",
+    "municipality": "Hamilton",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "McMaster University Library",
+        "role": "Library inquiries",
+        "url": "https://library.mcmaster.ca/",
+        "email": "library@mcmaster.ca"
+      }
+    ]
+  },
+  {
+    "id": "mohawk-college-events",
+    "name": "Mohawk College · Student and employer events",
+    "url": "https://www.mohawkcollege.ca/events",
+    "kind": "hamilton-campus",
+    "campus": "Mohawk College",
+    "region": "Hamilton",
+    "municipality": "Hamilton",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "Mohawk College",
+        "role": "Main office",
+        "phone": "905-575-1212",
+        "url": "https://www.mohawkcollege.ca/about-mohawk/contact-mohawk-college"
+      }
+    ]
+  },
+  {
+    "id": "mohawk-students-association",
+    "name": "Mohawk Students’ Association · Student events",
+    "url": "https://mohawkstudents.ca/get-involved/events/",
+    "kind": "hamilton-campus",
+    "campus": "Mohawk College",
+    "region": "Hamilton",
+    "municipality": "Hamilton",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "Mohawk Students’ Association",
+        "role": "Events team",
+        "email": "msaevents@mohawkcollege.ca",
+        "url": "https://mohawkstudents.ca/get-involved/events/"
+      }
+    ]
+  },
+  {
+    "id": "redeemer-campus-events",
+    "name": "Redeemer University · Campus events",
+    "url": "https://www.redeemer.ca/events/",
+    "kind": "hamilton-campus",
+    "campus": "Redeemer University",
+    "region": "Hamilton",
+    "municipality": "Ancaster",
+    "contacts": [
+      {
+        "name": "Redeemer University",
+        "role": "General campus services",
+        "email": "campusservices@redeemer.ca",
+        "url": "https://www.redeemer.ca/contact/administration/"
       }
     ]
   }

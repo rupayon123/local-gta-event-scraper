@@ -1,5 +1,5 @@
 import {sendAgentMail, sendAgentMailDigest} from './agentmail.js';
-import {matchesCampus, validCampus} from '../site/campus.js';
+import {matchesCampus, validCampus, matchesRegion, REGIONS, campusLabel} from '../site/campus.js';
 import {FOCUS_LABELS, matchesFocus, eventFocusLabels, extraKeywords, matchesOpportunity, ACTIONS, EVENT_FORMATS} from '../site/event-focus.js';
 
 const BRAND = 'Local GTA Event Scraper';
@@ -13,7 +13,7 @@ const MAX_TEST_EMAILS = 10;
 const MAX_EVENT_LINES = 8;
 // The delivery holds up to 65 entries in one D1 row (2,000,000-byte limit).
 const MAX_DIGEST_ENTRY_BYTES = 24_000;
-const REGIONS = new Set(['Toronto', 'Durham', 'York', 'Peel', 'Halton']);
+const REGION_OPTIONS = new Set([...REGIONS, 'GTA']);
 const PRICES = new Set(['all', 'free', 'paid', 'unknown']);
 const DATE_RANGES = new Map([
   ['all', {label: 'Any date'}],
@@ -125,7 +125,7 @@ export function normalizeFilters(filters) {
   const types = normalizedList(opportunityTypes, (value) => OPPORTUNITY_TYPES.has(value), OPPORTUNITY_TYPES.size);
   return {
     query: query.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(),
-    regions: normalizedList(filters.regions, (value) => REGIONS.has(value), REGIONS.size),
+    regions: normalizedList(filters.regions, (value) => REGION_OPTIONS.has(value), REGION_OPTIONS.size),
     focus: normalizedList(filters.focus, (value) => FOCUS_LABELS.has(value), FOCUS_LABELS.size),
     categories: normalizedList(filters.categories, (value) => typeof value === 'string'
       && value.length <= 50 && !/[\u0000-\u001f\u007f]/.test(value), 20),
@@ -145,8 +145,8 @@ function filtersText(filters) {
     ? opportunityLabels.join(', ') || 'All community opportunities' : 'Full event calendar';
   return [
     view,
-    filters.regions.join(', ') || 'All GTA regions',
-    filters.campus === 'all' ? 'All campuses' : filters.campus,
+    filters.regions.map(v => v === 'GTA' ? 'GTA only' : v).join(', ') || 'All areas',
+    campusLabel(filters.campus),
     filters.focus?.map((key) => FOCUS_LABELS.get(key)).join(', '),
     filters.mode === 'calendar' && (categories.join(', ') || 'All event types'),
     filters.query && `Search: ${filters.query}`,
@@ -722,7 +722,7 @@ function matchingNewEvents(candidates, subscription, seen, today) {
       && candidate.firstDay <= through && candidate.lastDay >= from
       && (!leadDay || candidate.firstDay >= leadDay)
       && (!opportunitiesOnly || matchesOpportunity(opportunity, types))
-      && (!filters.regions.length || filters.regions.includes(event.region))
+      && (!filters.regions.length || filters.regions.some(region => matchesRegion(event, region)))
       && matchesCampus(event, filters.campus ?? '')
       && (!filters.categories.length || filters.categories.includes(event.category))
       && matchesFocus(event, focus)

@@ -13,6 +13,8 @@ python3 scripts/search_events.py --region Durham --type drive-through --weeks 2
 python3 scripts/search_events.py --region Toronto --accessibility --admission free --days 14
 python3 scripts/search_events.py --focus teachers --focus students --weeks 12
 python3 scripts/search_events.py --campus --focus orientation --weeks 52
+python3 scripts/search_events.py --region Waterloo --campus --weeks 12
+python3 scripts/search_events.py --region GTA --exclude-campus --weeks 6
 python3 scripts/search_events.py --campus "Sheridan" --weeks 12
 python3 scripts/search_events.py --focus winter-holidays --region York --weeks 8
 python3 scripts/search_events.py --focus technology --focus accessibility --type tech-accessibility --weeks 26
