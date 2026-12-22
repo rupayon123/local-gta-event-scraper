@@ -358,12 +358,12 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
   background: #f5f5f5;
 }
 .manga-crop {
-  width: min(100%, clamp(235px, calc((100svh - 12.4rem) * .76), 520px));
-  aspect-ratio: 682 / 898;
+  width: min(100%, clamp(235px, calc((100svh - 12.4rem) * .78613), 520px));
+  aspect-ratio: 272 / 346;
   overflow: hidden;
   background: #fff;
 }
-.manga-crop img { width: calc(100% * 710 / 682); max-width: none; }
+.manga-crop img { width: 100%; height: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
   .welcome-actions .primary-button span { transition: transform .18s ease; }
