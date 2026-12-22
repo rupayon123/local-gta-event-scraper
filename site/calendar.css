@@ -389,9 +389,9 @@
 
 @media (max-width: 760px) {
   .calendar-shell { padding-block-start: 2rem; }
-  .calendar-heading p { margin-block-end: 1rem; }
+  .calendar-heading p { margin-block-end: 1rem; font-size: .91rem; }
   .calendar-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calendar-tools { top: .25rem; }
+  .calendar-tools { top: 0; }
   .calendar-month-section { scroll-margin-top: 9rem; margin-block: 1.35rem 2rem; }
   .calendar-date { min-height: 57px; align-items: center; justify-content: center; padding: .12rem; }
   .calendar-date-top { flex-direction: column; justify-content: center; }
@@ -476,7 +476,9 @@
 }
 
 @media (max-width: 340px) {
-  .calendar-tools { margin-inline: -.45rem; }
+  .calendar-shell { width: calc(100% - 1.1rem); }
+  .calendar-dialog { padding-inline: .35rem; }
+  .calendar-dialog-head > :first-child { padding-inline-start: .25rem; }
   .calendar-filters .calendar-toggle { padding-inline: .24rem; }
   #calendar-filter-shortcut { padding-inline: .18rem; }
 }

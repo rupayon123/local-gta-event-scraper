@@ -99,8 +99,7 @@
 }
 /* Reserve space for three-digit sizes alongside the longest page counters. */
 @media (max-width: 330px) {
-  #page-options { margin-inline: -.4rem; }
-  #calendar-day-options { margin-inline: -.25rem; }
+  #explore.shell { width: calc(100% - 1.2rem); }
 }
 @media (forced-colors: active) {
   .page-size select { appearance: auto; background-image: none; }
