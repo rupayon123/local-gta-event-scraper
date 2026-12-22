@@ -610,7 +610,7 @@ async function checkSubscriptionService() {
   subscriptionPrivacy.hidden = !subscriptionsEnabled;
   subscriptionEmail.disabled = !subscriptionsEnabled;
   subscriptionButton.disabled = !subscriptionsEnabled;
-  subscriptionStatus.textContent = subscriptionsEnabled ? 'We’ll send a link to confirm your email address.' : 'Email alerts are unavailable on this deployment.';
+  subscriptionStatus.textContent = subscriptionsEnabled ? 'We’ll send a link to confirm your email address.' : 'Email alerts are offline while sender setup is completed.';
 }
 
 async function subscribe(event) {
