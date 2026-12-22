@@ -1,3 +1,5 @@
+import { dateKey, formatEventBrief, safeWebUrl } from './event-tools.js';
+
 const form = document.querySelector('#subscription-form');
 const fields = form.elements;
 const endpoint = form.getAttribute('action');
@@ -11,6 +13,18 @@ const submit = document.querySelector('#subscribe-button');
 const status = document.querySelector('#subscription-status');
 const retry = document.querySelector('#subscription-retry');
 const privacy = document.querySelector('#subscription-privacy');
+const previewButton = document.querySelector('#test-email-update');
+const preview = document.querySelector('#alert-preview');
+const previewStatus = document.querySelector('#preview-status');
+const previewContent = document.querySelector('#preview-content');
+
+const fullDay = 86_400_000;
+const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
+const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
+const supportedTypes = new Set([...opportunityType.options].map((option) => option.value).filter(Boolean));
+const opportunityStatuses = new Set(['organizer-invites', 'review', 'drive-through-visit']);
+let previewFeed;
+let previewVersion = 0;
 
 const cadenceDescription = {
   daily: 'On days with new matches.',
@@ -84,28 +98,28 @@ async function checkAvailability() {
   }
 }
 
+function selectedFilters() {
+  const region = fields.namedItem('region').value;
+  return {
+    query: fields.namedItem('q').value.trim(),
+    regions: region ? [region] : [],
+    categories: !category.disabled && category.value ? [category.value] : [],
+    mode: fields.namedItem('mode').value,
+    cadence: cadence.value,
+    opportunityType: opportunityType.disabled ? '' : opportunityType.value,
+    price: fields.namedItem('price').value,
+    accessibility: fields.namedItem('accessibility').checked,
+    seasonal: fields.namedItem('seasonal').checked,
+    dateRange: fields.namedItem('date').value,
+    minLeadDays: (lead.valueAsNumber || 0) * (leadUnit.value === 'weeks' ? 7 : 1),
+  };
+}
+
 async function subscribe(event) {
   event.preventDefault();
   if (submit.disabled) return;
 
-  const region = fields.namedItem('region').value;
-  const payload = {
-    email: email.value.trim(),
-    filters: {
-      query: fields.namedItem('q').value.trim(),
-      regions: region ? [region] : [],
-      categories: !category.disabled && category.value ? [category.value] : [],
-      mode: fields.namedItem('mode').value,
-      cadence: cadence.value,
-      opportunityType: opportunityType.disabled ? '' : opportunityType.value,
-      price: fields.namedItem('price').value,
-      accessibility: fields.namedItem('accessibility').checked,
-      seasonal: fields.namedItem('seasonal').checked,
-      dateRange: fields.namedItem('date').value,
-      minLeadDays: (lead.valueAsNumber || 0) * (leadUnit.value === 'weeks' ? 7 : 1),
-    },
-  };
-
+  const payload = { email: email.value.trim(), filters: selectedFilters() };
   submit.disabled = true;
   email.readOnly = true;
   report('Requesting a confirmation email…');
@@ -132,6 +146,133 @@ async function subscribe(event) {
   }
 }
 
+function shiftDay(day, offset) {
+  return new Date(Date.parse(day) + offset * fullDay).toISOString().slice(0, 10);
+}
+
+function dateWindow(today, range) {
+  const offset = dateOffsets[range];
+  if (Number.isInteger(offset)) return [today, shiftDay(today, offset)];
+  if (range !== 'weekend') return [today, '9999-12-31'];
+  const day = new Date(today).getUTCDay();
+  if (day === 0) return [today, today];
+  return [shiftDay(today, 6 - day), shiftDay(today, 7 - day)];
+}
+
+function searchText(value) {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en-CA');
+}
+
+function featureLabels(value) {
+  const entries = Array.isArray(value) ? value : [value];
+  return entries.filter((entry) => typeof entry === 'string' && entry.trim());
+}
+
+function previewMatches(events, filters, now) {
+  const today = dateKey(now);
+  const [from, through] = dateWindow(today, filters.dateRange);
+  const firstAllowed = filters.minLeadDays ? shiftDay(today, filters.minLeadDays) : '';
+  const terms = searchText(filters.query).split(/\s+/).filter(Boolean);
+
+  return events.filter((event) => {
+    if (!event?.id || !event.title || !safeWebUrl(event.url)) return false;
+    const opportunity = event.opportunity;
+    if (filters.mode === 'opportunities' && (!supportedTypes.has(opportunity?.type)
+        || !opportunityStatuses.has(opportunity.status)
+        || (filters.opportunityType && opportunity.type !== filters.opportunityType))) return false;
+    if (filters.regions.length && !filters.regions.includes(event.region)) return false;
+    if (filters.categories.length && !filters.categories.includes(event.category)) return false;
+    if (filters.price !== 'all' && filters.price !== (event.price || 'unknown')) return false;
+
+    const first = dateKey(event.localStartDay || event.start);
+    if (!first || first < firstAllowed || first > through) return false;
+    const end = dateKey(event.end);
+    const statedLast = dateKey(event.localEndDay) || (end && dateOnly.test(event.end) ? shiftDay(end, -1) : end);
+    const last = statedLast > first ? statedLast : first;
+    if (last < from || (!event.allDay && !dateOnly.test(event.start) && Date.parse(event.end || event.start) < now)) return false;
+
+    const access = featureLabels(event.accessibility);
+    const seasons = featureLabels(event.seasonal);
+    if (filters.accessibility && event.accessibility !== true && !access.length) return false;
+    if (filters.seasonal && event.seasonal !== true && !seasons.length && event.category !== 'seasonal') return false;
+    if (!terms.length) return true;
+    const type = [...opportunityType.options].find((option) => option.value === opportunity?.type)?.textContent;
+    const text = searchText([event.title, event.description, event.venue, event.municipality, event.region,
+      event.category, event.sourceName || event.source, type, ...access, ...seasons].filter(Boolean).join(' '));
+    return terms.every((term) => text.includes(term));
+  });
+}
+
+function previewSettings(filters) {
+  const selections = [filters.mode === 'calendar' ? 'All events' : 'Opportunities'];
+  for (const name of ['region', 'date', 'category', 'type', 'price', 'cadence']) {
+    const field = fields.namedItem(name);
+    if (!field.disabled && (field.selectedIndex > 0 || name === 'cadence' || name === 'date')) {
+      selections.push(field.selectedOptions[0].textContent.trim());
+    }
+  }
+  if (filters.query) selections.push('“' + filters.query + '”');
+  if (filters.accessibility) selections.push('Accessibility details');
+  if (filters.seasonal) selections.push('Seasonal events only');
+  if (filters.minLeadDays) selections.push(`At least ${filters.minLeadDays} days to plan`);
+  return selections.join(' · ');
+}
+
+function previewEvent(event, now) {
+  const brief = formatEventBrief(event, now);
+  if (!brief) return null;
+  const article = document.createElement('article');
+  article.className = 'preview-event';
+  const heading = document.createElement('h3');
+  const link = document.createElement('a');
+  link.href = safeWebUrl(event.url);
+  link.textContent = event.title;
+  const body = document.createElement('p');
+  body.textContent = brief.slice(brief.indexOf('\n') + 1);
+  heading.append(link);
+  article.append(heading, body);
+  return article;
+}
+
+async function openPreview() {
+  if (!lead.reportValidity()) return;
+  const version = ++previewVersion;
+  const filters = selectedFilters();
+  const settings = document.createElement('p');
+  settings.className = 'preview-filters';
+  settings.textContent = previewSettings(filters);
+  previewContent.replaceChildren(settings);
+  previewStatus.textContent = 'Loading current matches…';
+  preview.showModal();
+  try {
+    previewFeed ??= fetch('data/events.json', { cache: 'no-cache' }).then(async (response) => {
+      if (!response.ok) throw new Error('Event listings are unavailable.');
+      const data = await response.json();
+      if (!Array.isArray(data?.events)) throw new Error('Event listings are unavailable.');
+      return data.events;
+    });
+    const events = await previewFeed;
+    if (!preview.open || version !== previewVersion) return;
+    const now = new Date();
+    const matches = previewMatches(events, filters, now);
+    if (!matches.length) {
+      previewStatus.textContent = 'No current events match these filters. Try a wider date range or fewer filters.';
+      return;
+    }
+    const samples = matches.slice(0, 4).map((event) => previewEvent(event, now)).filter(Boolean);
+    const subject = document.createElement('p');
+    subject.className = 'preview-subject';
+    subject.textContent = 'Sample subject: GTA event matches | Local GTA Event Scraper';
+    previewStatus.textContent = `Showing ${samples.length} of ${matches.length.toLocaleString('en-CA')} current matches.`;
+    previewContent.replaceChildren(subject, settings, ...samples);
+  } catch {
+    previewFeed = null;
+    if (preview.open && version === previewVersion) {
+      previewStatus.textContent = 'Could not load event listings. Close this preview and try again.';
+    }
+  }
+}
+
 prefillFilters();
 form.addEventListener('change', (event) => {
   if (event.target.name === 'mode') selectMode();
@@ -140,4 +281,6 @@ form.addEventListener('change', (event) => {
 });
 form.addEventListener('submit', subscribe);
 retry.addEventListener('click', checkAvailability);
+previewButton.addEventListener('click', openPreview);
+preview.addEventListener('close', () => previewButton.focus({ preventScroll: true }));
 checkAvailability();

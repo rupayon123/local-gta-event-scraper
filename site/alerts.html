@@ -141,7 +141,10 @@
           <span>Email address</span>
           <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" aria-describedby="subscription-status" required disabled>
         </label>
-        <button id="subscribe-button" class="primary-button" type="submit" disabled>Send confirmation link</button>
+        <div class="alert-actions">
+          <button id="subscribe-button" class="primary-button" type="submit" disabled>Send confirmation link</button>
+          <button id="test-email-update" class="secondary-button" type="button">Test email update</button>
+        </div>
         <p id="subscription-status" class="alert-help" role="status">Checking email alert availability…</p>
         <button id="subscription-retry" class="text-button" type="button" hidden>Retry availability check</button>
         <noscript><p class="alert-help">Enable JavaScript to sign up for email alerts.</p></noscript>
@@ -151,6 +154,15 @@
         </div>
       </section>
     </form>
+    <dialog id="alert-preview" class="alert-preview" aria-labelledby="preview-title" aria-describedby="preview-description">
+      <div class="preview-head">
+        <h2 id="preview-title">Test email update</h2>
+        <form method="dialog"><button class="secondary-button" autofocus>Close</button></form>
+      </div>
+      <p id="preview-description">This preview uses current matches and sends no email. Real updates include newly listed matches.</p>
+      <p id="preview-status" class="alert-help" role="status"></p>
+      <div id="preview-content"></div>
+    </dialog>
   </main>
 </body>
 </html>
