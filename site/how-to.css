@@ -8,7 +8,7 @@
 
 .how-to-intro {
   text-align: center;
-  margin-block-end: clamp(2rem, 5vw, 3.7rem);
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
 }
 
 .how-to-intro p {
@@ -16,6 +16,45 @@
   margin: 0 auto;
   color: var(--soft-ink);
   font-size: clamp(1rem, 1.8vw, 1.22rem);
+}
+
+.how-to-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+  margin-block-end: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.how-to-overview a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  min-height: 3rem;
+  padding: .65rem clamp(.9rem, 2vw, 1.2rem);
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--surface);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.how-to-overview a:hover {
+  background: #f7f7f7;
+}
+
+.how-to-overview svg {
+  flex: none;
+}
+
+.how-to-overview .how-to-overview-skill {
+  border-color: #161616;
+  background: #161616;
+  color: #fff;
+}
+
+.how-to-overview .how-to-overview-skill:hover {
+  background: #393939;
 }
 
 .how-to-paths {
@@ -32,6 +71,7 @@
   border: 1px solid var(--rule);
   border-radius: 1.15rem;
   background: var(--surface);
+  scroll-margin-top: 1rem;
 }
 
 .how-to-path:first-child {
@@ -95,7 +135,6 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: start;
   gap: 1.65rem clamp(2rem, 5vw, 4.65rem);
-  scroll-margin-top: 8.5rem;
 }
 
 .how-to-skill-download {
@@ -167,6 +206,13 @@
   .how-to-skill-paths div {
     display: grid;
     justify-content: stretch;
+  }
+}
+
+@media (max-width: 610px) {
+  .how-to-overview {
+    grid-template-columns: 1fr;
+    gap: .45rem;
   }
 }
 
