@@ -1,0 +1,3 @@
+defusedxml==0.7.1
+icalendar==7.3.3
+recurring-ical-events==3.10.3

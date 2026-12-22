@@ -1,0 +1,739 @@
+"""Fetch public listings and normalize event facts for a Toronto date window."""
+
+import gzip
+import html
+import ipaddress
+from io import BytesIO
+import json
+import re
+import socket
+import time
+from datetime import date, datetime, time as local_time, timedelta
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+import recurring_ical_events
+from defusedxml import ElementTree
+from defusedxml.common import DefusedXmlException
+from icalendar import Calendar
+
+TORONTO = ZoneInfo("America/Toronto")
+MAX_BYTES = 12 * 1024 * 1024
+MAX_ROWS = 12_000
+TIMEOUT_SECONDS = 15
+MAX_PAGES = 12
+USER_AGENT = "AroundTheGTA-Events/1.0 (public events index)"
+CANCELLED = {"canceled", "cancelled", "postponed", "eventcancelled", "eventpostponed"}
+NON_EVENT_TITLE = re.compile(
+    r"^(?:"
+    r"(?:[\w' .’&-]{1,50} )?(?:libraries|library|branch|office|city hall|town hall|community centre)"
+    r" (?:is |are |will be )?(?:closed|closure)\b"
+    r"|closed (?:for|on|all day|today)\b"
+    r"|(?:holiday|statutory holiday) closure\b"
+    r"|no (?:events|programs) (?:scheduled|today)\b"
+    r"|(?:cancelled|canceled|postponed)\s*[:–—-]"
+    r"|\[(?:cancelled|canceled|postponed)\]"
+    r")",
+    re.IGNORECASE,
+)
+
+
+class SourceError(Exception):
+    """The publisher's listing could not be retrieved or interpreted."""
+
+
+def web_url(value, base=""):
+    """Resolve a public-facing link without accepting credentials or non-web schemes."""
+    if not isinstance(value, str):
+        return None
+    try:
+        url = urljoin(base, value.strip())
+        parts = urlsplit(url)
+        if (
+            parts.scheme not in {"https", "http"}
+            or not parts.hostname
+            or parts.username is not None
+            or parts.password is not None
+            or parts.port not in {None, 80, 443}
+            or any(char.isspace() for char in url)
+            or "\\" in url
+            or any(ord(char) < 32 or ord(char) == 127 for char in value.strip())
+        ):
+            return None
+        address = parts.hostname
+        try:
+            return url if ipaddress.ip_address(address).is_global else None
+        except ValueError:
+            return url if "." in address and not address.endswith((".local", ".localhost", ".internal")) else None
+    except ValueError:
+        return None
+
+
+def _approved_request(url):
+    url = web_url(url)
+    if not url:
+        raise SourceError("Unsupported source URL")
+    parts = urlsplit(url)
+    try:
+        addresses = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80))
+        if not addresses or any(not ipaddress.ip_address(info[4][0]).is_global for info in addresses):
+            raise SourceError("Source resolved outside the public internet")
+    except OSError as exc:
+        raise SourceError("Publisher hostname could not be resolved") from exc
+    return url
+
+
+class _PublicRedirects(HTTPRedirectHandler):
+    max_redirections = 4
+    max_repeats = 1
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        newurl = _approved_request(newurl)
+        if req.type == "https" and urlsplit(newurl).scheme != "https":
+            raise SourceError("Publisher redirected HTTPS to HTTP")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _load(url, json_data=None):
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json, application/xml, text/calendar, text/html, */*;q=0.5",
+        "Accept-Encoding": "identity",
+    }
+    payload = None
+    if json_data is not None:
+        payload = json.dumps(json_data).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    request = Request(
+        _approved_request(url),
+        data=payload,
+        headers=headers,
+    )
+    opener = build_opener(ProxyHandler({}), _PublicRedirects())
+    attempts = 1 if payload is not None else 2
+    for attempt in range(attempts):
+        try:
+            return _read_response(opener, request)
+        except HTTPError as exc:
+            exc.close()
+            retry_after = exc.headers is not None and exc.headers.get("Retry-After")
+            if attempt + 1 == attempts or exc.code not in {502, 503, 504} or retry_after:
+                raise SourceError(f"Publisher returned HTTP {exc.code}") from exc
+        except (OSError, URLError) as exc:
+            if attempt + 1 == attempts:
+                raise SourceError("Publisher request failed") from exc
+        time.sleep(1)
+
+
+def _read_response(opener, request):
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+        body = bytearray()
+        while chunk := response.read1(128 * 1024):
+            body.extend(chunk)
+            if len(body) > MAX_BYTES:
+                raise SourceError("Publisher response exceeded the size limit")
+            if time.monotonic() > deadline:
+                raise SourceError("Publisher response exceeded the download time limit")
+        result = bytes(body)
+        if result.startswith(b"\x1f\x8b"):
+            try:
+                with gzip.GzipFile(fileobj=BytesIO(result)) as compressed:
+                    result = compressed.read(MAX_BYTES + 1)
+            except (OSError, EOFError) as exc:
+                raise SourceError("Publisher returned an unreadable compressed response") from exc
+            if len(result) > MAX_BYTES:
+                raise SourceError("Decompressed publisher response exceeded the size limit")
+        return result, response.geturl()
+
+
+class _Text(HTMLParser):
+    _separators = {"br", "li", "ol", "ul", "p", "div", "section", "h1", "h2", "h3", "h4"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.hidden = 0
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.parts.append(data)
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style"}:
+            self.hidden += 1
+        if tag in self._separators:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in {"script", "style"} and self.hidden:
+            self.hidden -= 1
+        if tag in self._separators:
+            self.parts.append(" ")
+
+
+def clean_text(value, limit):
+    if not isinstance(value, str):
+        return ""
+    value = html.unescape(value[:16_384])
+    if re.search(r"</?[A-Za-z][^>]*>", value):
+        reader = _Text()
+        reader.feed(value)
+        value = "".join(reader.parts)
+    value = re.sub(r"[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]", " ", value)
+    return " ".join(value.split())[:limit]
+
+
+def _date_value(value, timezone=TORONTO):
+    if isinstance(value, str):
+        value = value.strip()
+        try:
+            if re.fullmatch(r"\d{4}-\d\d-\d\d", value):
+                return date.fromisoformat(value)
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            for pattern in ("%B %d, %Y", "%b %d, %Y"):
+                try:
+                    return datetime.strptime(value, pattern).date()
+                except ValueError:
+                    continue
+            try:
+                value = parsedate_to_datetime(value)
+            except (ValueError, TypeError):
+                return None
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=timezone) if value.tzinfo is None else value.astimezone(TORONTO)
+    return value if isinstance(value, date) else None
+
+
+def _local_instant(value):
+    return value.astimezone(TORONTO) if isinstance(value, datetime) else datetime.combine(value, local_time.min, TORONTO)
+
+
+def _truth(value):
+    return value is True or (isinstance(value, str) and value.strip().lower() in {"true", "yes", "1"})
+
+
+def _false(value):
+    return value is False or (isinstance(value, str) and value.strip().lower() in {"false", "no", "0"})
+
+
+def _cancelled(value):
+    if not isinstance(value, str):
+        return False
+    return value.strip().lower().rstrip("/").rsplit("/", 1)[-1] in CANCELLED
+
+
+def _price(value):
+    if not isinstance(value, (str, float, int)) or isinstance(value, bool):
+        return "unknown"
+    value = clean_text(str(value), 160).lower()
+    if re.fullmatch(r"(admission:? )?(free( admission| to attend| event)?|no (fee|charge|cost))", value):
+        return "free"
+    if re.search(r"(included (in|with) (paid )?admission|regular (museum )?admission applies)", value):
+        return "paid"
+    amounts = re.findall(r"[0-9]+(?:\.[0-9]{1,2})?", value.replace(",", ""))
+    if amounts and re.fullmatch(r"[cadusd\$\d.,\s–—-]+", value):
+        return "paid" if any(float(amount) > 0 for amount in amounts) else "free"
+    return "unknown"
+
+
+def _event_link(raw, source, base):
+    target = raw.get("url")
+    if isinstance(target, str):
+        target = web_url(html.unescape(target), base)
+        if target:
+            return target
+    if source.get("eventUrlTemplate") and raw.get("externalId"):
+        safe_id = re.fullmatch(r"[A-Za-z0-9_-]+", str(raw["externalId"]))
+        if safe_id:
+            target = source["eventUrlTemplate"]
+            for token in ("{id}", "{EventID}", "{uid}"):
+                target = target.replace(token, safe_id[0])
+            target = web_url(target)
+            if target:
+                return target
+    return web_url(source.get("pageUrl") or source.get("site")) or web_url(base)
+
+
+def _normalize(raw, source, base, window_start, window_end):
+    if _cancelled(raw.get("status")):
+        return None
+    start = _date_value(raw.get("start"))
+    end = _date_value(raw.get("end"))
+    title = clean_text(raw.get("title"), 180)
+    labelled_cancelled = title.startswith(("CANCELLED ", "CANCELED ", "POSTPONED "))
+    if not title or start is None or labelled_cancelled or NON_EVENT_TITLE.search(title):
+        return None
+    all_day = not isinstance(start, datetime)
+    if end is not None and isinstance(end, datetime) == all_day:
+        end = None
+    start_time = _local_instant(start)
+    end_time = _local_instant(end) if end is not None else start_time
+    if end_time <= start_time:
+        end = None
+        end_time = start_time + (timedelta(days=1) if all_day else timedelta(seconds=1))
+    if start_time >= _local_instant(window_end) or end_time <= _local_instant(window_start):
+        return None
+    link = _event_link(raw, source, base)
+    if not link:
+        return None
+    raw_tags = raw.get("tags", [])
+    tags = list(dict.fromkeys(tag for value in raw_tags if (tag := clean_text(value, 80))))[:14]
+    category = clean_text(raw.get("category"), 80) or clean_text(source.get("category"), 80)
+    if not category and tags:
+        category = tags[0]
+    raw_price = raw.get("price", "unknown")
+    price = raw_price if raw_price in {"free", "paid"} else source.get("defaultPrice", "unknown")
+    price = price if price in {"free", "paid"} else "unknown"
+    description = clean_text(raw.get("description"), 1_200)
+    event = {
+        "title": title,
+        "start": start.isoformat(),
+        "end": end.isoformat() if end is not None else None,
+        "allDay": all_day,
+        "venue": clean_text(raw.get("venue"), 160)
+        or ("Online" if raw.get("online") is True else clean_text(source.get("venue"), 160)),
+        "url": link,
+        "category": category,
+        "tags": tags,
+        "price": price,
+        "description": description[:320] if source.get("descriptionAllowed") is True else "",
+        "classificationText": description,
+    }
+    for key in ("externalId", "municipality"):
+        value = clean_text(str(raw[key]), 240) if raw.get(key) else ""
+        if value:
+            event[key] = value
+    for key in ("online", "seasonal", "accessibility"):
+        if isinstance(raw.get(key), bool):
+            event[key] = raw[key]
+    if isinstance(raw.get("accessibility"), list):
+        event["accessibility"] = [cleaned for value in raw["accessibility"] if (cleaned := clean_text(value, 80))][:14]
+    return event
+
+
+def _ical_rows(body, source, window_start, window_end):
+    calendar = Calendar.from_ical(body)
+    participants = calendar.walk("VEVENT")
+    if len(participants) > MAX_ROWS:
+        raise SourceError("Calendar contains too many entries")
+    for component in participants:
+        rule = component.get("RRULE")
+        if rule is not None and (
+            not hasattr(rule, "get")
+            or any(value in {"SECONDLY", "MINUTELY", "HOURLY"} for value in rule.get("FREQ", []))
+        ):
+            calendar.subcomponents.remove(component)
+            continue
+        if source.get("treatIcalTimesAsLocal") is True:
+            start = component.decoded("DTSTART", None)
+            end = component.decoded("DTEND", None)
+            date_only = source.get("midnightIcalDatesAreAllDay") is True and all(
+                isinstance(value, datetime) and value.time() == local_time.min for value in (start, end)
+            )
+            for key in ("DTSTART", "DTEND", "RECURRENCE-ID"):
+                value = component.decoded(key, None)
+                if not isinstance(value, datetime):
+                    continue
+                if date_only:
+                    adjusted = value.date() + (timedelta(days=1) if key == "DTEND" else timedelta())
+                else:
+                    adjusted = value.replace(tzinfo=TORONTO)
+                component.pop(key)
+                component.add(key, adjusted)
+    events = recurring_ical_events.of(calendar, skip_bad_series=True).between(
+        _local_instant(window_start), _local_instant(window_end)
+    )
+    for component in events:
+        categories = component.get("CATEGORIES")
+        categories = categories if isinstance(categories, list) else [categories]
+        tags = [str(value) for category in categories if category for value in category.cats]
+        yield {
+            "externalId": component.get("UID"),
+            "title": component.get("SUMMARY"),
+            "start": component.decoded("DTSTART", None),
+            "end": component.decoded("DTEND", None),
+            "status": component.get("STATUS"),
+            "venue": component.get("LOCATION"),
+            "description": component.get("DESCRIPTION") or component.get("X-ALT-DESC"),
+            "url": component.get("URL"),
+            "tags": tags,
+            "price": _price(component.get("X-COST")),
+        }
+
+
+def _local_tag(tag):
+    return re.sub(r"[\W_]", "", tag.rsplit("}", 1)[-1]).lower()
+
+
+def _find(parent, *names):
+    return next((child for child in parent if _local_tag(child.tag) in names), None) if parent is not None else None
+
+
+def _xml_text(parent, *names):
+    item = _find(parent, *names)
+    return "".join(item.itertext()).strip() if item is not None else ""
+
+
+def _xml_href(parent):
+    link = _find(parent, "link", "url", "eventurl")
+    return (link.get("href") or (link.text or "").strip()) if link is not None else ""
+
+
+def _xml_schedule(item, start_names, end_names):
+    start = _xml_text(item, *start_names) or _xml_text(item, "startdatelocal")
+    end = _xml_text(item, *end_names) or _xml_text(item, "enddatelocal")
+    day = _xml_text(item, "date")
+    if re.fullmatch(r"\d{4}-\d\d-\d\d", day):
+        if re.fullmatch(r"\d\d?:\d\d(?::\d\d)?", start):
+            start = day + "T" + start.zfill(8 if start.count(":") == 2 else 5)
+        if re.fullmatch(r"\d\d?:\d\d(?::\d\d)?", end):
+            end = day + "T" + end.zfill(8 if end.count(":") == 2 else 5)
+        start = start or day
+    return start, end
+
+
+def _rss_rows(body):
+    try:
+        root = ElementTree.fromstring(body)
+    except ElementTree.ParseError:
+        # Some LibCal feeds leave raw ampersands in image URLs.
+        without_images = re.sub(
+            rb"<libcal:feat_image\b[^>]*>[^<]*</libcal:feat_image>", b"", body
+        )
+        if without_images == body:
+            raise
+        root = ElementTree.fromstring(without_images)
+    if _local_tag(root.tag) not in {"rss", "rdf", "feed", "events", "calendar", "response"}:
+        raise SourceError("Publisher response is not a recognized event feed")
+    for item in root.iter():
+        if _local_tag(item.tag) not in {"item", "entry", "event"}:
+            continue
+        if _truth(_xml_text(item, "cancelled", "iscancelled", "iscanceled")):
+            continue
+        location = _find(item, "location", "venue")
+        tags = [
+            "".join(child.itertext()).strip()
+            for child in item
+            if _local_tag(child.tag) in {"category", "eventtype"}
+            and child.get("domain", "Type") not in {"Audience", "Language"}
+        ]
+        start_names = ("startdate", "startdatetime", "starttime", "dtstart", "eventstartdate", "start")
+        end_names = ("enddate", "enddatetime", "endtime", "dtend", "eventenddate", "end")
+        start, end = _xml_schedule(item, start_names, end_names)
+        venue = _xml_text(location, "name", "venue", "title") if location is not None else ""
+        if not venue and location is not None:
+            venue = (location.text or "").strip()
+        venue = _xml_text(item, "campus") or venue
+        yield {
+            "title": _xml_text(item, "title", "summary", "name", "eventname"),
+            "start": start,
+            "end": end,
+            "venue": venue,
+            "municipality": _xml_text(location, "city", "addresslocality"),
+            "url": _xml_href(item),
+            "externalId": _xml_text(item, "guid", "id", "eventid"),
+            "description": _xml_text(item, "description", "summary", "content"),
+            "online": _truth(_xml_text(item, "isvirtual", "isonline")),
+            "status": _xml_text(item, "status", "eventstatus"),
+            "price": _price(_xml_text(item, "cost", "price", "fee")),
+            "tags": tags,
+        }
+
+
+def _with_query(url, values):
+    parts = urlsplit(url)
+    query = dict(parse_qsl(parts.query, keep_blank_values=True))
+    query.update(values)
+    return urlunsplit(parts._replace(query=urlencode(query)))
+
+
+def _tribe_rows(source, window_start, window_end):
+    base = source["url"]
+    for page in range(1, MAX_PAGES + 1):
+        request_url = _with_query(
+            base, {
+                "start_date": window_start.isoformat(),
+                "end_date": window_end.isoformat(),
+                "per_page": 50,
+                "page": page,
+            },
+        )
+        body, resolved = _load(request_url)
+        data = json.loads(body)
+        if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+            raise SourceError("Publisher returned an unexpected events API response")
+        for item in data["events"]:
+            if not isinstance(item, dict):
+                continue
+            venue = item.get("venue")
+            venue = venue if isinstance(venue, dict) else {}
+            venue_city = venue.get("city")
+            province = str(venue.get("province") or venue.get("stateprovince") or "").strip().lower()
+            country = str(venue.get("country") or "").strip().lower()
+            if (province and province not in {"on", "ontario"}) or (country and country not in {"canada", "ca"}):
+                continue
+            start = _date_value(item.get("start_date"))
+            end = _date_value(item.get("end_date"))
+            if _truth(item.get("all_day")):
+                start = start.date() if isinstance(start, datetime) else start
+                # Tribe uses inclusive local dates for all-day events.
+                end = (end.date() if isinstance(end, datetime) else end) + timedelta(days=1) if end else None
+            else:
+                try:
+                    event_tz = ZoneInfo(item.get("timezone") or "America/Toronto")
+                except (ValueError, ZoneInfoNotFoundError, TypeError):
+                    event_tz = TORONTO
+                utc = ZoneInfo("UTC")
+                start = _date_value(item.get("utc_start_date"), utc) or _date_value(item.get("start_date"), event_tz)
+                end = _date_value(item.get("utc_end_date"), utc) or _date_value(item.get("end_date"), event_tz)
+            cost = item.get("cost")
+            details = item.get("cost_details")
+            price = _price(cost)
+            if price == "unknown" and isinstance(details, dict) and isinstance(details.get("values"), list):
+                prices = {_price(amount) for amount in details["values"]}
+                if "free" in prices:
+                    price = "free"
+                elif prices == {"paid"}:
+                    price = "paid"
+            categories = item.get("categories") or []
+            yield {
+                "externalId": item.get("id"),
+                "title": item.get("title"),
+                "start": start,
+                "end": end,
+                "url": web_url(item.get("url"), resolved),
+                "venue": venue.get("venue"),
+                "municipality": venue_city,
+                "description": item.get("description"),
+                "price": price,
+                "status": item.get("event_status"),
+                "online": _truth(item.get("virtual")) or _truth(item.get("virtual_event")),
+                "tags": [category.get("name") for category in categories if isinstance(category, dict)],
+            }
+        total_pages = data.get("total_pages")
+        if isinstance(total_pages, int) and page >= total_pages:
+            break
+        if not data.get("next_rest_url") or not data["events"]:
+            break
+
+
+def _tpl_rows(body):
+    data = json.loads(body)
+    if not isinstance(data, list):
+        raise SourceError("Publisher returned an unexpected library events response")
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        tags = [tag.strip() for tag in str(item.get("EventTypes") or "").split(",")]
+        venue = item.get("LocationName")
+        yield {
+            "externalId": item.get("EventID"),
+            "title": item.get("Title"),
+            "start": item.get("StartTime") or item.get("StartDateLocal"),
+            "end": item.get("EndTime"),
+            "venue": venue,
+            "url": item.get("EventURL"),
+            "status": item.get("Status"),
+            "tags": tags,
+            "online": isinstance(venue, str) and venue.lower() == "online",
+        }
+
+
+class _StructuredPage(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks = []
+        self.links = []
+        self._block = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "script" and (attrs.get("type") or "").split(";", 1)[0].lower().strip() == "application/ld+json":
+            self._block = []
+        if tag == "a" and attrs.get("href"):
+            self.links.append(attrs["href"])
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._block is not None:
+            self.blocks.append("".join(self._block))
+            self._block = None
+
+    def handle_data(self, data):
+        if self._block is not None:
+            self._block.append(data)
+
+
+def _taxons(values):
+    return values if isinstance(values, list) else [values] if values is not None else []
+
+
+def _schema_price(node):
+    if _truth(node.get("isAccessibleForFree")):
+        return "free"
+    if _false(node.get("isAccessibleForFree")):
+        return "paid"
+    offers = [offer for offer in _taxons(node.get("offers")) if isinstance(offer, dict)]
+    prices = {_price(offer.get("lowPrice", offer.get("price"))) for offer in offers}
+    if "free" in prices:
+        return "free"
+    return "paid" if prices == {"paid"} else "unknown"
+
+
+def _schema_events(node, page_url):
+    if isinstance(node, list):
+        for child in node:
+            yield from _schema_events(child, page_url)
+    elif isinstance(node, dict):
+        types = [name.rsplit("/", 1)[-1].rsplit(":", 1)[-1] for name in _taxons(node.get("@type")) if isinstance(name, str)]
+        if any(name.endswith("Event") for name in types) and node.get("startDate"):
+            locations = [place for place in _taxons(node.get("location")) if isinstance(place, (str, dict))]
+            place = locations[0] if locations else {}
+            venue_name = place.get("name") if isinstance(place, dict) else place
+            address = place.get("address") if isinstance(place, dict) else None
+            municipality = address.get("addressLocality") if isinstance(address, dict) else ""
+            province = address.get("addressRegion") if isinstance(address, dict) else ""
+            if isinstance(province, str) and province.strip().lower() not in {"", "on", "ontario"}:
+                return
+            online = (isinstance(place, dict) and "VirtualLocation" in _taxons(place.get("@type"))) or (
+                str(node.get("eventAttendanceMode", "")).rsplit("/", 1)[-1] == "OnlineEventAttendanceMode"
+            )
+            accessibility = [value for value in _taxons(node.get("accessibilityFeature")) if isinstance(value, str)]
+            tags = [name.removesuffix("Event") for name in types if name not in {"Event", "SocialEvent"}]
+            end = _date_value(node.get("endDate"))
+            start = _date_value(node.get("startDate"))
+            if isinstance(start, date) and not isinstance(start, datetime) and isinstance(end, date) and not isinstance(end, datetime):
+                end += timedelta(days=1)
+            keywords = node.get("keywords")
+            keywords = keywords.split(",") if isinstance(keywords, str) else _taxons(keywords)
+            event_url = web_url(node.get("url") or node.get("@id"), page_url)
+            if not event_url:
+                event_url = next(
+                    (target for offer in _taxons(node.get("offers")) if isinstance(offer, dict)
+                     if (target := web_url(offer.get("url"), page_url))),
+                    page_url,
+                )
+            yield {
+                "title": node.get("name"),
+                "start": start,
+                "end": end,
+                "url": event_url,
+                "status": node.get("eventStatus"),
+                "externalId": node.get("identifier") if isinstance(node.get("identifier"), str) else "",
+                "venue": venue_name,
+                "municipality": municipality,
+                "description": node.get("description"),
+                "price": _schema_price(node),
+                "online": online,
+                "tags": tags + keywords,
+                "accessibility": accessibility,
+            }
+        for key in ("@graph", "itemListElement", "item", "subEvent", "event", "mainEntity"):
+            if key in node:
+                yield from _schema_events(node[key], page_url)
+
+
+def _jsonld_parse(body, page_url):
+    reader = _StructuredPage()
+    reader.feed(body.decode("utf-8", errors="replace"))
+    rows = []
+    for block in reader.blocks:
+        try:
+            node = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        rows.extend(_schema_events(node, page_url))
+    return rows, reader.links
+
+
+def _jsonld_rows(source):
+    body, page_url = _load(source["url"])
+    rows, candidates = _jsonld_parse(body, page_url)
+    yield from rows
+    event_path = source.get("eventPath")
+    if not event_path:
+        if not rows:
+            raise SourceError("Publisher page has no recognized structured event records")
+        return
+    pattern = re.compile(event_path)
+    page_parts = urlsplit(page_url)
+    known_links = {row["url"] for row in rows}
+    known_links.add(page_url)
+    detail_limit = min(int(source.get("maxDetails", 12)), 20)
+    attempts = 0
+    for candidate in candidates:
+        target = web_url(candidate, page_url)
+        parts = urlsplit(target) if target else None
+        if not parts or parts.netloc != page_parts.netloc or not pattern.search(parts.path):
+            continue
+        target = urlunsplit(parts._replace(fragment=""))
+        if target in known_links:
+            continue
+        if attempts >= detail_limit:
+            break
+        known_links.add(target)
+        attempts += 1
+        try:
+            detail_body, detail_url = _load(target)
+            detail_rows, _ = _jsonld_parse(detail_body, detail_url)
+        except SourceError:
+            continue
+        rows.extend(detail_rows)
+        yield from detail_rows
+    if not rows:
+        raise SourceError("Publisher page has no recognized structured event records")
+
+
+def fetch_source(source, window_start, window_end):
+    """Fetch a configured source for a half-open Toronto window of date objects."""
+    kind = source["kind"]
+    base = source["url"]
+    if kind in {"tribe", "tribe-json"}:
+        rows = _tribe_rows(source, window_start, window_end)
+    elif kind == "jsonld":
+        rows = _jsonld_rows(source)
+    elif kind in {"fullcalendar", "drupal-calendar"}:
+        from fullcalendar_source import fullcalendar_rows
+
+        rows = fullcalendar_rows(source, window_start, window_end, _load)
+    elif kind == "mississauga":
+        from mississauga_source import mississauga_rows
+
+        rows = mississauga_rows(source, window_start, window_end, _load)
+    elif kind == "caledon":
+        from mississauga_source import caledon_rows
+
+        rows = caledon_rows(source, window_start, window_end, _load)
+    elif kind == "squarespace":
+        from mississauga_source import squarespace_rows
+
+        rows = squarespace_rows(source, window_start, window_end, _load)
+    elif kind == "kentico":
+        from kentico_source import kentico_rows
+
+        rows = kentico_rows(source, window_start, window_end, _load)
+    else:
+        body, base = _load(base)
+        if kind == "ics":
+            rows = _ical_rows(body, source, window_start, window_end)
+        elif kind in {"rss", "xml"}:
+            rows = _rss_rows(body)
+        elif kind == "tpl-json":
+            rows = _tpl_rows(body)
+        else:
+            raise SourceError(f"Unsupported source kind: {kind}")
+    try:
+        result = []
+        for index, raw in enumerate(rows):
+            if index >= MAX_ROWS:
+                raise SourceError("Publisher calendar contains too many records")
+            if event := _normalize(raw, source, base, window_start, window_end):
+                result.append(event)
+        return result
+    except (DefusedXmlException, ElementTree.ParseError, ValueError, TypeError, RecursionError) as exc:
+        raise SourceError("Unable to parse publisher event data") from exc

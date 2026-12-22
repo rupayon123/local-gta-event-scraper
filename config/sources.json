@@ -1,0 +1,708 @@
+[
+  {
+    "id": "ajax-public-library",
+    "name": "Ajax Public Library",
+    "url": "https://ajaxlibrary.libnet.info/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0%3D",
+    "kind": "ics",
+    "region": "Durham",
+    "municipality": "Ajax",
+    "pageUrl": "https://ajaxlibrary.libnet.info/events",
+    "eventUrlTemplate": "https://ajaxlibrary.libnet.info/event/{id}"
+  },
+  {
+    "id": "brock-community-health-centre",
+    "name": "Brock Community Health Centre",
+    "url": "https://www.brockchc.ca/calendar/list/?ical=1",
+    "kind": "ics",
+    "region": "Durham",
+    "municipality": "Brock",
+    "pageUrl": "https://www.brockchc.ca/calendar/"
+  },
+  {
+    "id": "clarington-public-library",
+    "name": "Clarington Library, Museums and Archives",
+    "url": "https://events.cplma.ca/ical_subscribe.php?src=p&cid=8689",
+    "kind": "ics",
+    "region": "Durham",
+    "municipality": "Clarington",
+    "pageUrl": "https://www.cplma.ca/programs-services/program-calendar/"
+  },
+  {
+    "id": "oshawa-public-libraries",
+    "name": "Oshawa Public Libraries",
+    "url": "https://oshlib.bibliocommons.com/events/rss/all",
+    "kind": "rss",
+    "region": "Durham",
+    "municipality": "Oshawa",
+    "pageUrl": "https://oshlib.bibliocommons.com/v2/events"
+  },
+  {
+    "id": "pickering-public-library",
+    "name": "Pickering Public Library",
+    "url": "https://cal.pickeringlibrary.ca/events/feed/ical",
+    "kind": "ics",
+    "region": "Durham",
+    "municipality": "Pickering",
+    "pageUrl": "https://cal.pickeringlibrary.ca/events"
+  },
+  {
+    "id": "scugog-memorial-public-library",
+    "name": "Scugog Memorial Public Library",
+    "url": "https://calendar.google.com/calendar/ical/ebrm6gukh9ghliqurq4stq51os%40group.calendar.google.com/public/basic.ics",
+    "kind": "ics",
+    "region": "Durham",
+    "municipality": "Scugog",
+    "pageUrl": "https://www.scugoglibrary.ca/whats-on/calendar/"
+  },
+  {
+    "id": "town-of-ajax",
+    "name": "Town of Ajax",
+    "url": "https://ajax.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "Durham",
+    "municipality": "Ajax",
+    "pageUrl": "https://ajax.ca/events-calendar/"
+  },
+  {
+    "id": "tribute-communities-centre",
+    "name": "Tribute Communities Centre",
+    "url": "https://www.tributecommunitiescentre.com/events/rss",
+    "kind": "rss",
+    "region": "Durham",
+    "municipality": "Oshawa",
+    "pageUrl": "https://www.tributecommunitiescentre.com/events/"
+  },
+  {
+    "id": "uxbridge-public-library",
+    "name": "Uxbridge Public Library",
+    "url": "https://uxlib.insigniails.com/Library/Event_Export?et=51485&lb=All&au=-1&tp=4467&lc=-1&df=&dt=&eid=0",
+    "kind": "ics",
+    "region": "Durham",
+    "municipality": "Uxbridge",
+    "pageUrl": "https://uxlib.insigniails.com/Library/Event"
+  },
+  {
+    "id": "whitby-public-library-7833",
+    "name": "Whitby Public Library Adult Programs",
+    "kind": "ics",
+    "url": "https://whitbylibrary.libcal.com/ical_subscribe.php?src=p&cid=7833",
+    "pageUrl": "https://whitbylibrary.libcal.com/calendars",
+    "region": "Durham",
+    "municipality": "Whitby"
+  },
+  {
+    "id": "whitby-public-library-7835",
+    "name": "Whitby Public Library Children’s Programs",
+    "kind": "ics",
+    "url": "https://whitbylibrary.libcal.com/ical_subscribe.php?src=p&cid=7835",
+    "pageUrl": "https://whitbylibrary.libcal.com/calendars",
+    "region": "Durham",
+    "municipality": "Whitby"
+  },
+  {
+    "id": "whitby-public-library-outreach",
+    "name": "Whitby Public Library Outreach",
+    "url": "https://whitbylibrary.libcal.com/ical_subscribe.php?src=p&cid=7955",
+    "kind": "ics",
+    "region": "Durham",
+    "municipality": "Whitby",
+    "pageUrl": "https://whitbylibrary.libcal.com/calendars"
+  },
+  {
+    "id": "whitby-public-library-7837",
+    "name": "Whitby Public Library Teen Programs",
+    "kind": "ics",
+    "url": "https://whitbylibrary.libcal.com/ical_subscribe.php?src=p&cid=7837",
+    "pageUrl": "https://whitbylibrary.libcal.com/calendars",
+    "region": "Durham",
+    "municipality": "Whitby"
+  },
+  {
+    "id": "burlington-downtown-bia",
+    "name": "Burlington Downtown BIA",
+    "url": "https://burlingtondowntown.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "Halton",
+    "municipality": "Burlington",
+    "pageUrl": "https://burlingtondowntown.ca/all-events/"
+  },
+  {
+    "id": "burlington-performing-arts",
+    "name": "Burlington Performing Arts Centre",
+    "url": "https://burlingtonpac.ca/wp-json/tribe/events/v1/events?per_page=50",
+    "kind": "tribe",
+    "region": "Halton",
+    "municipality": "Burlington",
+    "pageUrl": "https://burlingtonpac.ca/events/"
+  },
+  {
+    "id": "burlington-library",
+    "name": "Burlington Public Library",
+    "url": "https://attend.bpl.on.ca/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0%3D",
+    "kind": "ics",
+    "region": "Halton",
+    "municipality": "Burlington",
+    "eventUrlTemplate": "https://attend.bpl.on.ca/event/{uid}",
+    "pageUrl": "https://attend.bpl.on.ca/events",
+    "category": "Library"
+  },
+  {
+    "id": "conservation-halton",
+    "name": "Conservation Halton",
+    "url": "https://www.conservationhalton.ca/wp-json/tribe/events/v1/events?per_page=50",
+    "kind": "tribe",
+    "region": "Halton",
+    "pageUrl": "https://www.conservationhalton.ca/events/",
+    "category": "Outdoors"
+  },
+  {
+    "id": "credit-valley-terra-cotta",
+    "name": "Credit Valley Conservation · Terra Cotta",
+    "url": "https://cvc.ca/wp-json/tribe/events/v1/events?per_page=50&venue=37445",
+    "pageUrl": "https://cvc.ca/events/",
+    "kind": "tribe",
+    "region": "Halton",
+    "municipality": "Halton Hills",
+    "category": "Outdoors"
+  },
+  {
+    "id": "discover-burlington",
+    "name": "Discover Burlington",
+    "url": "https://tourismburlington.ca/wp-json/tribe/events/v1/events?per_page=50",
+    "pageUrl": "https://tourismburlington.ca/events/",
+    "kind": "tribe",
+    "region": "Halton",
+    "municipality": "Burlington"
+  },
+  {
+    "id": "halton-region",
+    "name": "Halton Region",
+    "url": "https://www.halton.ca/api/events/GetEventsForCalendar",
+    "pageUrl": "https://www.halton.ca/The-Region/Events",
+    "kind": "kentico",
+    "region": "Halton",
+    "calendarPath": "/The-Region/Events"
+  },
+  {
+    "id": "milton-library",
+    "name": "Milton Public Library",
+    "url": "https://beinspired.libcal.com/ical_subscribe.php?src=p&cid=8238",
+    "kind": "ics",
+    "region": "Halton",
+    "municipality": "Milton",
+    "pageUrl": "https://beinspired.libcal.com/calendar/Programs",
+    "category": "Library"
+  },
+  {
+    "id": "oakville-library",
+    "name": "Oakville Public Library",
+    "url": "https://attend.opl.on.ca/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0%3D",
+    "kind": "ics",
+    "region": "Halton",
+    "municipality": "Oakville",
+    "eventUrlTemplate": "https://attend.opl.on.ca/event/{uid}",
+    "pageUrl": "https://attend.opl.on.ca/events",
+    "category": "Library"
+  },
+  {
+    "id": "imagination-hive",
+    "name": "The Imagination Hive",
+    "url": "https://www.theimaginationhive.com/events.ics",
+    "kind": "ics",
+    "region": "Halton",
+    "municipality": "Milton",
+    "pageUrl": "https://www.theimaginationhive.com/events",
+    "venue": "The Imagination Hive"
+  },
+  {
+    "id": "visit-halton-hills",
+    "name": "Visit Halton Hills",
+    "url": "https://www.visithaltonhills.ca/api/events/geteventsforcalendar",
+    "pageUrl": "https://www.visithaltonhills.ca/events/event-calendar",
+    "kind": "kentico",
+    "region": "Halton",
+    "municipality": "Halton Hills"
+  },
+  {
+    "id": "visit-oakville",
+    "name": "Visit Oakville",
+    "url": "https://visitoakville.com/events.ics",
+    "pageUrl": "https://visitoakville.com/events/",
+    "kind": "ics",
+    "region": "Halton",
+    "municipality": "Oakville",
+    "treatIcalTimesAsLocal": true,
+    "midnightIcalDatesAreAllDay": true
+  },
+  {
+    "id": "alton-mill",
+    "name": "Alton Mill Arts Centre",
+    "url": "https://www.altonmill.ca/event-listing?format=json",
+    "pageUrl": "https://www.altonmill.ca/event-listing",
+    "kind": "squarespace",
+    "region": "Peel",
+    "municipality": "Caledon",
+    "category": "Arts & culture"
+  },
+  {
+    "id": "brampton-library",
+    "name": "Brampton Library",
+    "url": "https://bramlib.libnet.info/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0%3D",
+    "kind": "ics",
+    "region": "Peel",
+    "municipality": "Brampton",
+    "eventUrlTemplate": "https://bramlib.libnet.info/event/{uid}",
+    "pageUrl": "https://bramlib.libnet.info/events",
+    "category": "Library",
+    "defaultPrice": "free"
+  },
+  {
+    "id": "caledon-public-library",
+    "name": "Caledon Public Library",
+    "url": "https://caledon.libnet.info/feeds?data=eyJmZWVkVHlwZSI6ImljYWwiLCJmaWx0ZXJzIjp7ImxvY2F0aW9uIjpbImFsbCJdLCJhZ2VzIjpbImFsbCJdLCJ0eXBlcyI6WyJhbGwiXSwidGFncyI6W10sInRlcm0iOiIiLCJkYXlzIjoxfX0%3D",
+    "kind": "ics",
+    "region": "Peel",
+    "municipality": "Caledon",
+    "pageUrl": "https://caledon.libnet.info/events",
+    "eventUrlTemplate": "https://caledon.libnet.info/event/{uid}",
+    "category": "Library"
+  },
+  {
+    "id": "mississauga-calendar",
+    "name": "City of Mississauga",
+    "url": "https://os-prod-api.mississauga.ca/api/v1/eventmanagement/Events/Search/",
+    "pageUrl": "https://www.mississauga.ca/events-and-attractions/events-calendar/",
+    "kind": "mississauga",
+    "region": "Peel",
+    "municipality": "Mississauga"
+  },
+  {
+    "id": "brampton-downtown",
+    "name": "Downtown Brampton BIA",
+    "url": "https://downtownbramptonbia.ca/events/list/?ical=1",
+    "kind": "ics",
+    "region": "Peel",
+    "municipality": "Brampton",
+    "pageUrl": "https://downtownbramptonbia.ca/events/"
+  },
+  {
+    "id": "sauga-arts",
+    "name": "Mississauga Arts Council · Sauga Arts HUB",
+    "url": "https://www.saugaartshub.com/wp-json/tribe/events/v1/events?per_page=50",
+    "kind": "tribe",
+    "region": "Peel",
+    "municipality": "Mississauga",
+    "pageUrl": "https://www.saugaartshub.com/events/"
+  },
+  {
+    "id": "tccsa-peel",
+    "name": "TCCSA Peel Centre",
+    "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1420",
+    "kind": "tribe",
+    "region": "Peel",
+    "municipality": "Mississauga",
+    "pageUrl": "https://tccsa.on.ca/all-events/list/"
+  },
+  {
+    "id": "caledon-calendar",
+    "name": "Town of Caledon",
+    "url": "https://www.caledon.ca/en/events-calendar",
+    "pageUrl": "https://www.caledon.ca/en/events-calendar",
+    "kind": "caledon",
+    "region": "Peel",
+    "municipality": "Caledon"
+  },
+  {
+    "id": "angas-farm",
+    "name": "Anga’s Farm & Nursery",
+    "url": "https://www.angasfarm.ca/events-2?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.angasfarm.ca/events-2",
+    "venue": "Anga’s Farm & Nursery"
+  },
+  {
+    "id": "ask-a-punk-toronto",
+    "name": "Ask a Punk Toronto",
+    "url": "https://toronto.askapunk.net/feed/ics",
+    "kind": "ics",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://toronto.askapunk.net/"
+  },
+  {
+    "id": "bmo-field",
+    "name": "BMO Field",
+    "url": "https://www.bmofield.com/events/rss",
+    "kind": "rss",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.bmofield.com/events/"
+  },
+  {
+    "id": "cabbagetown-bia",
+    "name": "Cabbagetown BIA",
+    "url": "https://www.cabbagetownto.com/cabbagetown-events?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.cabbagetownto.com/cabbagetown-events"
+  },
+  {
+    "id": "coca-cola-coliseum",
+    "name": "Coca-Cola Coliseum",
+    "url": "https://www.coca-colacoliseum.com/events/rss",
+    "kind": "rss",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.coca-colacoliseum.com/events/"
+  },
+  {
+    "id": "culturelink-settlement-services",
+    "name": "CultureLink Settlement and Community Services",
+    "url": "https://www.culturelink.ca/events/?ical=1",
+    "kind": "ics",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.culturelink.ca/events/"
+  },
+  {
+    "id": "destination-toronto",
+    "name": "Destination Toronto",
+    "url": "https://www.destinationtoronto.com/events?bounds=false&sort=date&view=list",
+    "pageUrl": "https://www.destinationtoronto.com/events/",
+    "kind": "jsonld",
+    "eventPath": "^/events/[^/]+-[0-9a-f]{24}$",
+    "maxDetails": 12,
+    "region": "Toronto",
+    "municipality": "Toronto"
+  },
+  {
+    "id": "friends-of-allan-gardens",
+    "name": "Friends of Allan Gardens",
+    "url": "https://www.friendsofallangardens.ca/calendar?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.friendsofallangardens.ca/calendar"
+  },
+  {
+    "id": "function-bar",
+    "name": "Function Bar",
+    "url": "https://www.functionbar.ca/live-music?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.functionbar.ca/live-music",
+    "category": "Music",
+    "venue": "Function Bar"
+  },
+  {
+    "id": "gallery-1065",
+    "name": "Gallery 1065",
+    "url": "https://www.gallery1065.com/shows?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.gallery1065.com/shows",
+    "category": "Arts & Culture",
+    "venue": "Gallery 1065"
+  },
+  {
+    "id": "gardiner-museum",
+    "name": "Gardiner Museum",
+    "url": "https://www.gardinermuseum.on.ca/events/?ical=1",
+    "kind": "ics",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.gardinermuseum.on.ca/whats-on/programs-events/",
+    "category": "Arts & Culture",
+    "venue": "Gardiner Museum"
+  },
+  {
+    "id": "grossmans-tavern",
+    "name": "Grossman’s Tavern",
+    "url": "https://grossmanstavern.com/events/?ical=1",
+    "kind": "ics",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://grossmanstavern.com/events/",
+    "category": "Music",
+    "venue": "Grossman’s Tavern"
+  },
+  {
+    "id": "high-park-nature-centre",
+    "name": "High Park Nature Centre",
+    "url": "https://highparknaturecentre.com/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://highparknaturecentre.com/events/",
+    "venue": "High Park Nature Centre"
+  },
+  {
+    "id": "horseshoe-tavern",
+    "name": "Horseshoe Tavern",
+    "url": "https://horseshoetavern.com/",
+    "kind": "jsonld",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://horseshoetavern.com/",
+    "category": "Music",
+    "venue": "Horseshoe Tavern"
+  },
+  {
+    "id": "jazz-bistro",
+    "name": "Jazz Bistro",
+    "url": "https://jazzbistro.ca/events/?ical=1",
+    "kind": "ics",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://jazzbistro.ca/events/",
+    "category": "Music",
+    "venue": "Jazz Bistro"
+  },
+  {
+    "id": "jewel-envy",
+    "name": "Jewel Envy",
+    "url": "https://www.jewelenvy.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.jewelenvy.ca/events/",
+    "category": "Arts & Culture",
+    "venue": "Jewel Envy"
+  },
+  {
+    "id": "karma-co-op",
+    "name": "Karma Co-op",
+    "url": "https://www.karmacoop.org/events-calendar?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.karmacoop.org/events-calendar",
+    "venue": "Karma Co-op"
+  },
+  {
+    "id": "scadding-court",
+    "name": "Scadding Court Community Centre",
+    "url": "https://scaddingcourt.org/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://scaddingcourt.org/events/",
+    "venue": "Scadding Court Community Centre"
+  },
+  {
+    "id": "scotiabank-arena",
+    "name": "Scotiabank Arena",
+    "url": "https://www.scotiabankarena.com/events/rss",
+    "kind": "rss",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.scotiabankarena.com/events/"
+  },
+  {
+    "id": "sweet-action-theatre",
+    "name": "Sweet Action Theatre",
+    "url": "https://www.sweetaction.ca/events?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.sweetaction.ca/events",
+    "category": "Arts & Culture",
+    "venue": "Sweet Action Theatre"
+  },
+  {
+    "id": "tccsa-toronto",
+    "name": "TCCSA Toronto and Scarborough",
+    "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1418,1419",
+    "kind": "tribe",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://tccsa.on.ca/all-events/list/"
+  },
+  {
+    "id": "textile-museum",
+    "name": "Textile Museum of Canada",
+    "url": "https://www.textilemuseum.ca/events/?ical=1",
+    "kind": "ics",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://textilemuseum.ca/programming/",
+    "category": "Arts & Culture",
+    "venue": "Textile Museum of Canada"
+  },
+  {
+    "id": "corner-comedy-club",
+    "name": "The Corner Comedy Club",
+    "url": "https://thecornercomedy.com/showtimes-listings?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://thecornercomedy.com/showtimes-listings",
+    "category": "Arts & Culture",
+    "venue": "The Corner Comedy Club"
+  },
+  {
+    "id": "the-rex",
+    "name": "The Rex Jazz & Blues Bar",
+    "url": "https://www.therex.ca/events?format=json",
+    "kind": "squarespace",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://www.therex.ca/events",
+    "category": "Music",
+    "venue": "The Rex Jazz & Blues Bar"
+  },
+  {
+    "id": "toronto-botanical-garden",
+    "name": "Toronto Botanical Garden",
+    "url": "https://www.torontobotanicalgarden.ca/events/?ical=1",
+    "kind": "ics",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://torontobotanicalgarden.ca/events/",
+    "venue": "Toronto Botanical Garden"
+  },
+  {
+    "id": "toronto-public-library",
+    "name": "Toronto Public Library",
+    "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/fb343332-03cd-40b9-a1c8-c03a4a85ca1e/resource/aa5e1425-77f4-4cb4-a8ea-eb5ce7d4f34c/download/tpl-events-feed.json",
+    "kind": "tpl-json",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "pageUrl": "https://open.toronto.ca/dataset/library-branch-programs-and-events-feed/",
+    "eventUrlTemplate": "https://tpl.bibliocommons.com/v2/events/{EventID}",
+    "licenseUrl": "https://open.toronto.ca/open-data-licence/",
+    "attribution": "Contains information licensed under the Open Government Licence – Toronto."
+  },
+  {
+    "id": "aurora-cultural-centre",
+    "name": "Aurora Cultural Centre",
+    "url": "https://auroraculturalcentre.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "York",
+    "municipality": "Aurora",
+    "pageUrl": "https://auroraculturalcentre.ca/events/"
+  },
+  {
+    "id": "aurora-public-library",
+    "name": "Aurora Public Library",
+    "url": "https://aurora.bibliocommons.com/events/rss/all",
+    "kind": "rss",
+    "region": "York",
+    "municipality": "Aurora",
+    "pageUrl": "https://aurora.bibliocommons.com/v2/events"
+  },
+  {
+    "id": "discover-stouffville",
+    "name": "Discover Stouffville",
+    "url": "https://discoverstouffville.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "York",
+    "municipality": "Whitchurch-Stouffville",
+    "pageUrl": "https://discoverstouffville.ca/events/"
+  },
+  {
+    "id": "east-gwillimbury-public-library",
+    "name": "East Gwillimbury Public Library",
+    "url": "https://egpl.ca/get_calendar_events?parent_node_id=36105&start={today}&end={horizon}",
+    "kind": "fullcalendar",
+    "region": "York",
+    "municipality": "East Gwillimbury",
+    "pageUrl": "https://egpl.ca/programs-events/events-calendar",
+    "eventIdQuery": "id"
+  },
+  {
+    "id": "king-township-public-library",
+    "name": "King Township Public Library",
+    "url": "https://www.kinglibrary.ca/programs-events/events-and-community-calendar/library-calendar",
+    "kind": "drupal-calendar",
+    "region": "York",
+    "municipality": "King",
+    "pageUrl": "https://www.kinglibrary.ca/programs-events/events-and-community-calendar/library-calendar"
+  },
+  {
+    "id": "markham-public-library",
+    "name": "Markham Public Library",
+    "url": "https://markham.bibliocommons.com/events/rss/all",
+    "kind": "rss",
+    "region": "York",
+    "municipality": "Markham",
+    "pageUrl": "https://markham.bibliocommons.com/v2/events"
+  },
+  {
+    "id": "mcmichael-canadian-art-collection",
+    "name": "McMichael Canadian Art Collection",
+    "url": "https://mcmichael.com/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "York",
+    "municipality": "Vaughan",
+    "pageUrl": "https://mcmichael.com/events/"
+  },
+  {
+    "id": "newmarket-public-library",
+    "name": "Newmarket Public Library",
+    "url": "https://www.newmarketpl.ca/programs-and-activities/library-program-calendar",
+    "kind": "drupal-calendar",
+    "region": "York",
+    "municipality": "Newmarket",
+    "pageUrl": "https://www.newmarketpl.ca/programs-and-activities/library-program-calendar"
+  },
+  {
+    "id": "richmond-hill-public-library",
+    "name": "Richmond Hill Public Library",
+    "url": "https://rhpl.bibliocommons.com/events/rss/all",
+    "kind": "rss",
+    "region": "York",
+    "municipality": "Richmond Hill",
+    "pageUrl": "https://rhpl.bibliocommons.com/v2/events"
+  },
+  {
+    "id": "tccsa-richmond-hill",
+    "name": "TCCSA Richmond Hill Centre",
+    "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1441",
+    "kind": "tribe",
+    "region": "York",
+    "municipality": "Richmond Hill",
+    "pageUrl": "https://tccsa.on.ca/all-events/list/"
+  },
+  {
+    "id": "tccsa-york",
+    "name": "TCCSA York Centre",
+    "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1417",
+    "kind": "tribe",
+    "region": "York",
+    "municipality": "Markham",
+    "pageUrl": "https://tccsa.on.ca/all-events/list/"
+  },
+  {
+    "id": "town-of-georgina",
+    "name": "Town of Georgina",
+    "url": "https://www.georgina.ca/living-here/events-calendar",
+    "kind": "drupal-calendar",
+    "region": "York",
+    "municipality": "Georgina",
+    "pageUrl": "https://www.georgina.ca/living-here/events-calendar"
+  },
+  {
+    "id": "visit-markham",
+    "name": "Visit Markham",
+    "url": "https://visitmarkham.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "York",
+    "municipality": "Markham",
+    "pageUrl": "https://visitmarkham.ca/events/"
+  },
+  {
+    "id": "stouffville-public-library",
+    "name": "Whitchurch-Stouffville Public Library",
+    "url": "https://wsplibrary.bibliocommons.com/events/rss/all",
+    "kind": "rss",
+    "region": "York",
+    "municipality": "Whitchurch-Stouffville",
+    "pageUrl": "https://wsplibrary.bibliocommons.com/v2/events"
+  }
+]
