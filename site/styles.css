@@ -355,47 +355,52 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .welcome-actions .secondary-button { border-color: #d9d9d9; background: #f4f4f4; }
 .welcome-actions .secondary-button:hover { border-color: #b0b0b0; background: #eee; }
 .welcome-art {
-  justify-self: center;
-  width: min(100%, 37rem);
-  min-width: 0;
-  margin: 0;
-}
-
-.welcome-panel {
+  /* The supplied JPEG has a 7px right gutter and a 28px bottom gutter. */
+  --manga-crop-width: 1104;
+  --manga-crop-height: 1388;
   position: relative;
   isolation: isolate;
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
+  justify-self: center;
+  width: min(100%, 37rem, max(22rem, calc((100svh - 8.75rem) * var(--manga-crop-width) / var(--manga-crop-height))));
+  min-width: 0;
+  margin: 0;
+  padding: .26rem;
+  border: 3px solid transparent;
+  border-radius: .68rem;
+  background: linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from 305deg, #5b806c, #a1be99 22%, #e6a0b8 39%, #ad4c63 57%, #d6af68 76%, #5b806c) border-box;
 }
 
-.welcome-panel::before {
+.welcome-art::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: .18rem;
-  box-shadow: 0 0 0 1px rgb(91 68 152 / .24),
-    0 0 12px 2px rgb(127 102 199 / .24),
-    0 0 23px 3px rgb(117 151 203 / .12);
+  border-radius: inherit;
+  box-shadow: -4px -2px 14px rgb(103 152 118 / .27),
+    4px 3px 15px rgb(212 126 153 / .25);
   pointer-events: none;
-  opacity: .68;
+  opacity: .65;
 }
 
-.welcome-art img {
-  width: auto;
-  max-width: 100%;
-  max-height: max(22rem, calc(100svh - 11.5rem));
+.welcome-panel {
+  aspect-ratio: var(--manga-crop-width) / var(--manga-crop-height);
+  overflow: hidden;
+}
+
+.welcome-panel img {
+  width: calc(100% * 1111 / var(--manga-crop-width));
+  max-width: none;
   height: auto;
-  margin-inline: auto;
 }
 
-.welcome-art figcaption {
-  text-align: center;
+@media (forced-colors: active) {
+  .welcome-art { border-color: CanvasText; }
+  .welcome-art::before { box-shadow: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .welcome-panel::before {
+  .welcome-art::before {
     animation: manga-border-glow 5s ease-in-out infinite alternate;
   }
 
@@ -421,7 +426,6 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
   .welcome-copy p { margin: 0 auto 1.18rem; }
   .welcome-actions { justify-content: center; }
   .welcome-art { width: min(100%, 34rem); }
-  .welcome-art img { max-height: none; }
 }
 
 @media (max-width: 780px) {
