@@ -265,6 +265,30 @@
     "maxDetails": 5
   },
   {
+    "id": "halton-physician-association",
+    "name": "Halton Physician Association",
+    "url": "https://haltonphysicianassociation.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "Halton",
+    "pageUrl": "https://haltonphysicianassociation.ca/",
+    "requireKnownCity": true,
+    "audiences": [
+      "doctors"
+    ]
+  },
+  {
+    "id": "sheridan-student-union-trafalgar",
+    "name": "Sheridan Student Union · Trafalgar Campus",
+    "url": "https://www.thessu.ca/ssu-events?format=json&category=Trafalgar+Campus",
+    "pageUrl": "https://www.thessu.ca/ssu-events",
+    "kind": "squarespace",
+    "region": "Halton",
+    "municipality": "Oakville",
+    "audiences": [
+      "post-secondary students"
+    ]
+  },
+  {
     "id": "visit-halton-hills",
     "name": "Visit Halton Hills",
     "url": "https://www.visithaltonhills.ca/api/events/geteventsforcalendar",
@@ -352,6 +376,30 @@
     "pageUrl": "https://downtownbramptonbia.ca/events/"
   },
   {
+    "id": "peel-elementary-teachers-conferences",
+    "name": "Peel Elementary Teachers’ Local conferences",
+    "url": "https://etfopeel.com/wp-json/tribe/events/v1/events?search=conference",
+    "pageUrl": "https://etfopeel.com/events/",
+    "kind": "tribe",
+    "region": "Peel",
+    "requireKnownCity": true,
+    "audiences": [
+      "teachers"
+    ]
+  },
+  {
+    "id": "peel-elementary-teachers-workshops",
+    "name": "Peel Elementary Teachers’ Local workshops",
+    "url": "https://etfopeel.com/wp-json/tribe/events/v1/events?search=workshop",
+    "pageUrl": "https://etfopeel.com/events/",
+    "kind": "tribe",
+    "region": "Peel",
+    "requireKnownCity": true,
+    "audiences": [
+      "teachers"
+    ]
+  },
+  {
     "id": "sauga-arts",
     "name": "Mississauga Arts Council · Sauga Arts HUB",
     "url": "https://www.saugaartshub.com/wp-json/tribe/events/v1/events?per_page=50",
@@ -359,6 +407,30 @@
     "region": "Peel",
     "municipality": "Mississauga",
     "pageUrl": "https://www.saugaartshub.com/events/"
+  },
+  {
+    "id": "sheridan-student-union-davis",
+    "name": "Sheridan Student Union · Davis Campus",
+    "url": "https://www.thessu.ca/ssu-events?format=json&category=Davis",
+    "pageUrl": "https://www.thessu.ca/ssu-events",
+    "kind": "squarespace",
+    "region": "Peel",
+    "municipality": "Brampton",
+    "audiences": [
+      "post-secondary students"
+    ]
+  },
+  {
+    "id": "sheridan-student-union-hmc",
+    "name": "Sheridan Student Union · Hazel McCallion Campus",
+    "url": "https://www.thessu.ca/ssu-events?format=json&category=HMC",
+    "pageUrl": "https://www.thessu.ca/ssu-events",
+    "kind": "squarespace",
+    "region": "Peel",
+    "municipality": "Mississauga",
+    "audiences": [
+      "post-secondary students"
+    ]
   },
   {
     "id": "social-rasc-mississauga",
@@ -393,6 +465,32 @@
     "kind": "caledon",
     "region": "Peel",
     "municipality": "Caledon"
+  },
+  {
+    "id": "elementary-teachers-toronto",
+    "name": "Elementary Teachers of Toronto",
+    "url": "https://ett.ca/wp-json/tribe/events/v1/events",
+    "pageUrl": "https://ett.ca/events/",
+    "kind": "tribe",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "windowDays": 180,
+    "requireKnownCity": true,
+    "audiences": [
+      "teachers"
+    ]
+  },
+  {
+    "id": "etfo-provincial-office",
+    "name": "ETFO Provincial Office · Algoma Occasional Teachers Local calendar",
+    "url": "https://aotl.ca/wp-json/tribe/events/v1/events?venue=2799",
+    "pageUrl": "https://aotl.ca/venue/etfo-provincial-office/",
+    "kind": "tribe",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "audiences": [
+      "teachers"
+    ]
   },
   {
     "id": "luma-1rg-community",
@@ -963,6 +1061,21 @@
     "region": "York",
     "municipality": "Whitchurch-Stouffville",
     "pageUrl": "https://wsplibrary.bibliocommons.com/v2/events"
+  },
+  {
+    "id": "york-regional-police",
+    "name": "York Regional Police",
+    "url": "https://www.yrp.ca/upcoming-events",
+    "pageUrl": "https://www.yrp.ca/upcoming-events",
+    "kind": "jsonld",
+    "eventPath": "^/event/",
+    "maxDetails": 12,
+    "category": "community",
+    "region": "York",
+    "requireKnownCity": true,
+    "audiences": [
+      "first responders"
+    ]
   },
   {
     "id": "luma-yspace-york-simcoe",

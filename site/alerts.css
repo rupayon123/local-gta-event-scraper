@@ -77,7 +77,7 @@
   font-weight: 480;
 }
 
-.alert-field :is(input, select) {
+.alert-field :is(input:not([type="checkbox"]), select) {
   width: 100%;
   min-width: 0;
   min-height: 44px;

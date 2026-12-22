@@ -32,8 +32,85 @@
   <main id="calendar-main" class="shell calendar-shell" tabindex="-1">
     <header class="calendar-heading">
       <h1>Event calendar</h1>
-      <p>Choose a day to browse events across the GTA. All times are in Toronto time.</p>
+      <p>Choose a day to see events across the GTA. Dates and times use Toronto time.</p>
     </header>
+
+    <details class="calendar-filter-panel" id="calendar-filter-panel" hidden>
+      <summary>
+        <span>Filters</span>
+        <span id="calendar-filter-count" class="calendar-filter-count" hidden></span>
+      </summary>
+      <form id="calendar-filter-form" aria-label="Filter calendar events">
+        <div class="calendar-filter-fields">
+          <label>
+            <span>Find an event</span>
+            <input type="search" id="calendar-query" name="q" placeholder="Event, location, or audience" maxlength="100">
+          </label>
+          <label>
+            <span>When</span>
+            <select id="calendar-date-range" name="date">
+              <option value="all">Any date</option>
+              <option value="today">Today</option>
+              <option value="weekend">This weekend</option>
+              <option value="week">Next 7 days</option>
+              <option value="two-weeks">Next 2 weeks</option>
+              <option value="four-weeks">Next 4 weeks</option>
+              <option value="month">Next 30 days</option>
+            </select>
+          </label>
+          <label id="calendar-category-field">
+            <span>Category</span>
+            <select id="calendar-category" name="category">
+              <option value="">All categories</option>
+              <option value="arts">Arts &amp; culture</option>
+              <option value="community">Community</option>
+              <option value="family">Family</option>
+              <option value="food">Food &amp; markets</option>
+              <option value="learning">Learning</option>
+              <option value="music">Music</option>
+              <option value="outdoors">Outdoors</option>
+              <option value="sports">Sports &amp; recreation</option>
+              <option value="seasonal">Seasonal</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <div id="calendar-type-field" class="calendar-filter-control opportunity-type-field" hidden>
+            <span>Opportunity types</span>
+            <select id="calendar-opportunity-type" name="type" aria-label="Opportunity types" multiple disabled>
+              <option value="cultural-festivals">Cultural &amp; religious festivals</option>
+              <option value="pet-shows">Pet shows &amp; conventions</option>
+              <option value="drive-through">Drive-through experiences</option>
+              <option value="halloween">Halloween events</option>
+              <option value="tech-accessibility">Tech &amp; accessibility summits</option>
+              <option value="holiday-markets">Holiday markets</option>
+              <option value="public-expos">Expos &amp; conventions</option>
+            </select>
+          </div>
+          <label>
+            <span>Admission</span>
+            <select id="calendar-price" name="price">
+              <option value="all">Any price</option>
+              <option value="free">Free</option>
+              <option value="paid">Paid</option>
+              <option value="unknown">Price unlisted</option>
+            </select>
+          </label>
+        </div>
+        <div class="calendar-filter-extras">
+          <label class="calendar-toggle"><input type="checkbox" id="calendar-accessibility" name="accessibility">Accessibility details</label>
+          <label class="calendar-toggle"><input type="checkbox" id="calendar-seasonal" name="seasonal">Seasonal events</label>
+          <div class="calendar-lead">
+            <label for="calendar-lead">Minimum planning time</label>
+            <input type="number" id="calendar-lead" name="lead" value="0" min="0" max="365" step="1" inputmode="numeric">
+            <select id="calendar-lead-unit" name="unit" aria-label="Planning time unit">
+              <option value="days">Days</option>
+              <option value="weeks">Weeks</option>
+            </select>
+          </div>
+          <button class="calendar-pill" id="calendar-clear" type="button" hidden>Clear filters</button>
+        </div>
+      </form>
+    </details>
 
     <div class="calendar-tools" id="calendar-tools" hidden>
       <div class="calendar-navigation" role="group" aria-label="Jump to a month">
@@ -47,7 +124,7 @@
         </button>
       </div>
       <div class="calendar-filters" role="group" aria-label="Filter calendar">
-        <select class="calendar-select" id="calendar-region" aria-label="Region">
+        <select class="calendar-select" id="calendar-region" name="region" aria-label="Region">
           <option value="">All GTA</option>
           <option>Toronto</option>
           <option>Durham</option>
@@ -63,6 +140,7 @@
     </div>
 
     <p id="calendar-status" class="calendar-status" role="status">Loading upcoming events…</p>
+    <p id="calendar-span-help" class="calendar-span-help" hidden><span aria-hidden="true"></span>Bars show events that run across multiple days.</p>
     <button class="calendar-pill" id="calendar-retry" type="button" hidden>Try again</button>
     <div id="calendar-months"></div>
     <noscript><p>Enable JavaScript to browse the calendar.</p></noscript>

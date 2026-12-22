@@ -115,7 +115,8 @@ export function normalizeFilters(filters) {
     throw new TypeError('Choose valid filters and try again.');
   }
   const {query = '', price = 'all', dateRange = 'all', accessibility = false, seasonal = false,
-    mode = 'opportunities', opportunityType = '', minLeadDays = 0, cadence = 'daily'} = filters;
+    mode = 'opportunities', opportunityType = '', opportunityTypes = opportunityType ? [opportunityType] : [],
+    minLeadDays = 0, cadence = 'daily'} = filters;
   if (typeof query !== 'string' || query.length > 150 || !PRICES.has(price) || !DATE_RANGES.has(dateRange)
       || typeof accessibility !== 'boolean' || typeof seasonal !== 'boolean' || !MODES.has(mode)
       || (opportunityType !== '' && !OPPORTUNITY_TYPES.has(opportunityType))
@@ -123,20 +124,26 @@ export function normalizeFilters(filters) {
       || !Number.isInteger(minLeadDays) || minLeadDays < 0 || minLeadDays > 365) {
     throw new TypeError('Choose valid filters and try again.');
   }
+  const types = normalizedList(opportunityTypes, (value) => OPPORTUNITY_TYPES.has(value), OPPORTUNITY_TYPES.size);
   return {
     query: query.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(),
     regions: normalizedList(filters.regions, (value) => REGIONS.has(value), REGIONS.size),
     categories: normalizedList(filters.categories, (value) => typeof value === 'string'
       && value.length <= 50 && !/[\u0000-\u001f\u007f]/.test(value), 20),
     price, dateRange, accessibility, seasonal, mode, minLeadDays, cadence,
-    opportunityType: mode === 'opportunities' ? opportunityType : '',
+    opportunityTypes: mode === 'opportunities' ? types : [],
   };
+}
+
+function savedOpportunityTypes(filters) {
+  return filters.opportunityTypes ?? (filters.opportunityType ? [filters.opportunityType] : []);
 }
 
 function filtersText(filters) {
   const categories = filters.categories.map((category) => category.replaceAll('-', ' '));
+  const opportunityLabels = savedOpportunityTypes(filters).map((type) => OPPORTUNITY_TYPES.get(type));
   const view = filters.mode === 'opportunities'
-    ? OPPORTUNITY_TYPES.get(filters.opportunityType) || 'All community opportunities' : 'Full event calendar';
+    ? opportunityLabels.join(', ') || 'All community opportunities' : 'Full event calendar';
   return [
     view,
     filters.regions.join(', ') || 'All GTA regions',
@@ -594,7 +601,7 @@ function prepareCandidates(events, now, today, activeSubscribers) {
       event, opportunity, found, firstDay, lastDay, url,
       search: needsSearch ? normalizeSearch([event.title, event.description, event.venue, event.municipality,
         event.region, event.category, event.sourceName || event.source, OPPORTUNITY_TYPES.get(opportunity?.type),
-        ...accessibility, ...seasons].filter(Boolean).join(' ')) : '',
+        ...accessibility, ...seasons, ...featureNames(event.audienceKeywords)].filter(Boolean).join(' ')) : '',
       accessible: event.accessibility === true || accessibility.length > 0,
       seasonal: event.seasonal === true || seasons.length > 0 || event.category === 'seasonal',
     });
@@ -607,6 +614,7 @@ function matchingNewEvents(candidates, subscription, seen, today) {
   const [from, through] = dateWindow(filters.dateRange, today);
   const terms = normalizeSearch(filters.query).split(/\s+/).filter(Boolean);
   const opportunitiesOnly = filters.mode === 'opportunities';
+  const types = savedOpportunityTypes(filters);
   const leadDay = filters.minLeadDays > 0 ? addDays(today, filters.minLeadDays) : '';
   return candidates.filter((candidate) => {
     const {event, opportunity} = candidate;
@@ -614,8 +622,7 @@ function matchingNewEvents(candidates, subscription, seen, today) {
       && !seen?.has(event.id)
       && candidate.firstDay <= through && candidate.lastDay >= from
       && (!leadDay || candidate.firstDay >= leadDay)
-      && (!opportunitiesOnly || (opportunity && (!filters.opportunityType
-        || filters.opportunityType === opportunity.type)))
+      && (!opportunitiesOnly || (opportunity && (!types.length || types.includes(opportunity.type))))
       && (!filters.regions.length || filters.regions.includes(event.region))
       && (!filters.categories.length || filters.categories.includes(event.category))
       && (filters.price === 'all' || filters.price === (event.price || 'unknown'))
@@ -725,7 +732,9 @@ function explorerUrl(env) {
 function searchUrl(env, filters) {
   const url = explorerUrl(env);
   if (filters.mode !== 'opportunities') url.searchParams.set('mode', 'calendar');
-  if (filters.mode === 'opportunities' && filters.opportunityType) url.searchParams.set('type', filters.opportunityType);
+  if (filters.mode === 'opportunities') {
+    for (const type of savedOpportunityTypes(filters)) url.searchParams.append('type', type);
+  }
   if (filters.query) url.searchParams.set('q', filters.query);
   for (const region of filters.regions) url.searchParams.append('region', region);
   for (const category of filters.categories) url.searchParams.append('category', category);

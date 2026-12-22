@@ -70,10 +70,9 @@
               <option value="month">Next 30 days</option>
             </select>
           </label>
-          <label id="opportunity-type-field" class="alert-field">
-            <span>Opportunity type</span>
-            <select id="opportunity-type" name="type">
-              <option value="">All types</option>
+          <div id="opportunity-type-field" class="alert-field opportunity-type-field">
+            <span>Opportunity types</span>
+            <select id="opportunity-type" name="type" multiple aria-label="Opportunity types">
               <option value="cultural-festivals">Cultural &amp; religious festivals</option>
               <option value="pet-shows">Pet shows &amp; conventions</option>
               <option value="drive-through">Drive-through experiences</option>
@@ -82,7 +81,7 @@
               <option value="holiday-markets">Holiday markets</option>
               <option value="public-expos">Expos &amp; conventions</option>
             </select>
-          </label>
+          </div>
           <label id="event-category-field" class="alert-field" hidden>
             <span>Category</span>
             <select id="category" name="category" disabled>

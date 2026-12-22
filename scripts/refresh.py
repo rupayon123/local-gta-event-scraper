@@ -58,7 +58,13 @@ OPPORTUNITY_RULES = (
 )
 OPPORTUNITY_TYPES = {kind for kind, _, _ in OPPORTUNITY_RULES}
 OPPORTUNITY_STATUSES = {"organizer-invites", "review", "drive-through-visit"}
-
+AUDIENCE_KEYWORDS = {
+    "first responders": "first-responder emergency responders",
+    "doctors": "physicians medical healthcare health care",
+    "nurses": "nursing healthcare health care",
+    "teachers": "educators teaching education",
+    "post-secondary students": "postsecondary post secondary college university",
+}
 
 
 def clean(value, limit=500):
@@ -177,6 +183,15 @@ def event_opportunity(raw, source, title, category, link):
     return None
 
 
+def set_audiences(event, labels):
+    if not isinstance(labels, list):
+        return
+    audiences = [label for label in AUDIENCE_KEYWORDS if label in labels]
+    if audiences:
+        event["audiences"] = audiences
+        event["audienceKeywords"] = " ".join(f"{label} {AUDIENCE_KEYWORDS[label]}" for label in audiences)
+
+
 def event_record(raw, source, start_day, end_day):
     title = clean(raw.get("title"), 240)
     link = website(raw.get("url")) or website(source.get("pageUrl") or source.get("site") or source["url"])
@@ -248,6 +263,8 @@ def event_record(raw, source, start_day, end_day):
     }
     if contacts:
         result["contacts"] = contacts
+    declared = raw if source.get("kind") == "curated" else source
+    set_audiences(result, declared.get("audiences"))
     platform = clean(raw.get("discoveryPlatform") or source.get("discoveryPlatform"), 30)
     if platform in {"Bluesky", "Luma", "Mastodon", "Meetup"}:
         result["discoveryPlatform"] = platform
@@ -286,7 +303,8 @@ def write_digest_snapshots(path, events, now):
     timestamp = now.isoformat(timespec="seconds")
     fields = ("id", "title", "start", "end", "allDay", "localStartDay", "localEndDay", "region",
               "municipality", "venue", "url", "source", "sourceUrl", "category", "price", "description",
-              "accessibility", "seasonal", "opportunity", "contacts", "discoveryPlatform", "discoveryUrl", "discoveredAt")
+              "accessibility", "seasonal", "audiences", "audienceKeywords", "opportunity", "contacts",
+              "discoveryPlatform", "discoveryUrl", "discoveredAt")
     candidates = [
         {key: event[key] for key in fields if key in event}
         for event in events if event.get("discoveredAt")
@@ -354,6 +372,8 @@ def refresh(registry, output, digest_output, now, window_days):
                 else:
                     if source.get("kind") == "curated":
                         winner, event = event, winner
+                    if event.get("audiences"):
+                        set_audiences(winner, winner.get("audiences", []) + event["audiences"])
                     if event.get("discoveryUrl") and not winner.get("discoveryUrl"):
                         winner.update(discoveryUrl=event["discoveryUrl"], discoveryPlatform=event["discoveryPlatform"])
                     chosen[key] = winner

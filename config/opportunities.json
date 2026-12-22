@@ -437,6 +437,216 @@
       "region": "Durham",
       "municipality": "Pickering",
       "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "paratough-toronto-2027",
+      "name": "Canadian Paralympic Committee",
+      "url": "https://paralympic.ca/foundation/paratough-cup/toronto-2027/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:47:09+00:00"
+    },
+    {
+      "id": "oad-mayfest-2027",
+      "name": "Ontario Association of the Deaf",
+      "url": "https://www.deafontario.ca/event-details/50th-mayfest-2027-day-one",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:47:09+00:00"
+    },
+    {
+      "id": "annex-emergency-career-expo-2027",
+      "name": "ANNEX Events",
+      "url": "https://events.annexbusinessmedia.com/event/emergency-services-career-expo/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:47:09+00:00"
+    },
+    {
+      "id": "peel-science-fair-2027",
+      "name": "Peel Region Science Fair",
+      "url": "https://www.peelsciencefair.ca/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:47:09+00:00"
+    },
+    {
+      "id": "first-centennial-2027",
+      "name": "FIRST Robotics Competition",
+      "url": "https://frc-events.firstinspires.org/2027/ONSCA",
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "checkedAt": "2026-12-22T15:47:09+00:00"
+    },
+    {
+      "id": "first-durham-2027",
+      "name": "FIRST Robotics Competition",
+      "url": "https://frc-events.firstinspires.org/2027/ONOSH",
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "checkedAt": "2026-12-22T15:47:09+00:00"
+    },
+    {
+      "id": "first-humber-2027",
+      "name": "FIRST Robotics Competition",
+      "url": "https://frc-events.firstinspires.org/2027/ONTOR",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:47:09+00:00"
+    },
+    {
+      "id": "ohmra-summit-2027",
+      "name": "Ontario Hazardous Materials Responders Association",
+      "url": "https://www.ohmra.ca/summit",
+      "region": "Halton",
+      "municipality": "Oakville",
+      "checkedAt": "2026-12-22T15:49:26+00:00"
+    },
+    {
+      "id": "utoronto-robotics-conference-2027",
+      "name": "University of Toronto Robotics Institute",
+      "url": "https://robotics.utoronto.ca/2027-toronto-robotics-conference/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:49:26+00:00"
+    },
+    {
+      "id": "girls-in-tech-conference-2027",
+      "name": "Girls in Tech Conference",
+      "url": "https://www.girlsintechcon.com/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:49:26+00:00"
+    },
+    {
+      "id": "toronto-science-fair-2027",
+      "name": "Toronto Science Fair",
+      "url": "https://www.torontosciencefair.ca/",
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "checkedAt": "2026-12-22T15:49:26+00:00"
+    },
+    {
+      "id": "durham-science-fair-2027",
+      "name": "Durham Regional Science Fair",
+      "url": "https://www.durhamsciencefair.ca/when.html",
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "checkedAt": "2026-12-22T15:49:26+00:00"
+    },
+    {
+      "id": "canadian-fire-safety-expo-2027",
+      "name": "Canadian Fire Safety Association",
+      "url": "https://canadianfiresafety.com/events/canadian-fire-safety-conference-and-expo-2027/welcome",
+      "region": "York",
+      "municipality": "Vaughan",
+      "checkedAt": "2026-12-22T15:49:26+00:00"
+    },
+    {
+      "id": "ctn-nurses-expo-2027",
+      "name": "Canadian Travel Nurses",
+      "url": "https://www.canadiantravelingnurses.com/expo",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T17:30:16+00:00"
+    },
+    {
+      "id": "pri-med-canada-2027",
+      "name": "Pri-Med Canada",
+      "url": "https://www.pri-med.ca/canada/in-person/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T17:30:16+00:00"
+    },
+    {
+      "id": "oacp-blue-line-expo-2027",
+      "name": "ANNEX Events",
+      "url": "https://events.annexbusinessmedia.com/exhibit/blueline-expo-2027/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T17:30:16+00:00"
+    },
+    {
+      "id": "utm-get-hired-fair-2027",
+      "name": "University of Toronto Mississauga Career Centre",
+      "url": "https://www.utm.utoronto.ca/careers/whats-happening-career-centre/get-hired-fair-students",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T17:30:16+00:00"
+    },
+    {
+      "id": "utsc-launch-coop-2027",
+      "name": "University of Toronto Scarborough Arts & Science Co-op",
+      "url": "https://hireuoftcoop.utoronto.ca/events-and-engagement-opportunities/",
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "checkedAt": "2026-12-22T17:30:16+00:00"
+    },
+    {
+      "id": "york-glendon-career-fair-2027",
+      "name": "York University Glendon Career Development Centre",
+      "url": "https://events.yorku.ca/events/2027-glendon-career-fair-foire-des-carrieres-de-glendon/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T17:30:16+00:00"
+    },
+    {
+      "id": "oecta-teachers-as-leaders-2027",
+      "name": "Ontario English Catholic Teachers’ Association",
+      "url": "https://www.catholicteachers.ca/For-Your-Career/Teachers-as-Leaders-Conference",
+      "region": "York",
+      "municipality": "Richmond Hill",
+      "checkedAt": "2026-12-22T17:30:16+00:00",
+      "descriptionAllowed": true
+    },
+    {
+      "id": "ocad-teaching-expo-150",
+      "name": "OCAD University Centre for Learning & Teaching",
+      "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-teaching-expo-150",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T17:30:16+00:00"
+    },
+    {
+      "id": "ola-super-conference-2027",
+      "name": "Ontario Library Association",
+      "url": "https://accessola.com/ola-events/?event=33049",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T17:30:16+00:00"
+    },
+    {
+      "id": "cgna-biennial-2027",
+      "name": "Canadian Gerontological Nursing Association",
+      "url": "https://cgna2027.ca/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T17:32:17+00:00"
+    },
+    {
+      "id": "bpao-annual-health-symposium-2027",
+      "name": "Black Physicians’ Association of Ontario",
+      "url": "https://www.blackphysicians.ca/events/black-physicians-association-of-ontario-annual-symposium",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T17:32:17+00:00"
+    },
+    {
+      "id": "halton-scope-womens-health-day-2027",
+      "name": "Halton SCOPE",
+      "url": "https://www.eventbrite.com/e/halton-scope-womens-health-day-event-tickets-2005412662257",
+      "region": "Halton",
+      "municipality": "Oakville",
+      "checkedAt": "2026-12-22T17:32:17+00:00",
+      "descriptionAllowed": true
+    },
+    {
+      "id": "ida-ontario-literacy-conference-2027",
+      "name": "International Dyslexia Association Ontario",
+      "url": "https://conference.idaontario.com/",
+      "region": "Toronto",
+      "municipality": "Etobicoke",
+      "checkedAt": "2026-12-22T17:32:17+00:00"
     }
   ],
   "events": [
@@ -2435,6 +2645,779 @@
           "role": "Sponsorship inquiry form",
           "url": "https://design905.com/event-sponsorship/",
           "phone": "+1 647-290-3273"
+        }
+      ]
+    },
+    {
+      "title": "ParaTough Cup Toronto 2027",
+      "start": "2027-03-24",
+      "end": "2027-03-26",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Mattamy Athletic Centre",
+      "url": "https://paralympic.ca/foundation/paratough-cup/toronto-2027/",
+      "source": "paratough-toronto-2027",
+      "category": "sports",
+      "price": "paid",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "review",
+        "label": "Review team and volunteer options",
+        "detail": "Teams of 6–8 take part in Para sport fundraising. Ask the organizer about participation or volunteering; fees and fundraising requirements apply.",
+        "actionUrl": "https://paralympic.ca/foundation/paratough-cup/"
+      },
+      "contacts": [
+        {
+          "name": "Canadian Paralympic Committee",
+          "role": "Event and participation inquiries",
+          "url": "https://paralympic.ca/foundation/paratough-cup/",
+          "email": "paratoughcup@paralympic.ca"
+        }
+      ]
+    },
+    {
+      "title": "50th Mayfest 2027",
+      "start": "2027-05-07",
+      "end": "2027-05-09",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Enercare Centre, Heritage Court",
+      "url": "https://www.deafontario.ca/event-details/50th-mayfest-2027-day-one",
+      "source": "oad-mayfest-2027",
+      "category": "community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask about exhibiting",
+        "detail": "The Deaf community celebration lists exhibitor booths. Ask the organizer about 2027 availability, eligibility and accessibility arrangements.",
+        "actionUrl": "https://www.deafontario.ca/contact"
+      },
+      "contacts": [
+        {
+          "name": "Ontario Association of the Deaf",
+          "role": "Event and participation inquiries",
+          "url": "https://www.deafontario.ca/contact",
+          "email": "office@deafontario.ca"
+        }
+      ]
+    },
+    {
+      "title": "Emergency Services Career Expo 2027",
+      "start": "2027-03-24",
+      "end": null,
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre, Orion Ballroom",
+      "url": "https://events.annexbusinessmedia.com/event/emergency-services-career-expo/",
+      "source": "annex-emergency-career-expo-2027",
+      "category": "community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review exhibits and sponsorship",
+        "detail": "The expo connects job seekers with police, fire, emergency medical services and security employers. The organizer publishes an exhibit application and sponsor packages.",
+        "actionUrl": "https://events.annexbusinessmedia.com/exhibit/emergency-expo/"
+      },
+      "contacts": [
+        {
+          "name": "Trish Sutton",
+          "role": "Exhibits and sponsorship",
+          "url": "https://events.annexbusinessmedia.com/exhibit/emergency-expo/",
+          "email": "tsutton@annexbusinessmedia.com",
+          "phone": "+14379954651"
+        },
+        {
+          "name": "Victoria Ellis",
+          "role": "Expo logistics",
+          "url": "https://events.annexbusinessmedia.com/event/emergency-services-career-expo/",
+          "email": "vellis@annexbusinessmedia.com",
+          "phone": "+14372180941"
+        }
+      ],
+      "audiences": [
+        "first responders",
+        "post-secondary students"
+      ]
+    },
+    {
+      "title": "Peel Region Science Fair 2027",
+      "start": "2027-04-03",
+      "end": "2027-04-05",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "University of Toronto Mississauga",
+      "url": "https://www.peelsciencefair.ca/",
+      "source": "peel-science-fair-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "review",
+        "label": "Ask about judging or volunteering",
+        "detail": "The organizer has a judge interest form and seeks organizing volunteers. Confirm current roles and eligibility.",
+        "actionUrl": "https://www.peelsciencefair.ca/"
+      },
+      "contacts": [
+        {
+          "name": "Peel Region Science Fair",
+          "role": "Event and participation inquiries",
+          "url": "https://www.peelsciencefair.ca/",
+          "email": "info@peelsciencefair.ca"
+        }
+      ]
+    },
+    {
+      "title": "FIRST Ontario District Centennial College Event 2027",
+      "start": "2027-03-12",
+      "end": "2027-03-15",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "venue": "Centennial College",
+      "url": "https://frc-events.firstinspires.org/2027/ONSCA",
+      "source": "first-centennial-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Review volunteer registration",
+        "detail": "The organizer links to volunteer registration. Check available roles and any eligibility requirements.",
+        "actionUrl": "https://frc-events.firstinspires.org/2027/ONSCA"
+      },
+      "contacts": [
+        {
+          "name": "FIRST Robotics Competition",
+          "role": "Event and participation inquiries",
+          "url": "https://frc-events.firstinspires.org/2027/ONSCA"
+        }
+      ]
+    },
+    {
+      "title": "FIRST Ontario District Durham College Event 2027",
+      "start": "2027-03-12",
+      "end": "2027-03-15",
+      "allDay": true,
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "venue": "Durham College",
+      "url": "https://frc-events.firstinspires.org/2027/ONOSH",
+      "source": "first-durham-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Review volunteer registration",
+        "detail": "The organizer links to volunteer registration. Check available roles and any eligibility requirements.",
+        "actionUrl": "https://frc-events.firstinspires.org/2027/ONOSH"
+      },
+      "contacts": [
+        {
+          "name": "FIRST Robotics Competition",
+          "role": "Event and participation inquiries",
+          "url": "https://frc-events.firstinspires.org/2027/ONOSH"
+        }
+      ]
+    },
+    {
+      "title": "FIRST Ontario District Humber College Event 2027",
+      "start": "2027-03-19",
+      "end": "2027-03-22",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Humber College, North Athletic Centre",
+      "url": "https://frc-events.firstinspires.org/2027/ONTOR",
+      "source": "first-humber-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Review volunteer registration",
+        "detail": "The organizer links to volunteer registration. Check available roles and any eligibility requirements.",
+        "actionUrl": "https://frc-events.firstinspires.org/2027/ONTOR"
+      },
+      "contacts": [
+        {
+          "name": "FIRST Robotics Competition",
+          "role": "Event and participation inquiries",
+          "url": "https://frc-events.firstinspires.org/2027/ONTOR"
+        }
+      ]
+    },
+    {
+      "title": "Canadian CBRNE & Robotics Summit 2027",
+      "start": "2027-05-04",
+      "end": "2027-05-06",
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Oakville",
+      "venue": "Oakville Conference & Banquet Centre",
+      "url": "https://www.ohmra.ca/summit",
+      "source": "ohmra-summit-2027",
+      "category": "learning",
+      "price": "paid",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Review exhibitor and sponsor options",
+        "detail": "The organizer offers indoor booths and outdoor vehicle display space for the responder-focused summit. Confirm availability and display eligibility.",
+        "actionUrl": "https://www.ohmra.ca/summit"
+      },
+      "contacts": [
+        {
+          "name": "Ontario Hazardous Materials Responders Association",
+          "role": "Event and participation inquiries",
+          "url": "https://www.ohmra.ca/summit",
+          "email": "summit@ohmra.ca"
+        }
+      ]
+    },
+    {
+      "title": "2027 Toronto Robotics Conference",
+      "start": "2027-07-20",
+      "end": "2027-07-22",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "University of Toronto Mississauga",
+      "url": "https://robotics.utoronto.ca/2027-toronto-robotics-conference/",
+      "source": "utoronto-robotics-conference-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "review",
+        "label": "Ask about future sponsorship details",
+        "detail": "The organizer says event and sponsorship details are coming soon; join its update list or ask about eligibility.",
+        "actionUrl": "https://robotics.utoronto.ca/2027-toronto-robotics-conference/"
+      },
+      "contacts": [
+        {
+          "name": "University of Toronto Robotics Institute",
+          "role": "Event and participation inquiries",
+          "url": "https://robotics.utoronto.ca/2027-toronto-robotics-conference/",
+          "email": "robotics@utoronto.ca"
+        }
+      ]
+    },
+    {
+      "title": "Girls in Tech Conference 2027",
+      "start": "2027-04-10",
+      "end": null,
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "University of Toronto Schools",
+      "url": "https://www.girlsintechcon.com/",
+      "source": "girls-in-tech-conference-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "review",
+        "label": "Ask about partnerships",
+        "detail": "The conference serves girls in grades 6–8; registration is coming soon. Ask the organizer about possible partnership opportunities.",
+        "actionUrl": "https://www.girlsintechcon.com/"
+      },
+      "contacts": [
+        {
+          "name": "Girls in Tech Conference",
+          "role": "Event and participation inquiries",
+          "url": "https://www.girlsintechcon.com/"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Science Fair 2027",
+      "start": "2027-04-03",
+      "end": null,
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "venue": "University of Toronto Scarborough",
+      "url": "https://www.torontosciencefair.ca/",
+      "source": "toronto-science-fair-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "review",
+        "label": "Ask about participation",
+        "detail": "The organizer confirms the date and venue. Ask about judging, volunteering or sponsorship and check eligibility.",
+        "actionUrl": "https://www.torontosciencefair.ca/"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Science Fair",
+          "role": "Event and participation inquiries",
+          "url": "https://www.torontosciencefair.ca/"
+        }
+      ]
+    },
+    {
+      "title": "Durham Regional Science Fair 2027",
+      "start": "2027-04-10",
+      "end": null,
+      "allDay": true,
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "venue": "Ontario Tech University, Business and Information Technology Building",
+      "url": "https://www.durhamsciencefair.ca/when.html",
+      "source": "durham-science-fair-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "review",
+        "label": "Review judging and volunteer information",
+        "detail": "The organizer provides judging and volunteer information. Confirm available roles and eligibility.",
+        "actionUrl": "https://www.durhamsciencefair.ca/when.html"
+      },
+      "contacts": [
+        {
+          "name": "Durham Regional Science Fair",
+          "role": "Event and participation inquiries",
+          "url": "https://www.durhamsciencefair.ca/when.html"
+        }
+      ]
+    },
+    {
+      "title": "Canadian Fire Safety Conference and Expo 2027",
+      "start": "2027-04-14",
+      "end": "2027-04-16",
+      "allDay": true,
+      "region": "York",
+      "municipality": "Vaughan",
+      "venue": "Venu Event Space",
+      "url": "https://canadianfiresafety.com/events/canadian-fire-safety-conference-and-expo-2027/welcome",
+      "source": "canadian-fire-safety-expo-2027",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "review",
+        "label": "Review expo and sponsorship information",
+        "detail": "The organizer lists expo and sponsorship information. Confirm current availability and participation requirements.",
+        "actionUrl": "https://canadianfiresafety.com/events/canadian-fire-safety-conference-and-expo-2027/welcome"
+      },
+      "contacts": [
+        {
+          "name": "Canadian Fire Safety Association",
+          "role": "Event and participation inquiries",
+          "url": "https://canadianfiresafety.com/events/canadian-fire-safety-conference-and-expo-2027/welcome"
+        }
+      ],
+      "audiences": [
+        "first responders"
+      ]
+    },
+    {
+      "title": "Nurses Expo 2027",
+      "start": "2027-03-04T10:00:00-05:00",
+      "end": "2027-03-04T19:00:00-05:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "St. Lawrence North Market Hall",
+      "url": "https://www.canadiantravelingnurses.com/expo",
+      "source": "ctn-nurses-expo-2027",
+      "category": "learning",
+      "price": "paid",
+      "audiences": [
+        "nurses",
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Ask about exhibits or sponsorship",
+        "detail": "The expo welcomes registered nurses, practical nurses, nurse practitioners and nursing students. The organizer publishes an exhibitor and sponsorship email. Confirm availability and fit.",
+        "actionUrl": "https://www.canadiantravelingnurses.com/expo"
+      },
+      "contacts": [
+        {
+          "name": "Canadian Travel Nurses",
+          "role": "Expo exhibits and sponsorship",
+          "url": "https://www.canadiantravelingnurses.com/expo",
+          "email": "events@canadiantravelingnurses.com"
+        }
+      ]
+    },
+    {
+      "title": "Pri-Med Canada Conference & Exhibition",
+      "start": "2027-05-05",
+      "end": "2027-05-08",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre, Hall 2",
+      "url": "https://www.pri-med.ca/canada/in-person/",
+      "source": "pri-med-canada-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "doctors",
+        "nurses",
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review trade show exhibiting",
+        "detail": "The primary care trade show lists booth and sponsorship options. Its audiences include family physicians, nurses, nurse practitioners and medical students.",
+        "actionUrl": "https://www.pri-med.ca/canada/in-person/why-exhibit/"
+      },
+      "contacts": [
+        {
+          "name": "Maureen Graf",
+          "role": "Exhibition inquiries",
+          "url": "https://www.pri-med.ca/canada/in-person/why-exhibit/",
+          "phone": "+19055930869"
+        },
+        {
+          "name": "Trish MacNeil",
+          "role": "Sponsorship inquiries",
+          "url": "https://www.pri-med.ca/canada/in-person/why-exhibit/",
+          "phone": "+19053760402"
+        }
+      ]
+    },
+    {
+      "title": "OACP & Blue Line Expo",
+      "start": "2027-04-28",
+      "end": null,
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre",
+      "url": "https://events.annexbusinessmedia.com/exhibit/blueline-expo-2027/",
+      "source": "oacp-blue-line-expo-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "first responders"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review exhibit space and vehicle display options",
+        "detail": "The application covers the Mississauga police and public safety expo. It lists an outdoor vehicle space add-on, insurance requirements and sponsor options.",
+        "actionUrl": "https://events.annexbusinessmedia.com/exhibit/blueline-expo-2027/"
+      },
+      "contacts": [
+        {
+          "name": "Janice Eaton",
+          "role": "Expo participation inquiries",
+          "url": "https://events.annexbusinessmedia.com/exhibit/blueline-expo-2027/",
+          "email": "jeaton@annexbusinessmedia.com",
+          "phone": "+14165270191"
+        }
+      ]
+    },
+    {
+      "title": "University of Toronto Mississauga Get Hired Fair",
+      "start": "2027-01-19T10:00:00-05:00",
+      "end": "2027-01-19T14:30:00-05:00",
+      "allDay": false,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "University of Toronto Mississauga",
+      "url": "https://www.utm.utoronto.ca/careers/whats-happening-career-centre/get-hired-fair-students",
+      "source": "utm-get-hired-fair-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Submit employer interest",
+        "detail": "The fair is for U of T students and recent graduates. Recruiters can submit an expression of interest and review the booth packages and exhibitor policies.",
+        "actionUrl": "https://www.utm.utoronto.ca/careers/get-hired-fair-employers"
+      },
+      "contacts": [
+        {
+          "name": "UTM Industry Engagement",
+          "role": "Employer fair participation",
+          "url": "https://www.utm.utoronto.ca/careers/get-hired-fair-employers",
+          "email": "erm.utm@utoronto.ca"
+        }
+      ]
+    },
+    {
+      "title": "LAUNCH Winter 2027 Student and Employer Networking",
+      "start": "2027-01-27T16:00:00-05:00",
+      "end": "2027-01-27T19:00:00-05:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "venue": "Highland Hall Event Centre",
+      "url": "https://hireuoftcoop.utoronto.ca/events-and-engagement-opportunities/",
+      "source": "utsc-launch-coop-2027",
+      "category": "learning",
+      "price": "free",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review employer registration",
+        "detail": "The organizer invites employers to an in-person networking and recruiting event for registered Arts & Science Co-op students.",
+        "actionUrl": "https://hireuoftcoop.utoronto.ca/events-and-engagement-opportunities/"
+      },
+      "contacts": [
+        {
+          "name": "Arts & Science Co-op",
+          "role": "Employer registration",
+          "url": "https://hireuoftcoop.utoronto.ca/events-and-engagement-opportunities/"
+        }
+      ]
+    },
+    {
+      "title": "Glendon Career Fair",
+      "start": "2027-02-24T14:00:00-05:00",
+      "end": "2027-02-24T16:00:00-05:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Glendon Campus, Centre of Excellence",
+      "url": "https://events.yorku.ca/events/2027-glendon-career-fair-foire-des-carrieres-de-glendon/",
+      "source": "york-glendon-career-fair-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Ask about employer registration",
+        "detail": "The bilingual fair connects students and recent graduates with employers. The organizer lists employer attendance and fees.",
+        "actionUrl": "https://www.yorku.ca/glendon/supports-and-services/career-development-centre/employers/"
+      },
+      "contacts": [
+        {
+          "name": "Glendon Career Development Centre",
+          "role": "Career fair inquiries",
+          "url": "https://www.yorku.ca/glendon/supports-and-services/career-development-centre/employers/",
+          "email": "cdc@glendon.yorku.ca"
+        }
+      ]
+    },
+    {
+      "title": "Teachers as Leaders Conference",
+      "start": "2027-04-08",
+      "end": "2027-04-10",
+      "allDay": true,
+      "region": "York",
+      "municipality": "Richmond Hill",
+      "venue": "Sheraton Parkway Toronto North Hotel",
+      "url": "https://www.catholicteachers.ca/For-Your-Career/Teachers-as-Leaders-Conference",
+      "source": "oecta-teachers-as-leaders-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "teachers"
+      ],
+      "contacts": [
+        {
+          "name": "OECTA Events",
+          "role": "Participant eligibility and registration",
+          "url": "https://www.catholicteachers.ca/For-Your-Career/Teachers-as-Leaders-Conference",
+          "email": "events@catholicteachers.ca"
+        }
+      ],
+      "description": "Two-day professional development for Catholic teachers. Expressions of interest run January 4–15. Selected applicants receive registration invitations."
+    },
+    {
+      "title": "OCAD U Teaching Expo 150",
+      "start": "2027-06-02",
+      "end": "2027-06-04",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "OCAD University, Main Building and Rosalie Sharp Centre",
+      "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-teaching-expo-150",
+      "source": "ocad-teaching-expo-150",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "teachers",
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "review",
+        "label": "Review the call for conference proposals",
+        "detail": "The university invites proposals on art and design higher education by January 20 at 11:59 p.m. ET. See the organizer for eligible formats and criteria.",
+        "actionUrl": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-teaching-expo-150"
+      },
+      "contacts": [
+        {
+          "name": "Centre for Learning & Teaching",
+          "role": "Conference and proposal inquiries",
+          "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-teaching-expo-150",
+          "email": "clt@ocadu.ca"
+        }
+      ]
+    },
+    {
+      "title": "OLA Super Conference",
+      "start": "2027-01-27",
+      "end": "2027-01-31",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Metro Toronto Convention Centre, North Building",
+      "url": "https://accessola.com/ola-events/?event=33049",
+      "source": "ola-super-conference-2027",
+      "category": "learning",
+      "price": "paid",
+      "audiences": [
+        "teachers"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review expo booth packages",
+        "detail": "The conference includes school boards and school libraries. The Jan. 28–29 expo has exhibitor booth information and a published expo contact.",
+        "actionUrl": "https://olasuperconference.ca/expo/prospectus/"
+      },
+      "contacts": [
+        {
+          "name": "OLA Expo",
+          "role": "Exhibiting and booth inquiries",
+          "url": "https://olasuperconference.ca/expo/prospectus/",
+          "email": "expo@accessola.com"
+        },
+        {
+          "name": "Ontario Library Association",
+          "role": "General conference inquiries",
+          "url": "https://accessola.com/ola-events/?event=33049",
+          "email": "info@accessola.com",
+          "phone": "+18773401730"
+        }
+      ]
+    },
+    {
+      "title": "Canadian Gerontological Nursing Association Biennial Conference",
+      "start": "2027-05-05",
+      "end": "2027-05-08",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Hart House, University of Toronto",
+      "url": "https://cgna2027.ca/",
+      "source": "cgna-biennial-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "nurses"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review nursing conference exhibits and sponsorship",
+        "detail": "The organizer publishes an exhibitor and sponsor prospectus for its conference for nurses, educators and researchers who work with older adults.",
+        "actionUrl": "https://cgna2027.ca/prospectus"
+      },
+      "contacts": [
+        {
+          "name": "CGNA2027 conference organizers",
+          "role": "Exhibits and sponsorship",
+          "url": "https://cgna2027.ca/prospectus"
+        }
+      ]
+    },
+    {
+      "title": "Black Physicians’ Association of Ontario Annual Health Symposium",
+      "start": "2027-02-27T09:00:00-05:00",
+      "end": "2027-02-27T17:00:00-05:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "89 Chestnut Conference Centre",
+      "url": "https://www.blackphysicians.ca/events/black-physicians-association-of-ontario-annual-symposium",
+      "source": "bpao-annual-health-symposium-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "doctors",
+        "nurses",
+        "post-secondary students"
+      ],
+      "contacts": [
+        {
+          "name": "BPAO Events",
+          "role": "Symposium inquiries",
+          "url": "https://www.blackphysicians.ca/events/black-physicians-association-of-ontario-annual-symposium",
+          "email": "events@bpao.org"
+        }
+      ]
+    },
+    {
+      "title": "Halton SCOPE Women’s Health Day",
+      "start": "2027-03-08",
+      "end": null,
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Oakville",
+      "venue": "Oakville Trafalgar Memorial Hospital",
+      "url": "https://www.eventbrite.com/e/halton-scope-womens-health-day-event-tickets-2005412662257",
+      "source": "halton-scope-womens-health-day-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "doctors",
+        "nurses"
+      ],
+      "contacts": [
+        {
+          "name": "Halton SCOPE",
+          "role": "Event details and registration",
+          "url": "https://www.eventbrite.com/e/halton-scope-womens-health-day-event-tickets-2005412662257"
+        }
+      ],
+      "description": "Save-the-date for healthcare professionals. The organizer says pre-registration is free and full registration will require a paid ticket."
+    },
+    {
+      "title": "Literacy & Learning Educator Conference",
+      "start": "2027-04-17",
+      "end": "2027-04-19",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Etobicoke",
+      "venue": "Delta Hotels Toronto Airport & Conference Centre",
+      "url": "https://conference.idaontario.com/",
+      "source": "ida-ontario-literacy-conference-2027",
+      "category": "learning",
+      "price": "paid",
+      "audiences": [
+        "teachers"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "review",
+        "label": "Ask about exhibiting",
+        "detail": "The conference focuses on literacy instruction and intervention for educators. The organizer posts exhibiting and sponsorship information. Ask about current terms.",
+        "actionUrl": "https://conference.idaontario.com/contact/"
+      },
+      "contacts": [
+        {
+          "name": "International Dyslexia Association Ontario",
+          "role": "Conference and exhibitor inquiries",
+          "url": "https://conference.idaontario.com/contact/"
         }
       ]
     }

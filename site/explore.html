@@ -89,10 +89,9 @@
               <option value="other">Other</option>
             </select>
           </label>
-          <label id="opportunity-type-field">
-            <span>Opportunity type</span>
-            <select id="opportunity-type" name="type">
-              <option value="">All types</option>
+          <div id="opportunity-type-field" class="opportunity-type-field">
+            <span>Opportunity types</span>
+            <select id="opportunity-type" name="type" multiple aria-label="Opportunity types">
               <option value="cultural-festivals">Cultural &amp; religious festivals</option>
               <option value="pet-shows">Pet shows &amp; conventions</option>
               <option value="drive-through">Drive-through experiences</option>
@@ -101,7 +100,7 @@
               <option value="holiday-markets">Holiday markets</option>
               <option value="public-expos">Expos &amp; conventions</option>
             </select>
-          </label>
+          </div>
         </div>
         <div class="extra-filters">
           <label class="price-control" for="price">

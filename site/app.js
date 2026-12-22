@@ -1,4 +1,5 @@
 import { copyEvent, leadTimeLabel, publicContacts, savedIds, savedStorageKey, toggleSaved } from './event-tools.js';
+import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
 const $ = (selector) => document.querySelector(selector);
 const form = $('#filters');
@@ -7,6 +8,7 @@ const region = $('#region');
 const dateRange = $('#date-range');
 const category = $('#category');
 const opportunityType = $('#opportunity-type');
+const syncOpportunityTypes = enhanceOpportunityTypes(opportunityType);
 const viewMode = $('#view-mode');
 const opportunityMode = $('#mode-opportunities');
 const calendarMode = $('#mode-calendar');
@@ -40,7 +42,7 @@ const freshnessDate = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, mon
 const displayTime = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, hour: 'numeric', minute: '2-digit' });
 const number = new Intl.NumberFormat('en-CA');
 const admissionLabels = { free: 'Free', paid: 'Paid', unknown: 'Price unlisted' };
-const fields = [region, dateRange, category, opportunityType, price];
+const fields = [region, dateRange, category, price];
 const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
 const opportunityTypes = new Map([...opportunityType.options].map((option) => [option.value, option.textContent]));
 const opportunityStatuses = {
@@ -103,7 +105,8 @@ function prepareEvent(event, sourceMap) {
     seasonalLabels,
     verifiedAccess,
     verifiedSeasonal,
-    searchText: normalize([event.title, event.municipality, event.venue, event.region, event.category, event.description, source?.name, opportunity?.typeLabel, ...accessLabels, ...seasonalLabels].filter(Boolean).join(' ')),
+    searchText: normalize([event.title, event.municipality, event.venue, event.region, event.category, event.description,
+      source?.name, opportunity?.typeLabel, event.audienceKeywords, ...accessLabels, ...seasonalLabels].filter(Boolean).join(' ')),
   };
 }
 
@@ -143,6 +146,7 @@ function updateModeFields() {
   category.disabled = !calendarMode.checked;
   $('#opportunity-type-field').hidden = calendarMode.checked;
   opportunityType.disabled = calendarMode.checked;
+  syncOpportunityTypes();
   resultTitle.textContent = calendarMode.checked ? 'Upcoming events' : 'Upcoming opportunities';
 }
 
@@ -166,15 +170,17 @@ function setLead(value) {
 
 function stateFromUrl() {
   const values = new URLSearchParams(window.location.search);
-  selectMode(values.get('mode'));
   query.value = (values.get(query.name) || '').slice(0, query.maxLength);
   for (const field of fields) {
     const desired = values.get(field.name);
     field.selectedIndex = Math.max(0, Array.from(field.options).findIndex(({ value }) => desired === value));
   }
+  const types = new Set(values.getAll(opportunityType.name));
+  for (const option of opportunityType.options) option.selected = types.has(option.value);
   for (const toggle of switches) toggle.checked = values.get(toggle.name) === '1';
   leadUnit.value = values.get(leadUnit.name) === 'weeks' ? 'weeks' : 'days';
   setLead(values.get(minimumLead.name));
+  selectMode(values.get('mode'));
 }
 
 function writeFilterParams(params) {
@@ -185,6 +191,10 @@ function writeFilterParams(params) {
   for (const field of fields) {
     if (!field.disabled && field.selectedIndex > 0) params.set(field.name, field.value);
     else params.delete(field.name);
+  }
+  params.delete(opportunityType.name);
+  if (!opportunityType.disabled) {
+    for (const type of selectedOpportunityTypes(opportunityType)) params.append(opportunityType.name, type);
   }
   for (const toggle of switches) {
     if (toggle.checked) params.set(toggle.name, '1');
@@ -214,6 +224,7 @@ function updateAlertLinks() {
 
 function activeFilters() {
   return Boolean(query.value.trim() || fields.some((field) => !field.disabled && field.selectedIndex > 0)
+    || (!opportunityType.disabled && selectedOpportunityTypes(opportunityType).length)
     || switches.some((field) => field.checked) || leadDays());
 }
 
@@ -236,13 +247,14 @@ function getMatches() {
   const lead = leadDays();
   const earliestStart = lead ? shiftDate(today, lead) : '';
   const terms = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
+  const types = selectedOpportunityTypes(opportunityType);
   const matches = records.filter((event) =>
     event.lastDay >= start
     && (!end || event.firstDay <= end)
     && (!earliestStart || event.firstDay >= earliestStart)
     && (event.allDay || !event.startsAt || (event.endsAt || event.startsAt) >= now.getTime())
     && (!region.value || event.region === region.value)
-    && (calendarMode.checked || (event.opportunity && (!opportunityType.value || event.opportunity.type === opportunityType.value)))
+    && (calendarMode.checked || (event.opportunity && (!types.length || types.includes(event.opportunity.type))))
     && (category.disabled || !category.value || event.category === category.value)
     && (price.value === 'all' || event.price === price.value)
     && (!accessibility.checked || event.verifiedAccess)
@@ -643,6 +655,7 @@ form.addEventListener('change', (event) => {
 form.addEventListener('reset', () => {
   requestAnimationFrame(() => {
     setLead(0);
+    syncOpportunityTypes();
     applyFilters();
     query.focus();
   });

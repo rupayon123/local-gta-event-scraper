@@ -1,10 +1,14 @@
 import { dateKey, safeWebUrl, scheduleLabel } from './event-tools.js';
+import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
 const dayMs = 86400000;
 const today = dateKey(new Date());
 const firstMonth = today.slice(0, 7);
 const monthLabel = new Intl.DateTimeFormat('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const dayLabel = new Intl.DateTimeFormat('en-CA', { dateStyle: 'full', timeZone: 'UTC' });
+const rangeLabel = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
+const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
 const weeks = [
   ['Sun', 'Sunday'], ['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Wed', 'Wednesday'],
   ['Thu', 'Thursday'], ['Fri', 'Friday'], ['Sat', 'Saturday'],
@@ -15,6 +19,21 @@ const monthsRoot = el('calendar-months');
 const monthSelect = el('calendar-month');
 const region = el('calendar-region');
 const opportunityOnly = el('calendar-opportunities');
+const filterPanel = el('calendar-filter-panel');
+const filterForm = el('calendar-filter-form');
+const query = el('calendar-query');
+const dateRange = el('calendar-date-range');
+const category = el('calendar-category');
+const opportunityType = el('calendar-opportunity-type');
+const syncTypes = enhanceOpportunityTypes(opportunityType);
+const price = el('calendar-price');
+const accessibility = el('calendar-accessibility');
+const seasonal = el('calendar-seasonal');
+const lead = el('calendar-lead');
+const leadUnit = el('calendar-lead-unit');
+const clear = el('calendar-clear');
+const selects = [dateRange, category, price, region];
+const checkboxes = [accessibility, seasonal];
 const alertLink = el('calendar-alerts-link');
 const previous = el('calendar-prev');
 const next = el('calendar-next');
@@ -33,6 +52,7 @@ let activeDay = '';
 let visibleCount = 0;
 let dialogOrigin = null;
 let scrollPending = false;
+let searchTimer;
 
 function utcDate(day) {
   return new Date(`${day}T00:00:00Z`);
@@ -71,24 +91,70 @@ function monthRange(lastDay) {
   return result;
 }
 
+function words(value) {
+  return Array.isArray(value) ? value.filter((word) => typeof word === 'string')
+    : typeof value === 'string' ? [value] : [];
+}
+
+function normalize(value) {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en-CA');
+}
+
 function readEvent(event) {
   if (!event || typeof event.title !== 'string' || !event.title.trim()) return null;
   const first = dateKey(event.localStartDay || event.start);
   if (!first) return null;
   const explicitLast = dateKey(event.localEndDay);
   const end = dateKey(event.end);
-  const fallbackLast = end && event.allDay && /^\d{4}-\d{2}-\d{2}$/.test(event.end) ? dateShift(end, -1) : end;
+  const fallbackLast = end && dateOnly.test(event.end) ? dateShift(end, -1) : end;
   const last = explicitLast || fallbackLast || first;
-  return { event, first, last: last >= first ? last : first };
+  const eventCategory = String(event.category || 'other').toLowerCase();
+  const verifiedAccess = event.accessibility === true || words(event.accessibility).some((label) => label.trim());
+  const verifiedSeasonal = event.seasonal === true || words(event.seasonal).some((label) => label.trim()) || eventCategory === 'seasonal';
+  const searchText = normalize([
+    event.title, event.description, event.venue, event.municipality, event.region, eventCategory,
+    event.sourceName || event.source, event.opportunity?.label, String(event.opportunity?.type || '').replaceAll('-', ' '),
+    event.audienceKeywords, ...words(event.audiences), ...words(event.accessibility), ...words(event.seasonal),
+  ].filter(Boolean).join(' '));
+  return { event, first, last: last >= first ? last : first, eventCategory, verifiedAccess, verifiedSeasonal, searchText };
+}
+
+function calendarWindow() {
+  const offset = dateOffsets[dateRange.value];
+  if (Number.isInteger(offset)) return [today, dateShift(today, offset)];
+  if (dateRange.value === 'weekend') {
+    const weekday = utcDate(today).getUTCDay();
+    if (!weekday) return [today, today];
+    return [dateShift(today, 6 - weekday), dateShift(today, 7 - weekday)];
+  }
+  const lastMonth = months.at(-1);
+  return [`${firstMonth}-01`, `${lastMonth}-${daysInMonth(lastMonth)}`];
+}
+
+function leadAmount() {
+  const maximum = leadUnit.value === 'weeks' ? 52 : 365;
+  return Math.max(0, Math.min(maximum, Math.trunc(lead.valueAsNumber || 0)));
 }
 
 function rebuildIndex() {
   dayIndex = new Map();
-  const first = `${firstMonth}-01`;
-  const lastMonth = months.at(-1);
-  const last = `${lastMonth}-${daysInMonth(lastMonth)}`;
-  const selected = events.filter(({ event }) =>
-    (!region.value || event.region === region.value) && (!opportunityOnly.checked || event.opportunity));
+  const [first, last] = calendarWindow();
+  const planningDays = leadAmount() * (leadUnit.value === 'weeks' ? 7 : 1);
+  const earliest = planningDays ? dateShift(today, planningDays) : '';
+  const terms = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
+  const types = selectedOpportunityTypes(opportunityType);
+  const selected = events.filter((entry) => {
+    const { event, eventCategory, verifiedAccess, verifiedSeasonal, searchText } = entry;
+    const admission = event.price === 'free' || event.price === 'paid' ? event.price : 'unknown';
+    return entry.last >= first && entry.first <= last && (!earliest || entry.first >= earliest)
+      && (!region.value || event.region === region.value)
+      && (!opportunityOnly.checked || (event.opportunity && (!types.length || types.includes(event.opportunity.type))))
+      && (category.disabled || !category.value || eventCategory === category.value)
+      && (price.value === 'all' || price.value === admission)
+      && (!accessibility.checked || verifiedAccess)
+      && (!seasonal.checked || verifiedSeasonal)
+      && terms.every((term) => searchText.includes(term));
+  });
   for (const entry of selected) {
     const { first: starts, last: ends } = entry;
     const start = starts > first ? starts : first;
@@ -111,25 +177,67 @@ function rebuildIndex() {
 
 function makeDate(day) {
   const entries = dayIndex.get(day) || [];
+  const multiDayCount = entries.filter(({ first, last }) => first !== last).length;
   const button = node('button', 'calendar-date');
   button.type = 'button';
   button.dataset.date = day;
   button.tabIndex = day === focusDay ? 0 : -1;
   button.setAttribute('aria-haspopup', 'dialog');
-  button.setAttribute('aria-label', `${dayLabel.format(utcDate(day))}, ${entries.length} ${entries.length === 1 ? 'event' : 'events'}`);
+  const rangeCount = multiDayCount ? `, ${multiDayCount} multi-day` : '';
+  button.setAttribute('aria-label', `${dayLabel.format(utcDate(day))}, ${entries.length} ${entries.length === 1 ? 'event' : 'events'}${rangeCount}`);
   if (day === today) button.setAttribute('aria-current', 'date');
   const top = node('span', 'calendar-date-top');
   top.setAttribute('aria-hidden', 'true');
   top.append(node('span', 'calendar-date-number', String(Number(day.slice(-2)))));
   if (entries.length) top.append(node('span', 'calendar-count', String(entries.length)));
   button.append(top);
-  for (const { event } of entries.slice(0, 3)) {
+  for (const { event } of entries.filter(({ first, last }) => first === last).slice(0, 3)) {
     const preview = node('span', `calendar-date-preview${event.opportunity ? ' calendar-opportunity' : ''}`, event.title);
     preview.setAttribute('aria-hidden', 'true');
     button.append(preview);
   }
   dayButtons.set(day, button);
   return button;
+}
+
+function makeSpanLanes(days) {
+  const spans = new Map();
+  for (const [column, day] of days.entries()) {
+    for (const entry of dayIndex.get(day) || []) {
+      if (entry.first === entry.last) continue;
+      const span = spans.get(entry);
+      if (span) span.right = column;
+      else spans.set(entry, { entry, left: column, right: column });
+    }
+  }
+  if (!spans.size) return null;
+
+  const firstDay = days.find(Boolean);
+  const ordered = Array.from(spans.values()).sort((a, b) =>
+    Number(Boolean(b.entry.event.opportunity)) - Number(Boolean(a.entry.event.opportunity))
+    || Number(a.entry.first < firstDay) - Number(b.entry.first < firstDay)
+    || a.left - b.left || a.right - b.right);
+  const occupancy = [Array(7).fill(false), Array(7).fill(false)];
+  const lanes = node('div', 'calendar-span-lanes');
+  lanes.setAttribute('aria-hidden', 'true');
+  for (const { entry, left, right } of ordered) {
+    const lane = occupancy.findIndex((slots) => !slots.slice(left, right + 1).some(Boolean));
+    if (lane === -1) continue;
+    occupancy[lane].fill(true, left, right + 1);
+    const { event, first, last } = entry;
+    const bar = node('div', 'calendar-span');
+    if (right - left < 2) bar.classList.add('calendar-span-short');
+    if (event.opportunity) bar.classList.add('calendar-span-opportunity');
+    if (first < days[left]) bar.classList.add('calendar-span-from-earlier');
+    if (last > days[right]) bar.classList.add('calendar-span-through-later');
+    bar.style.gridColumn = `${left + 1} / ${right + 2}`;
+    bar.style.gridRow = String(lane + 1);
+    const range = rangeLabel.formatRange(utcDate(first), utcDate(last));
+    bar.title = `${event.title} · ${range}`;
+    bar.append(node('span', 'calendar-span-name', event.title), node('span', 'calendar-span-range', range));
+    lanes.append(bar);
+  }
+  return lanes;
 }
 
 function makeMonth(month) {
@@ -155,17 +263,25 @@ function makeMonth(month) {
   const days = daysInMonth(month);
   const weekCount = Math.ceil((offset + days) / 7);
   for (let week = 0; week < weekCount; week++) {
+    const group = node('div', 'calendar-week');
+    group.setAttribute('role', 'rowgroup');
     const row = node('div');
     row.setAttribute('role', 'row');
+    const dates = [];
     for (let column = 0; column < 7; column++) {
       const cell = node('div');
       cell.setAttribute('role', 'gridcell');
       const day = week * 7 + column - offset + 1;
-      if (day < 1 || day > days) cell.className = 'calendar-blank';
-      else cell.append(makeDate(`${month}-${String(day).padStart(2, '0')}`));
+      const date = day < 1 || day > days ? null : `${month}-${String(day).padStart(2, '0')}`;
+      if (date) cell.append(makeDate(date));
+      else cell.className = 'calendar-blank';
+      dates.push(date);
       row.append(cell);
     }
-    grid.append(row);
+    group.append(row);
+    const lanes = makeSpanLanes(dates);
+    if (lanes) group.append(lanes);
+    grid.append(group);
   }
   section.append(heading, grid);
   return section;
@@ -179,6 +295,7 @@ function render() {
     : 'No events match these filters.';
   dayButtons.clear();
   monthsRoot.replaceChildren(...months.map(makeMonth));
+  el('calendar-span-help').hidden = !monthsRoot.querySelector('.calendar-span');
 }
 
 function setActiveMonth(month) {
@@ -238,7 +355,7 @@ function moveFocus(day) {
   if (top < toolbarInset() || bottom > window.innerHeight) scrollBelowToolbar(button);
 }
 
-function makeDetail({ event }) {
+function makeDetail({ event, first, last }) {
   const item = node('li');
   const title = node('h3');
   const url = safeWebUrl(event.url) || safeWebUrl(event.opportunity?.actionUrl);
@@ -250,6 +367,7 @@ function makeDetail({ event }) {
     title.append(link);
   } else title.textContent = event.title;
   item.append(title);
+  if (first !== last) item.append(node('span', 'calendar-multi-day', 'Multi-day'));
   item.append(node('p', '', scheduleLabel(event)));
   const place = [event.venue, event.municipality].filter(Boolean).join(' · ') || event.region;
   if (place) item.append(node('p', '', place));
@@ -303,27 +421,87 @@ function openDay(button) {
   dialog.scrollTop = 0;
 }
 
-function updateAlertLink() {
-  const url = new URL('alerts.html', location.href);
-  if (!opportunityOnly.checked) url.searchParams.set('mode', 'calendar');
-  if (region.value) url.searchParams.set('region', region.value);
-  alertLink.href = url.href;
+function filterParams() {
+  const params = new URLSearchParams();
+  if (query.value.trim()) params.set('q', query.value.trim());
+  for (const field of selects) {
+    if (!field.disabled && field.selectedIndex > 0) params.set(field.name, field.value);
+  }
+  for (const field of checkboxes) {
+    if (field.checked) params.set(field.name, '1');
+  }
+  if (opportunityOnly.checked) {
+    params.set('opportunities', '1');
+    for (const type of selectedOpportunityTypes(opportunityType)) params.append('type', type);
+  }
+  if (leadAmount()) {
+    params.set('lead', String(leadAmount()));
+    params.set('unit', leadUnit.value);
+  }
+  return params;
 }
 
-function writeFilters() {
-  const url = new URL(location.href);
-  if (region.value) url.searchParams.set('region', region.value);
-  else url.searchParams.delete('region');
-  if (opportunityOnly.checked) url.searchParams.set('opportunities', '1');
-  else url.searchParams.delete('opportunities');
-  history.replaceState(null, '', url);
+function updateModeFields() {
+  category.disabled = opportunityOnly.checked;
+  opportunityType.disabled = !opportunityOnly.checked;
+  el('calendar-category-field').hidden = category.disabled;
+  el('calendar-type-field').hidden = opportunityType.disabled;
+  syncTypes();
+}
+
+function setLeadLimit() {
+  lead.max = leadUnit.value === 'weeks' ? '52' : '365';
+  lead.value = String(leadAmount());
+}
+
+function syncFilters({ write = false } = {}) {
+  const params = filterParams();
+  if (write) {
+    const url = new URL(location.href);
+    for (const key of ['q', 'region', 'date', 'category', 'type', 'price', 'accessibility', 'seasonal', 'opportunities', 'lead', 'unit']) {
+      url.searchParams.delete(key);
+    }
+    for (const [key, value] of params) url.searchParams.append(key, value);
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  }
+  const count = new Set(Array.from(params.keys()).filter((key) => key !== 'unit')).size;
+  const filterCount = el('calendar-filter-count');
+  filterCount.textContent = `${count} active`;
+  filterCount.hidden = clear.hidden = !count;
+  params.delete('opportunities');
+  if (!opportunityOnly.checked) params.set('mode', 'calendar');
+  const alertUrl = new URL('alerts.html', location.href);
+  alertUrl.search = params.toString();
+  alertLink.href = alertUrl.href;
 }
 
 function readFilters() {
   const params = new URLSearchParams(location.search);
-  const selectedRegion = params.get('region') || '';
-  if (Array.from(region.options).some((option) => option.value === selectedRegion)) region.value = selectedRegion;
-  opportunityOnly.checked = params.get('opportunities') === '1';
+  query.value = (params.get('q') || '').slice(0, query.maxLength);
+  for (const field of selects) {
+    const chosen = params.get(field.name);
+    field.selectedIndex = Math.max(0, Array.from(field.options).findIndex((option) => option.value === chosen));
+  }
+  for (const field of checkboxes) field.checked = params.get(field.name) === '1';
+  const selectedTypes = new Set(params.getAll('type'));
+  for (const option of opportunityType.options) option.selected = selectedTypes.has(option.value);
+  opportunityOnly.checked = params.get('opportunities') === '1' || selectedOpportunityTypes(opportunityType).length > 0;
+  leadUnit.value = params.get('unit') === 'weeks' ? 'weeks' : 'days';
+  lead.value = params.get('lead') || '0';
+  setLeadLimit();
+  updateModeFields();
+  syncFilters();
+}
+
+function applyFilters() {
+  clearTimeout(searchTimer);
+  updateModeFields();
+  const [first, last] = calendarWindow();
+  const month = monthSelect.value;
+  const target = month < first.slice(0, 7) || month > last.slice(0, 7) ? first.slice(0, 7) : month;
+  syncFilters({ write: true });
+  render();
+  if (target !== firstMonth || target !== month) jump(target);
 }
 
 async function load() {
@@ -339,6 +517,7 @@ async function load() {
     months = monthRange(last);
     monthSelect.replaceChildren(...months.map((month) => new Option(monthLabel.format(utcDate(`${month}-01`)), month)));
     tools.hidden = false;
+    filterPanel.hidden = false;
     render();
     setActiveMonth(firstMonth);
   } catch {
@@ -369,15 +548,29 @@ el('calendar-today').addEventListener('click', () => {
 previous.addEventListener('click', () => jump(months[months.indexOf(monthSelect.value) - 1]));
 next.addEventListener('click', () => jump(months[months.indexOf(monthSelect.value) + 1]));
 monthSelect.addEventListener('change', () => jump(monthSelect.value));
-for (const filter of [region, opportunityOnly]) {
-  filter.addEventListener('change', () => {
-    const month = monthSelect.value;
-    writeFilters();
-    updateAlertLink();
-    render();
-    if (month !== firstMonth) jump(month);
-  });
-}
+region.addEventListener('change', applyFilters);
+opportunityOnly.addEventListener('change', applyFilters);
+query.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applyFilters, 150);
+});
+filterForm.addEventListener('change', (event) => {
+  if (![...selects, ...checkboxes, opportunityType, lead, leadUnit].includes(event.target)) return;
+  if ([lead, leadUnit].includes(event.target)) setLeadLimit();
+  applyFilters();
+});
+filterForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  applyFilters();
+});
+clear.addEventListener('click', () => {
+  filterForm.reset();
+  region.selectedIndex = 0;
+  opportunityOnly.checked = false;
+  setLeadLimit();
+  applyFilters();
+  query.focus();
+});
 window.addEventListener('scroll', () => {
   if (!scrollPending) {
     scrollPending = true;
@@ -386,5 +579,4 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 readFilters();
-updateAlertLink();
 load();

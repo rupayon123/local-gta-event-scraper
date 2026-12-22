@@ -404,3 +404,106 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 @media (max-width: 355px) {
   .masthead .site-nav a { gap: .24rem; padding-inline: .3rem; font-size: .75rem; }
 }
+
+.opportunity-type-field {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: .35rem;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.opportunity-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.opportunity-picker > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  min-height: 44px;
+  padding: .52rem .7rem;
+  border: 1px solid var(--field);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 500;
+  list-style: none;
+}
+
+.opportunity-picker > summary::-webkit-details-marker { display: none; }
+.opportunity-picker > summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opportunity-picker > summary::after {
+  flex: none;
+  width: .44rem;
+  height: .44rem;
+  margin: -.2rem .15rem 0 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  content: "";
+}
+
+.opportunity-picker[open] > summary::after { transform: rotate(225deg); margin-top: .2rem; }
+
+.opportunity-picker-panel {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: calc(100% + .3rem);
+  inset-inline-end: 0;
+  display: grid;
+  width: max(100%, 15rem);
+  padding: .3rem;
+  border: 1px solid var(--rule);
+  border-radius: .65rem;
+  background: var(--surface);
+  box-shadow: 0 8px 22px #0002;
+}
+
+.opportunity-picker .opportunity-choice {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .6rem;
+  padding: .32rem .55rem;
+  border-radius: .35rem;
+  font-size: .88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.opportunity-picker .opportunity-choice input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ink);
+}
+
+.opportunity-picker .opportunity-choice:hover,
+.opportunity-picker .opportunity-choice:focus-within { background: #f2f2f2; }
+
+.opportunity-picker .opportunity-clear {
+  justify-self: start;
+  min-height: 44px;
+  padding: .35rem .6rem;
+  border: 0;
+  border-radius: .35rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: .88rem;
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+.opportunity-picker .opportunity-clear:disabled { color: var(--soft-ink); cursor: default; }
+
+@media (max-width: 650px) {
+  .opportunity-type-field { grid-column: 1 / -1; }
+}

@@ -221,12 +221,13 @@ test('digest uses filters and consent time, survives retries, and suppresses old
   const clock = t.mock.method(Date, 'now', () => now);
   sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)').run(crypto.randomUUID(), inbox,
     JSON.stringify({
-      query: 'winter', regions: ['Toronto'], categories: ['arts-culture'], price: 'free', dateRange: 'week',
+      query: 'winter educator', regions: ['Toronto'], categories: ['arts-culture'], price: 'free', dateRange: 'week',
       accessibility: true, seasonal: true,
     }), now - 86400000);
   const base = {
     id: 'only-match', title: 'Winter market', region: north, category: 'arts-culture', price: 'free',
     accessibility: true, seasonal: true, url: 'https://artist.example.net/market',
+    audiences: ['teachers'], audienceKeywords: 'teachers educator school staff',
     start: '2026-12-24', end: '2026-12-25', allDay: true, discoveredAt: '2026-12-22T07:00:00Z',
   };
   const events = [
@@ -238,6 +239,7 @@ test('digest uses filters and consent time, survives retries, and suppresses old
     {...base, id: 'not-seasonal', title: 'No seasonal tag winter market', seasonal: false},
     {...base, id: 'no-accessibility', title: 'No accessibility winter market', accessibility: false},
     {...base, id: 'wrong-search', title: 'Spring market'},
+    {...base, id: 'wrong-audience', title: 'Winter concert', audienceKeywords: undefined},
     {...base, id: 'outside-window', title: 'February winter market', start: '2027-02-01', end: null},
   ];
   const snapshot = {updatedAt: '2026-12-22T14:00:00Z', events};
@@ -248,7 +250,7 @@ test('digest uses filters and consent time, survives retries, and suppresses old
   assert.match(mail[1].data[0].text, /1 new event matches/);
   assert.match(mail[1].data[0].text, /Winter market/);
   assert.match(mail[1].data[0].text, /\?mode=calendar&/);
-  assert.doesNotMatch(mail[1].data[0].text, /Winter in Durham|No seasonal tag/);
+  assert.doesNotMatch(mail[1].data[0].text, /Winter in Durham|No seasonal tag|Winter concert/);
   assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'already_sent', sent: 0});
   clock.mock.mockImplementation(() => now + 86400000);
   assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'empty', sent: 0});
@@ -316,6 +318,7 @@ test('invalid or cross-origin signup requests do not send email', async (t) => {
   const mail = mockResend(t);
   assert.equal((await signup(env, {regions: ['Mississauga']})).status, 400);
   assert.equal((await signup(env, {opportunityType: 'unrecognized'})).status, 400);
+  assert.equal((await signup(env, {opportunityTypes: ['holiday-markets', 'unrecognized']})).status, 400);
   assert.equal((await signup(env, {minLeadDays: -1})).status, 400);
   assert.equal((await signup(env, {minLeadDays: 366})).status, 400);
   assert.equal((await signup(env, {minLeadDays: '2'})).status, 400);
@@ -356,7 +359,7 @@ test('allows exact public site origin, filters opportunities, and preserves Page
   const registered = await handleSubscriptionRequest(new Request(endpoint, {
     method: 'POST',
     headers: {Origin: publicOrigin, 'Content-Type': 'application/json'},
-    body: JSON.stringify({email: inbox, filters: {regions: ['Toronto'], opportunityType: 'holiday-markets'}}),
+    body: JSON.stringify({email: inbox, filters: {regions: ['Toronto'], opportunityTypes: ['pet-shows', 'holiday-markets']}}),
   }), env);
   assert.equal(registered.status, 202);
   assert.equal(registered.headers.get('Access-Control-Allow-Origin'), publicOrigin);
@@ -368,6 +371,7 @@ test('allows exact public site origin, filters opportunities, and preserves Page
   assert.equal(confirmed.status, 200);
   const subscriber = sqlite.prepare('SELECT * FROM subscriptions').get();
   assert.equal(JSON.parse(subscriber.filters_json).mode, 'opportunities');
+  assert.deepEqual(JSON.parse(subscriber.filters_json).opportunityTypes, ['holiday-markets', 'pet-shows']);
   sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?').run(now - 10000);
 
   const event = {id: 'market', title: 'Winter bazaar', region: 'Toronto', start: '2026-12-23', allDay: true,
@@ -376,12 +380,15 @@ test('allows exact public site origin, filters opportunities, and preserves Page
       actionUrl: 'https://market.example.net/apply'}};
   const events = [event,
     {...event, id: 'calendar-item', title: 'Regular calendar listing', opportunity: null},
+    {...event, id: 'pet-show', title: 'Pet show and convention',
+      opportunity: {type: 'pet-shows', status: 'review'}},
     {...event, id: 'other-opportunity', title: 'Other opportunity',
       opportunity: {type: 'public-expos', status: 'review'}}];
   assert.deepEqual(await sendDailyDigests(env, {updatedAt: new Date(now).toISOString(), events}), {status: 'sent', sent: 1});
   const message = mail[1].data[0].text;
   assert.match(message, /Vendor applications open/);
-  assert.ok(message.includes(`${publicSite}explore.html?type=holiday-markets&region=Toronto`));
+  assert.match(message, /Pet show and convention/);
+  assert.ok(message.includes(`${publicSite}explore.html?type=holiday-markets&type=pet-shows&region=Toronto`));
   assert.doesNotMatch(message, /Regular calendar listing|Other opportunity/);
 });
 
@@ -414,8 +421,11 @@ test('Brevo uses the generic sender and delivers an event brief with Toronto lea
   const confirm = sent[0].textContent.match(/https:\/\/[^\n]+\/confirm\?token=[a-f0-9]+/)[0];
   const confirmed = await buttonPost(`${endpoint}/confirm`, new URL(confirm).searchParams.get('token'), env);
   assert.equal(confirmed.status, 200);
-  assert.equal(JSON.parse(sqlite.prepare('SELECT filters_json FROM subscriptions').get().filters_json).minLeadDays, 3);
-  sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?').run(runAt - 10000);
+  const {opportunityTypes, ...storedFilters} = JSON.parse(sqlite.prepare('SELECT filters_json FROM subscriptions').get().filters_json);
+  assert.equal(storedFilters.minLeadDays, 3);
+  assert.deepEqual(opportunityTypes, ['holiday-markets']);
+  sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?, filters_json = ?').run(runAt - 10000,
+    JSON.stringify({...storedFilters, opportunityType: 'holiday-markets'}));
 
   const match = {
     id: 'lead-match', title: 'Winter market', region: 'York', municipality: 'Markham', venue: 'Market Hall',

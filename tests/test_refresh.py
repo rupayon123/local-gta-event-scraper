@@ -79,6 +79,7 @@ class RefreshTests(unittest.TestCase):
             {"id": name, "name": name, "url": f"https://example.com/{name}", "region": "Toronto"}
             for name in ("one", "two")
         ]
+        registry[1]["audiences"] = ["teachers"]
         now = datetime(2027, 12, 1, 12, tzinfo=timezone.utc)
         event = {"title": "Markets", "start": "2027-12-06", "allDay": True}
 
@@ -88,11 +89,37 @@ class RefreshTests(unittest.TestCase):
             with patch("refresh.fetch_source", return_value=[event]):
                 first = refresh(registry, output, digest, now, 90)
             self.assertEqual(len(first["events"]), 1)
+            self.assertEqual(first["events"][0]["sourceId"], "one")
+            self.assertEqual(first["events"][0]["audiences"], ["teachers"])
+            self.assertIn("educators", first["events"][0]["audienceKeywords"])
             with patch("refresh.fetch_source", side_effect=lambda source, *_: [event] if source["id"] == "two" else []):
                 second = refresh(registry, output, digest, now + timedelta(days=1), 90)
             self.assertEqual(len(second["events"]), 1)
             self.assertEqual(second["events"][0]["sourceId"], "two")
             self.assertIsNone(second["events"][0]["discoveredAt"])
+
+    def test_declared_audiences_are_searchable_and_kept_in_digest(self):
+        now = datetime(2027, 3, 13, 17, tzinfo=timezone.utc)
+        source = {"id": "one", "name": "Organizer", "url": "https://example.com/calendar",
+                  "region": "Toronto", "kind": "ics"}
+        raw = {"title": "Spring conference", "start": "2027-03-15",
+               "audiences": ["doctors", "first responders", "doctors", "unverified"]}
+        stop = now.date() + timedelta(days=30)
+        ordinary = event_record(raw, source, now.date(), stop)
+        self.assertNotIn("audiences", ordinary)
+        self.assertNotIn("audienceKeywords", ordinary)
+
+        curated = event_record(raw, {**source, "kind": "curated"}, now.date(), stop)
+        self.assertEqual(curated["audiences"], ["first responders", "doctors"])
+        self.assertIn("physicians", curated["audienceKeywords"])
+        self.assertNotIn("unverified", curated["audienceKeywords"])
+        curated["discoveredAt"] = now.isoformat()
+        with TemporaryDirectory() as directory:
+            digest = Path(directory) / "digest-events.json"
+            write_digest_snapshots(digest, [curated], now)
+            saved = json.loads(digest.read_text())["events"][0]
+        self.assertEqual(saved["audiences"], curated["audiences"])
+        self.assertEqual(saved["audienceKeywords"], curated["audienceKeywords"])
 
 
     def test_opportunity_inference_avoids_claiming_organizer_invitation(self):

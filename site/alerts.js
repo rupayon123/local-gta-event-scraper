@@ -1,4 +1,5 @@
 import { dateKey, formatEventBrief, safeWebUrl } from './event-tools.js';
+import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
 const form = document.querySelector('#subscription-form');
 const fields = form.elements;
@@ -9,6 +10,7 @@ const lead = fields.namedItem('lead');
 const leadUnit = fields.namedItem('unit');
 const category = fields.namedItem('category');
 const opportunityType = fields.namedItem('type');
+const syncOpportunityTypes = enhanceOpportunityTypes(opportunityType);
 const submit = document.querySelector('#subscribe-button');
 const status = document.querySelector('#subscription-status');
 const retry = document.querySelector('#subscription-retry');
@@ -21,7 +23,7 @@ const previewContent = document.querySelector('#preview-content');
 const fullDay = 86_400_000;
 const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
 const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
-const supportedTypes = new Set([...opportunityType.options].map((option) => option.value).filter(Boolean));
+const typeLabels = new Map([...opportunityType.options].map((option) => [option.value, option.textContent.trim()]));
 const opportunityStatuses = new Set(['organizer-invites', 'review', 'drive-through-visit']);
 let previewFeed;
 let previewVersion = 0;
@@ -38,6 +40,7 @@ function selectMode() {
   opportunityType.disabled = calendar;
   document.querySelector('#event-category-field').hidden = !calendar;
   document.querySelector('#opportunity-type-field').hidden = calendar;
+  syncOpportunityTypes();
 }
 
 function updateLeadLimit() {
@@ -51,11 +54,13 @@ function updateCadenceHelp() {
 
 function prefillFilters() {
   const params = new URLSearchParams(window.location.search);
-  for (const name of ['region', 'date', 'category', 'type', 'price', 'unit', 'cadence']) {
+  for (const name of ['region', 'date', 'category', 'price', 'unit', 'cadence']) {
     const field = fields.namedItem(name);
     const value = params.get(name);
     if (Array.from(field.options).some((option) => option.value === value)) field.value = value;
   }
+  const requestedTypes = new Set(params.getAll('type'));
+  for (const option of opportunityType.options) option.selected = requestedTypes.has(option.value);
   fields.namedItem('q').value = (params.get('q') || '').slice(0, fields.namedItem('q').maxLength);
   if (params.get('mode') === 'calendar') fields.namedItem('mode').value = 'calendar';
   for (const name of ['accessibility', 'seasonal']) {
@@ -106,7 +111,7 @@ function selectedFilters() {
     categories: !category.disabled && category.value ? [category.value] : [],
     mode: fields.namedItem('mode').value,
     cadence: cadence.value,
-    opportunityType: opportunityType.disabled ? '' : opportunityType.value,
+    opportunityTypes: opportunityType.disabled ? [] : selectedOpportunityTypes(opportunityType),
     price: fields.namedItem('price').value,
     accessibility: fields.namedItem('accessibility').checked,
     seasonal: fields.namedItem('seasonal').checked,
@@ -177,9 +182,9 @@ function previewMatches(events, filters, now) {
   return events.filter((event) => {
     if (!event?.id || !event.title || !safeWebUrl(event.url)) return false;
     const opportunity = event.opportunity;
-    if (filters.mode === 'opportunities' && (!supportedTypes.has(opportunity?.type)
+    if (filters.mode === 'opportunities' && (!typeLabels.has(opportunity?.type)
         || !opportunityStatuses.has(opportunity.status)
-        || (filters.opportunityType && opportunity.type !== filters.opportunityType))) return false;
+        || (filters.opportunityTypes.length && !filters.opportunityTypes.includes(opportunity.type)))) return false;
     if (filters.regions.length && !filters.regions.includes(event.region)) return false;
     if (filters.categories.length && !filters.categories.includes(event.category)) return false;
     if (filters.price !== 'all' && filters.price !== (event.price || 'unknown')) return false;
@@ -196,21 +201,22 @@ function previewMatches(events, filters, now) {
     if (filters.accessibility && event.accessibility !== true && !access.length) return false;
     if (filters.seasonal && event.seasonal !== true && !seasons.length && event.category !== 'seasonal') return false;
     if (!terms.length) return true;
-    const type = [...opportunityType.options].find((option) => option.value === opportunity?.type)?.textContent;
+    const type = typeLabels.get(opportunity?.type);
     const text = searchText([event.title, event.description, event.venue, event.municipality, event.region,
-      event.category, event.sourceName || event.source, type, ...access, ...seasons].filter(Boolean).join(' '));
+      event.category, event.sourceName || event.source, type, event.audienceKeywords, ...access, ...seasons].filter(Boolean).join(' '));
     return terms.every((term) => text.includes(term));
   });
 }
 
 function previewSettings(filters) {
   const selections = [filters.mode === 'calendar' ? 'All events' : 'Opportunities'];
-  for (const name of ['region', 'date', 'category', 'type', 'price', 'cadence']) {
+  for (const name of ['region', 'date', 'category', 'price', 'cadence']) {
     const field = fields.namedItem(name);
     if (!field.disabled && (field.selectedIndex > 0 || name === 'cadence' || name === 'date')) {
       selections.push(field.selectedOptions[0].textContent.trim());
     }
   }
+  if (filters.opportunityTypes.length) selections.push(filters.opportunityTypes.map((type) => typeLabels.get(type)).join(', '));
   if (filters.query) selections.push('“' + filters.query + '”');
   if (filters.accessibility) selections.push('Accessibility details');
   if (filters.seasonal) selections.push('Seasonal events only');

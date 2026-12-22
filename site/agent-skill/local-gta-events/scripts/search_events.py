@@ -210,7 +210,7 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
         opportunity = opportunity_record(event.get("opportunity"))
         if (filters.opportunities or filters.type) and opportunity is None:
             continue
-        if filters.type and opportunity["type"] != filters.type:
+        if filters.type and opportunity["type"] not in filters.type:
             continue
 
         started = as_timestamp(event.get("start"))
@@ -229,7 +229,8 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
         description = clean_text(event.get("description"), 650)
         source = clean_text(event.get("sourceName") or event.get("source"), 150)
         if terms:
-            text = [title, region, municipality, venue, category, description, source]
+            text = [title, region, municipality, venue, category, description, source,
+                    clean_text(event.get("audienceKeywords"), 750)]
             if opportunity:
                 text.extend((OPPORTUNITY_TYPES[opportunity["type"]], opportunity["label"], opportunity["detail"]))
             for labels in (access, seasonal):
@@ -253,6 +254,7 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
             "admission": admission,
             "accessibility": access,
             "seasonal": seasonal,
+            "audiences": feature(event.get("audiences")),
             "description": description,
             "source": source,
             "opportunity": opportunity,
@@ -301,7 +303,8 @@ def arguments():
     parser.add_argument("--municipality", help="exact city or town, such as Mississauga")
     parser.add_argument("--query", default="", help="words to match across listing and opportunity details")
     parser.add_argument("--category", choices=CATEGORIES)
-    parser.add_argument("--type", choices=tuple(OPPORTUNITY_TYPES), help="participation opportunity type")
+    parser.add_argument("--type", action="append", choices=tuple(OPPORTUNITY_TYPES),
+                        help="participation opportunity type (repeat to include more than one)")
     parser.add_argument("--opportunities", action="store_true", help="include only entries with participation or visit details")
     parser.add_argument("--admission", choices=ADMISSION)
     parser.add_argument("--accessibility", action="store_true", help="include only listings that mention accessibility")
