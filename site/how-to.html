@@ -3,9 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Get GTA event alerts, save and share a shortlist, or search events with an AI agent.">
   <meta name="theme-color" content="#ffffff">
-  <title>How to use | Local GTA Event Scraper</title>
+  <title>Guide to Alerts, Exports &amp; Copilot | Local GTA Event Scraper</title>
+  <meta name="description" content="Learn to set up event alerts, organize a shortlist and export events to Excel or Word. Use Microsoft 365 Copilot or an AI agent to plan outreach.">
+  <link rel="canonical" href="https://local-gta-event-scraper.pages.dev/how-to">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Local GTA Event Scraper">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Guide to Alerts, Exports &amp; Copilot | Local GTA Event Scraper">
+  <meta property="og:description" content="Learn to set up event alerts, organize a shortlist and export events to Excel or Word. Use Microsoft 365 Copilot or an AI agent to plan outreach.">
+  <meta property="og:url" content="https://local-gta-event-scraper.pages.dev/how-to">
+  <meta property="og:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="128">
+  <meta property="og:image:height" content="128">
+  <meta property="og:image:alt" content="Local GTA Event Scraper logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Guide to Alerts, Exports &amp; Copilot | Local GTA Event Scraper">
+  <meta name="twitter:description" content="Learn to set up event alerts, organize a shortlist and export events to Excel or Word. Use Microsoft 365 Copilot or an AI agent to plan outreach.">
+  <meta name="twitter:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
+  <meta name="twitter:image:alt" content="Local GTA Event Scraper logo">
   <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
@@ -48,7 +65,7 @@
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-5-5 5 5 5-5"/></svg>
       </a>
       <a class="how-to-overview-skill" href="#ai-agent">
-        Copilot &amp; AI agents
+        AI agents &amp; Copilot
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-5-5 5 5 5-5"/></svg>
       </a>
     </nav>
@@ -88,7 +105,7 @@
           <li>
             <h3>Save events worth following up on</h3>
             <p>Save events from Explore or Calendar. Use <a href="explore.html?mode=calendar&amp;social=1#event-results">Social listings</a> to find events shared on public platforms. Your shortlist stays in this browser. Choose a page size and jump straight to any page in Explore.</p>
-            <p>Choose <a href="explore.html?mode=calendar&amp;campus=all#event-results">Campuses only</a> for university and college calendars. Pick a school or <a href="explore.html?campus=exclude">exclude campus events</a>. Choose GTA only to leave out Waterloo, Hamilton and Guelph. Under More interests, choose <a href="explore.html?mode=calendar&amp;campus=all&amp;focus=orientation#event-results">Frosh &amp; orientation</a> for welcome events. The Post-secondary students filter also includes off-campus events aimed at students.</p>
+            <p>Choose <a href="explore.html?mode=calendar&amp;campus=all#event-results">Campuses only</a> for university and college calendars. Pick a school or <a href="explore.html?campus=exclude">exclude campus events</a>. Choose GTA only for Toronto, York, Peel, Durham and Halton. Select another region to see <a href="/events/hamilton">Hamilton</a>, <a href="/events/london">London</a>, Ottawa or other Ontario events. Under More interests, choose <a href="explore.html?mode=calendar&amp;campus=all&amp;focus=orientation#event-results">Frosh &amp; orientation</a> for welcome events. The Post-secondary students filter also includes off-campus events aimed at students.</p>
           </li>
           <li>
             <h3>Take the event brief with you</h3>
@@ -105,30 +122,7 @@
       </section>
 
       <section id="ai-agent" class="how-to-path how-to-skill" aria-labelledby="skill-heading" tabindex="-1">
-        <h2 id="skill-heading">Copilot &amp; AI agents</h2>
-        <section class="copilot-guide" aria-labelledby="copilot-heading">
-          <h3 id="copilot-heading">Microsoft 365 Copilot</h3>
-          <p>Turn upcoming opportunities into a shortlist and an Outlook draft. No installation needed.</p>
-          <div class="copilot-actions">
-            <button id="copilot-download" class="primary-button" type="button">Download Excel
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
-            </button>
-            <button id="copilot-copy" class="secondary-button" type="button">Copy prompt</button>
-          </div>
-          <p id="copilot-status" role="status"></p>
-          <details>
-            <summary>Review or edit the prompt</summary>
-            <textarea id="copilot-prompt" rows="8" aria-label="Outreach prompt"></textarea>
-          </details>
-          <ol>
-            <li>Download the latest opportunities and copy the prompt.</li>
-            <li>Open <a href="https://copilot.cloud.microsoft/" target="_blank" rel="noopener noreferrer">Copilot Chat ↗</a> with your work account. Use <strong>+</strong> to <a href="https://support.microsoft.com/en-us/microsoft-365-copilot/add-content-to-microsoft-365-copilot-chat-prompts" target="_blank" rel="noopener noreferrer">attach the Excel file</a>, then paste the prompt.</li>
-            <li>Add your goals, region and planning window. Review the suggested contacts and email before sending.</li>
-          </ol>
-          <h4>Prefer a few events?</h4>
-          <p>In <a href="saved.html">Saved</a>, select events and choose <strong>Copy for Copilot</strong>. On mobile, expand <strong>Copy, email or use Copilot</strong> first. Paste a small list directly into chat or attach the Excel file for a longer list.</p>
-          <p class="copilot-note">Follow your workplace’s sharing rules. This site never uploads your files to Microsoft or sends drafts.</p>
-        </section>
+        <div class="skill-intro"><h2 id="skill-heading">AI agents &amp; Copilot</h2><a class="text-button" href="#copilot">Jump to Microsoft 365 Copilot ↓</a></div>
         <section class="agent-install" aria-labelledby="agent-heading">
           <h3 id="agent-heading">Agent Skill</h3>
           <p>Search by region, date and event type from Codex, Claude Code, Cursor, Grok or Google Antigravity.</p>
@@ -167,6 +161,29 @@
             </li>
           </ol>
         </section>
+        <section id="copilot" class="copilot-guide" tabindex="-1" aria-labelledby="copilot-heading">
+          <h3 id="copilot-heading">Microsoft 365 Copilot</h3>
+          <p>Turn upcoming opportunities into a shortlist and an Outlook draft. No installation needed.</p>
+          <div class="copilot-actions">
+            <button id="copilot-download" class="primary-button" type="button">Download Excel
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+            </button>
+            <button id="copilot-copy" class="secondary-button" type="button">Copy prompt</button>
+          </div>
+          <p id="copilot-status" role="status"></p>
+          <details>
+            <summary>Review or edit the prompt</summary>
+            <textarea id="copilot-prompt" rows="8" aria-label="Outreach prompt"></textarea>
+          </details>
+          <ol>
+            <li>Download the latest opportunities and copy the prompt.</li>
+            <li>Open <a href="https://copilot.cloud.microsoft/" target="_blank" rel="noopener noreferrer">Copilot Chat ↗</a> with your work account. Use <strong>+</strong> to <a href="https://support.microsoft.com/en-us/microsoft-365-copilot/add-content-to-microsoft-365-copilot-chat-prompts" target="_blank" rel="noopener noreferrer">attach the Excel file</a>, then paste the prompt.</li>
+            <li>Add your goals, region and planning window. Review the suggested contacts and email before sending.</li>
+          </ol>
+          <h4>Prefer a few events?</h4>
+          <p>In <a href="saved.html">Saved</a>, select events and choose <strong>Copy for Copilot</strong>. On mobile, expand <strong>Copy, email or use Copilot</strong> first. Paste a small list directly into chat or attach the Excel file for a longer list.</p>
+          <p class="copilot-note">Follow your workplace’s sharing rules. This site never uploads your files to Microsoft or sends drafts.</p>
+        </section>
       </section>
     </div>
 
@@ -176,7 +193,7 @@
   <footer class="site-footer">
     <div class="shell">
       <a class="brand footer-brand" href="./">Local GTA <strong>Event Scraper</strong></a>
-      <p>Events and outreach opportunities in Greater Toronto.</p>
+      <a class="text-button" href="/events">Browse events by region</a>
       <a class="text-button" href="mailto:local-gta-events@agentmail.to?subject=Local%20GTA%20Event%20Scraper%20issue%20-%20How%20to" rel="noreferrer">Report an issue</a>
     </div>
   </footer>

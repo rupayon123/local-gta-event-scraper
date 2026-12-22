@@ -332,7 +332,7 @@ def _normalize(raw, source, base, window_start, window_end):
             event[key] = raw[key]
     if isinstance(raw.get("accessibility"), list):
         event["accessibility"] = [cleaned for value in raw["accessibility"] if (cleaned := clean_text(value, 80))][:14]
-    if source.get("kind") in {"waterloo-university", "waterloo-colleges", "gta-campus", "hamilton-campus"}:
+    if source.get("kind") in {"waterloo-university", "waterloo-colleges", "gta-campus", "hamilton-campus", "london-campus"}:
         for key in ("audiences", "interests"):
             if isinstance(raw.get(key), list):
                 event[key] = raw[key]
@@ -868,6 +868,27 @@ def fetch_source(source, window_start, window_end):
         rows = regional_rows(source, window_start, window_end, _load)
     elif kind in {"tribe", "tribe-json"}:
         rows = _tribe_rows(source, window_start, window_end)
+    elif kind == "london-events":
+        from london_source import london_rows
+        rows = london_rows(source, _load)
+    elif kind == "hamilton-public":
+        from hamilton_public import public_rows
+        rows = public_rows(source, window_start, window_end, _load)
+    elif kind == "innisfil-community":
+        from simcoe_source import innisfil_rows
+        rows = innisfil_rows(source, _load)
+    elif kind == "ottawa-festivals":
+        from ottawa_source import ottawa_rows
+        rows = ottawa_rows(source, _load)
+    elif kind == "lakes-calendar":
+        from lakes_source import lakes_rows
+        rows = lakes_rows(source, _load)
+    elif kind == "barrie-community":
+        from simcoe_source import barrie_rows
+        rows = barrie_rows(source, window_start, window_end, _load)
+    elif kind == "london-campus":
+        from london_campus import london_rows
+        rows = london_rows(source, window_start, window_end, _load)
     elif kind == "jsonld":
         rows = _jsonld_rows(source)
     elif kind == "guelph-campus":

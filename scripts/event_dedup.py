@@ -6,6 +6,7 @@ import re
 # Alternate titles used by particular publishers. These still require matching
 # dates, place and a single eligible listing from a different source.
 _ALIASES = {
+    ("ottawa-cohere-centre", "ottawa home and remodelling show"): "ottawa home remodelling show",
     ("metro-toronto-convention-centre", "auto show"): "canadian international autoshow",
     ("ask-a-punk-toronto", "toronto dark arts market winter bookish market"): "winter bookish market",
 }
@@ -26,6 +27,8 @@ _STREET = re.compile(r"(?:,\s*|\s+-\s+)(?=\d+\s)")
 def _venue(event, normalize):
     # Recognize an appended street address without stripping room numbers.
     venue = _STREET.split(event["venue"], maxsplit=1)[0]
+    if event["sourceId"] == "lead-ottawa-home-remodelling":
+        venue = venue.removesuffix(" (formerly EY Centre)")
     return normalize(venue).removeprefix("the ")
 
 
@@ -66,6 +69,13 @@ def _covers(primary, other, normalize):
                       and other["localEndDay"] <= primary["localEndDay"])
             return inside and _same_venue(primary, other, normalize)
         return same_dates and _same_venue(primary, other, normalize)
+    if a == "tourism-london-special-events" and b == "london-economic-development":
+        # One festival listing can cover multiple public hours at the same show.
+        return (primary["allDay"] and primary["localStartDay"] <= other["localStartDay"]
+                and other["localEndDay"] <= primary["localEndDay"]
+                and (_same_venue(primary, other, normalize)
+                     or (not other["venue"] and "london-bridal-expo" in primary["url"]
+                         and "london-bridal-expo" in other["url"])))
     if a == "rcm-concerts" and b == "toronto-festivals":
         # Prefer the venue box office when the municipal calendar has the same
         # concert at the same address with a slightly different doors time.
@@ -104,7 +114,7 @@ def _merge(primary, other):
         if other.get(key):
             primary[key] = True
     contacts = list(primary.get("contacts", []))
-    if other["sourceId"] == "toronto-festivals" and not other["allDay"]:
+    if other["sourceId"] in {"toronto-festivals", "london-economic-development"} and not other["allDay"]:
         # Retain the city link to verify exact opening hours on each date.
         schedule = {"role": "Daily hours", "url": other["url"], "name": "", "email": "", "phone": ""}
         if schedule not in contacts:

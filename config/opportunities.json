@@ -848,6 +848,175 @@
       ],
       "checkedAt": "2026-12-22T19:24:25+00:00",
       "descriptionAllowed": true
+    },
+    {
+      "id": "ottawa-home-remodelling",
+      "name": "Ottawa Home & Remodelling Show",
+      "url": "https://www.ottawahomeandremodellingshow.com/",
+      "region": "Ottawa",
+      "municipality": "Ottawa",
+      "checkedAt": "2026-12-22T21:19:11+00:00"
+    },
+    {
+      "id": "ottawa-home-garden",
+      "name": "Ottawa Home & Garden Show",
+      "url": "https://www.ottawahomeshow.com/",
+      "region": "Ottawa",
+      "municipality": "Ottawa",
+      "checkedAt": "2026-12-22T21:19:11+00:00"
+    },
+    {
+      "id": "ottawa-fall-home",
+      "name": "Ottawa Fall Home Show",
+      "url": "https://www.ottawafallhomeshow.com/",
+      "region": "Ottawa",
+      "municipality": "Ottawa",
+      "checkedAt": "2026-12-22T21:19:11+00:00"
+    },
+    {
+      "id": "ottawa-outdoor-travel",
+      "name": "Ottawa Outdoor & Adventure Travel Show",
+      "url": "https://ottawatourism.ca/en/event-calendar/outdoor-and-adventure-travel-show",
+      "region": "Ottawa",
+      "municipality": "Nepean",
+      "checkedAt": "2026-12-22T21:19:11+00:00"
+    },
+    {
+      "id": "barrie-waterfront-festival",
+      "name": "Barrie Waterfront Festival",
+      "url": "https://www.barriewaterfront.ca/",
+      "region": "Simcoe",
+      "municipality": "Barrie",
+      "checkedAt": "2026-12-22T21:19:11+00:00"
+    },
+    {
+      "id": "barrie-ribfest-x",
+      "name": "Barrie Ribfest X",
+      "url": "https://ribfestx.com/event/barrie-ribfest-2027",
+      "region": "Simcoe",
+      "municipality": "Barrie",
+      "checkedAt": "2026-12-22T21:19:11+00:00"
+    },
+    {
+      "id": "innisfil-makerfest",
+      "name": "Innisfil MakerFEST",
+      "url": "https://www.innisfilidealab.ca/makerfest26/",
+      "region": "Simcoe",
+      "municipality": "Innisfil",
+      "checkedAt": "2026-12-22T21:19:11+00:00"
+    },
+    {
+      "id": "innisfil-comicfest",
+      "name": "Innisfil ComicFEST",
+      "url": "https://www.innisfilidealab.ca/comicfest/",
+      "region": "Simcoe",
+      "municipality": "Innisfil",
+      "checkedAt": "2026-12-22T21:19:11+00:00"
+    },
+    {
+      "id": "goderich-bicentennial",
+      "name": "Town of Goderich · Bicentennial Committee",
+      "url": "https://www.goderich.ca/recreation-culture/goderich-bicentennial/",
+      "checkedAt": "2026-12-22T21:19:41+00:00",
+      "region": "Huron",
+      "municipality": "Goderich"
+    },
+    {
+      "id": "goderich-celtic-roots",
+      "name": "Goderich Celtic Roots Festival",
+      "url": "https://celticfestival.ca/",
+      "checkedAt": "2026-12-22T21:19:41+00:00",
+      "region": "Huron",
+      "municipality": "Goderich"
+    },
+    {
+      "id": "port-dalhousie-vendors",
+      "name": "Vendors Market Canada · Port Dalhousie",
+      "url": "https://vendors-market.ca/VendorEvents2027",
+      "region": "Niagara",
+      "municipality": "St. Catharines",
+      "checkedAt": "2026-12-22T21:19:26+00:00"
+    },
+    {
+      "id": "queens-global-energy",
+      "name": "Queen’s Global Energy Conference",
+      "url": "https://qgec.ca/index.html",
+      "region": "Kingston",
+      "municipality": "Kingston",
+      "checkedAt": "2026-12-22T21:19:26+00:00",
+      "campus": "Queen's University"
+    },
+    {
+      "id": "pokekon-kingston",
+      "name": "PokeKon-Fest Kingston",
+      "url": "https://pokekon.ca/kingston/",
+      "region": "Kingston",
+      "municipality": "Kingston",
+      "checkedAt": "2026-12-22T21:19:26+00:00"
+    },
+    {
+      "id": "isa-ontario-conference",
+      "name": "ISA Ontario",
+      "url": "https://www.isaontario.com/annual-conference/",
+      "region": "Muskoka",
+      "municipality": "Huntsville",
+      "checkedAt": "2026-12-22T21:19:33+00:00"
+    },
+    {
+      "id": "wsn-mining-safety",
+      "name": "Workplace Safety North",
+      "url": "https://www.workplacesafetynorth.ca/en/conference/mining-health-and-safety-conference",
+      "region": "Sudbury",
+      "municipality": "Sudbury",
+      "checkedAt": "2026-12-22T21:19:33+00:00"
+    },
+    {
+      "id": "huntsville-maple",
+      "name": "Downtown Huntsville BIA",
+      "url": "https://explorehuntsville.ca/events/muskoka-maple-festival-8/",
+      "region": "Muskoka",
+      "municipality": "Huntsville",
+      "checkedAt": "2026-12-22T21:19:33+00:00"
+    },
+    {
+      "id": "sway-ramadan-hamilton",
+      "name": "Live with SWAY · Hamilton",
+      "url": "https://livewithsway.com/events/",
+      "region": "Hamilton",
+      "municipality": "Ancaster",
+      "checkedAt": "2026-12-22T21:18:31+00:00"
+    },
+    {
+      "id": "sway-ramadan-kitchener",
+      "name": "Live with SWAY · Kitchener",
+      "url": "https://livewithsway.com/events/",
+      "region": "Waterloo",
+      "municipality": "Kitchener",
+      "checkedAt": "2026-12-22T21:18:31+00:00"
+    },
+    {
+      "id": "london-farm-show",
+      "name": "London Farm Show",
+      "url": "https://www.londonfarmshow.com/visitors",
+      "region": "London",
+      "municipality": "London",
+      "checkedAt": "2026-12-22T21:18:31+00:00"
+    },
+    {
+      "id": "lhba-lifestyle-home-show",
+      "name": "London Home Builders’ Association · Lifestyle Home Show",
+      "url": "https://lifestylehomeshow.ca/",
+      "region": "London",
+      "municipality": "London",
+      "checkedAt": "2026-12-22T21:18:31+00:00"
+    },
+    {
+      "id": "bump-baby-toddler-hamilton",
+      "name": "Bump, Baby & Toddler Expo",
+      "url": "https://bumpbabyandtoddler.com/contact/",
+      "region": "Hamilton",
+      "municipality": "Ancaster",
+      "checkedAt": "2026-12-22T21:18:31+00:00"
     }
   ],
   "events": [
@@ -4796,6 +4965,1031 @@
       "allDay": false,
       "price": "unknown",
       "description": "CCNM invites exhibitors to meet students, interns and faculty at its Toronto campus. Booth fees apply."
+    },
+    {
+      "title": "Ottawa Home & Remodelling Show",
+      "start": "2027-01-28",
+      "end": "2027-02-01",
+      "allDay": true,
+      "region": "Ottawa",
+      "municipality": "Ottawa",
+      "venue": "Cohere Centre (formerly EY Centre)",
+      "url": "https://www.ottawahomeandremodellingshow.com/",
+      "source": "ottawa-home-remodelling",
+      "category": "Community",
+      "price": "paid",
+      "interests": [
+        "conventions"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Request a booth quote or sponsorship details",
+        "detail": "The show assigns booth sales by company name. Contact Gordon Cox for A–L or Christopher Cigos for M–Z. For sponsorship, ask the show manager about eligibility, space and access for displays.",
+        "actionUrl": "https://www.ottawahomeandremodellingshow.com/looking-to-exhibit"
+      },
+      "contacts": [
+        {
+          "name": "Christopher Cigos",
+          "role": "Show manager, sponsorship and exhibitors M–Z",
+          "url": "https://www.ottawahomeandremodellingshow.com/looking-to-exhibit",
+          "email": "ccigos@expomediainc.com",
+          "phone": "514-377-4711"
+        },
+        {
+          "name": "Gordon Cox",
+          "role": "Vice-president, exhibitors A–L",
+          "url": "https://www.ottawahomeandremodellingshow.com/looking-to-exhibit",
+          "email": "gcox@expomediainc.com",
+          "phone": "514-781-7637"
+        }
+      ]
+    },
+    {
+      "title": "Ottawa Home & Garden Show",
+      "start": "2027-03-18",
+      "end": "2027-03-22",
+      "allDay": true,
+      "region": "Ottawa",
+      "municipality": "Ottawa",
+      "venue": "Cohere Centre (formerly EY Centre)",
+      "url": "https://www.ottawahomeshow.com/",
+      "source": "ottawa-home-garden",
+      "category": "Community",
+      "price": "paid",
+      "interests": [
+        "conventions"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Request a booth quote or sponsorship details",
+        "detail": "The show assigns booth sales by company name. Contact Gordon Cox for A–L or Christopher Cigos for M–Z. For sponsorship, ask the show manager about eligibility, space and access for displays.",
+        "actionUrl": "https://www.ottawahomeshow.com/looking-to-exhibit"
+      },
+      "contacts": [
+        {
+          "name": "Christopher Cigos",
+          "role": "Show manager, sponsorship and exhibitors M–Z",
+          "url": "https://www.ottawahomeshow.com/looking-to-exhibit",
+          "email": "ccigos@expomediainc.com",
+          "phone": "514-377-4711"
+        },
+        {
+          "name": "Gordon Cox",
+          "role": "Vice-president, exhibitors A–L",
+          "url": "https://www.ottawahomeshow.com/looking-to-exhibit",
+          "email": "gcox@expomediainc.com",
+          "phone": "514-781-7637"
+        },
+        {
+          "name": "Robert Johnstone",
+          "role": "General manager",
+          "url": "https://www.ottawahomeshow.com/looking-to-exhibit",
+          "email": "rjohnstone@expomediainc.com",
+          "phone": "514-717-2493"
+        }
+      ]
+    },
+    {
+      "title": "Ottawa Fall Home Show",
+      "start": "2027-09-30",
+      "end": "2027-10-04",
+      "allDay": true,
+      "region": "Ottawa",
+      "municipality": "Ottawa",
+      "venue": "Cohere Centre (formerly EY Centre)",
+      "url": "https://www.ottawafallhomeshow.com/",
+      "source": "ottawa-fall-home",
+      "category": "Community",
+      "price": "paid",
+      "interests": [
+        "conventions"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Request a booth quote or sponsorship details",
+        "detail": "The show assigns booth sales by company name. Contact Gordon Cox for A–L or Christopher Cigos for M–Z. For sponsorship, ask the show manager about eligibility, space and access for displays.",
+        "actionUrl": "https://www.ottawafallhomeshow.com/looking-to-exhibit"
+      },
+      "contacts": [
+        {
+          "name": "Christopher Cigos",
+          "role": "Show manager, sponsorship and exhibitors M–Z",
+          "url": "https://www.ottawafallhomeshow.com/looking-to-exhibit",
+          "email": "ccigos@expomediainc.com",
+          "phone": "514-377-4711"
+        },
+        {
+          "name": "Gordon Cox",
+          "role": "Vice-president, exhibitors A–L",
+          "url": "https://www.ottawafallhomeshow.com/looking-to-exhibit",
+          "email": "gcox@expomediainc.com",
+          "phone": "514-781-7637"
+        }
+      ]
+    },
+    {
+      "title": "Ottawa Outdoor & Adventure Travel Show",
+      "start": "2027-04-24",
+      "end": "2027-04-26",
+      "allDay": true,
+      "region": "Ottawa",
+      "municipality": "Nepean",
+      "venue": "Nepean Sportsplex, 1701 Woodroffe Avenue, Nepean, ON K2G 0C4",
+      "url": "https://ottawatourism.ca/en/event-calendar/outdoor-and-adventure-travel-show",
+      "source": "ottawa-outdoor-travel",
+      "category": "Outdoors",
+      "price": "free",
+      "interests": [
+        "conventions"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for an exhibitor booth",
+        "detail": "The organizer publishes the 2027 booth form and floor plan. Ask about a larger exhibit, floor loading and access before committing. Free public admission does not cover exhibitor fees.",
+        "actionUrl": "https://www.adventureottawa.ca/"
+      },
+      "contacts": [
+        {
+          "name": "Dave Brown",
+          "role": "Show owner and exhibitor sales",
+          "url": "https://www.adventureottawa.ca/contact",
+          "email": "shows@ottawaoutdoors.ca",
+          "phone": "613-286-1462"
+        },
+        {
+          "name": "Ottawa Tourism",
+          "role": "Visitor and event listing inquiries only",
+          "url": "https://ottawatourism.ca/en/event-calendar/outdoor-and-adventure-travel-show",
+          "email": "info@ottawatourism.ca",
+          "phone": "1-833-864-7839"
+        }
+      ]
+    },
+    {
+      "title": "Barrie Waterfront Festival",
+      "start": "2027-05-28",
+      "end": "2027-05-31",
+      "allDay": true,
+      "region": "Simcoe",
+      "municipality": "Barrie",
+      "venue": "Centennial Park",
+      "url": "https://www.barriewaterfront.ca/",
+      "source": "barrie-waterfront-festival",
+      "category": "Music",
+      "price": "free",
+      "interests": [
+        "culture"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "organizer-invites",
+        "label": "Ask about festival sponsorship",
+        "detail": "Contact Lido Chilelli to discuss a sponsorship at this waterfront music festival. Confirm site access, footprint and any restrictions on displays directly with the organizer.",
+        "actionUrl": "https://www.barriewaterfront.ca/"
+      },
+      "contacts": [
+        {
+          "name": "Lido Chilelli",
+          "role": "Sponsorship and general inquiries",
+          "url": "https://www.barriewaterfront.ca/",
+          "email": "lidojazz@hotmail.com",
+          "phone": "416-698-2152"
+        },
+        {
+          "name": "Claire Chilelli",
+          "role": "Media inquiries only",
+          "url": "https://www.barriewaterfront.ca/",
+          "email": "info@replaymarketing.ca",
+          "phone": "416-698-2152"
+        }
+      ]
+    },
+    {
+      "title": "Barrie Ribfest X",
+      "start": "2027-07-09",
+      "end": "2027-07-12",
+      "allDay": true,
+      "region": "Simcoe",
+      "municipality": "Barrie",
+      "venue": "Heritage Park, 5 Simcoe St, Barrie, ON L4M 1L6",
+      "url": "https://ribfestx.com/event/barrie-ribfest-2027",
+      "source": "barrie-ribfest-x",
+      "category": "Food",
+      "price": "unknown",
+      "interests": [
+        "markets"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "organizer-invites",
+        "label": "Apply as a vendor or ask about sponsorship",
+        "detail": "Choose Barrie in the 2027 vendor application. For a promotional display, ask the partnerships director whether a sponsor package is required. Review the applicable fees and approval terms first.",
+        "actionUrl": "https://ribfestx.com/vendor"
+      },
+      "contacts": [
+        {
+          "name": "Rick Brooks",
+          "role": "Director of Corporate Partnerships",
+          "url": "https://ribfestx.com/sponsors",
+          "email": "rick.brooks@ontariofestivalgroup.com",
+          "phone": "416-230-1137"
+        },
+        {
+          "name": "Ribfest X",
+          "role": "Vendor application and event inquiries",
+          "url": "https://ribfestx.com/vendor",
+          "email": "info@ribfestx.com",
+          "phone": "1-844-697-2345"
+        }
+      ]
+    },
+    {
+      "title": "Innisfil MakerFEST",
+      "start": "2027-09-11T09:00:00-04:00",
+      "end": "2027-09-11T14:00:00-04:00",
+      "allDay": false,
+      "region": "Simcoe",
+      "municipality": "Innisfil",
+      "venue": "Innisfil ideaLAB & Library, Lakeshore Branch",
+      "url": "https://www.innisfilidealab.ca/makerfest26/",
+      "source": "innisfil-makerfest",
+      "category": "Learning",
+      "price": "unknown",
+      "interests": [
+        "technology"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check maker exhibitor applications or ask about sponsorship",
+        "detail": "Maker applications are expected in summer 2027. Prepare a hands-on demonstration and confirm eligibility with the library. The sponsorship contact covers library programs in general.",
+        "actionUrl": "https://www.innisfilidealab.ca/makerfest26/"
+      },
+      "contacts": [
+        {
+          "name": "Wendy Ricciardi",
+          "role": "Manager, Communications and Events · Library program sponsorship",
+          "url": "https://www.innisfilidealab.ca/buy-a-shelf-build-the-future/",
+          "email": "wricciardi@innisfilidealab.ca",
+          "phone": "705-431-7410 ext. 5214"
+        },
+        {
+          "name": "Innisfil ideaLAB & Library",
+          "role": "General inquiries and contact form",
+          "url": "https://www.innisfilidealab.ca/contact-us/",
+          "email": "",
+          "phone": "705-431-7410"
+        },
+        {
+          "name": "Innisfil ideaLAB & Library",
+          "role": "Program sponsorship information",
+          "url": "https://www.innisfilidealab.ca/fresh-air-flicks/"
+        }
+      ]
+    },
+    {
+      "title": "Innisfil ComicFEST",
+      "start": "2027-04-24T10:00:00-04:00",
+      "end": "2027-04-24T14:00:00-04:00",
+      "allDay": false,
+      "region": "Simcoe",
+      "municipality": "Innisfil",
+      "venue": "Innisfil ideaLAB & Library, Lakeshore Branch",
+      "url": "https://www.innisfilidealab.ca/comicfest/",
+      "source": "innisfil-comicfest",
+      "category": "Arts",
+      "price": "unknown",
+      "interests": [
+        "culture",
+        "conventions"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "review",
+        "label": "Ask about vendor or sponsorship availability",
+        "detail": "The library has announced the 2027 date. Earlier editions included vendors and hands-on activities. Ask about the current selection process and whether program sponsors can participate.",
+        "actionUrl": "https://www.innisfilidealab.ca/contact-us/"
+      },
+      "contacts": [
+        {
+          "name": "Wendy Ricciardi",
+          "role": "Manager, Communications and Events · Library program sponsorship",
+          "url": "https://www.innisfilidealab.ca/buy-a-shelf-build-the-future/",
+          "email": "wricciardi@innisfilidealab.ca",
+          "phone": "705-431-7410 ext. 5214"
+        },
+        {
+          "name": "Innisfil ideaLAB & Library",
+          "role": "General inquiries and contact form",
+          "url": "https://www.innisfilidealab.ca/contact-us/",
+          "email": "",
+          "phone": "705-431-7410"
+        },
+        {
+          "name": "Innisfil ideaLAB & Library",
+          "role": "Program sponsorship information",
+          "url": "https://www.innisfilidealab.ca/fresh-air-flicks/"
+        }
+      ]
+    },
+    {
+      "title": "Goderich 200 Bicentennial Celebration",
+      "start": "2027-06-24",
+      "end": "2027-06-28",
+      "allDay": true,
+      "region": "Huron",
+      "municipality": "Goderich",
+      "venue": "Goderich",
+      "url": "https://www.goderich.ca/recreation-culture/goderich-bicentennial/",
+      "source": "goderich-bicentennial",
+      "category": "community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Ask about volunteer roles",
+        "detail": "The town welcomes volunteer inquiries for its four-day anniversary celebration. The December 1, 2026 deadline to propose a hosted event has passed. Ask the committee about remaining opportunities.",
+        "actionUrl": "https://www.goderich.ca/recreation-culture/goderich-bicentennial/"
+      },
+      "contacts": [
+        {
+          "name": "Town of Goderich",
+          "role": "Town Hall · ask for the Bicentennial Committee",
+          "email": "townhall@goderich.ca",
+          "phone": "519-524-8344",
+          "url": "https://www.goderich.ca/recreation-culture/goderich-bicentennial/"
+        },
+        {
+          "name": "Goderich Tourism",
+          "role": "Local visitor information",
+          "email": "tourism@goderich.ca",
+          "phone": "519-524-6600",
+          "url": "https://www.exploregoderich.ca/"
+        },
+        {
+          "name": "Goderich 200",
+          "role": "Committee updates on Instagram",
+          "url": "https://www.instagram.com/goderich2027bicentennial/"
+        },
+        {
+          "name": "Town of Goderich",
+          "role": "Past event-hosting deadline and notice",
+          "url": "https://www.goderich.ca/news/posts/2027-bicentennial-last-call-to-host-an-event/"
+        }
+      ]
+    },
+    {
+      "title": "Goderich Celtic Roots Festival",
+      "start": "2027-08-06",
+      "end": "2027-08-09",
+      "allDay": true,
+      "region": "Huron",
+      "municipality": "Goderich",
+      "venue": "Lions’ Harbour Park",
+      "url": "https://celticfestival.ca/",
+      "source": "goderich-celtic-roots",
+      "category": "community",
+      "price": "paid",
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Ask about festival sponsorship",
+        "detail": "The outdoor festival combines music, artisan demonstrations and an evening market. The sponsorship page names a contact and lists previous sponsors. Confirm 2027 availability and requirements directly.",
+        "actionUrl": "https://celticfestival.ca/sponsors"
+      },
+      "contacts": [
+        {
+          "name": "Cheryl Prashker",
+          "role": "Sponsorship inquiries",
+          "email": "festival@celticfestival.ca",
+          "url": "https://celticfestival.ca/sponsors"
+        },
+        {
+          "name": "Goderich Celtic Roots Festival",
+          "role": "Festival office",
+          "phone": "519-524-8221",
+          "email": "festival@celticfestival.ca",
+          "url": "https://celticfestival.ca/about"
+        },
+        {
+          "name": "Goderich Tourism",
+          "role": "Local visitor information",
+          "email": "tourism@goderich.ca",
+          "phone": "519-524-6600",
+          "url": "https://www.exploregoderich.ca/"
+        }
+      ],
+      "interests": [
+        "markets"
+      ]
+    },
+    {
+      "title": "Port Dalhousie Easter & Spring Market",
+      "start": "2027-03-21T11:00-04:00",
+      "end": "2027-03-21T16:00-04:00",
+      "allDay": false,
+      "region": "Niagara",
+      "municipality": "St. Catharines",
+      "venue": "Port Dalhousie Lions Club, 201 Main Street, St. Catharines",
+      "url": "https://vendors-market.ca/PortDalhousieEasterMarket2027",
+      "source": "port-dalhousie-vendors",
+      "category": "seasonal",
+      "price": "free",
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space or ask about partnerships",
+        "detail": "Makers, bakers and local businesses can apply for a space at $75 plus HST. Ask the organizer about corporate partnerships before proposing an activity outside the market’s seasonal product categories.",
+        "actionUrl": "https://vendors-market.ca/PortDalhousieEasterMarket2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Vendor applications and event inquiries",
+          "url": "https://vendors-market.ca/PortDalhousieEasterMarket2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada",
+          "role": "Corporate partnerships and sponsorship form",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        },
+        {
+          "name": "Port Dalhousie Lions Club",
+          "role": "Venue inquiries",
+          "url": "https://portdalhousielionsclub.ca/",
+          "email": "info@portdalhousielionsclub.ca",
+          "phone": "+19056460288"
+        }
+      ],
+      "interests": [
+        "markets",
+        "seasonal"
+      ]
+    },
+    {
+      "title": "Port Dalhousie Home, Garden & Living Show",
+      "start": "2027-04-10T10:00-04:00",
+      "end": "2027-04-10T16:00-04:00",
+      "allDay": false,
+      "region": "Niagara",
+      "municipality": "St. Catharines",
+      "venue": "Port Dalhousie Lions Club, 201 Main Street, St. Catharines",
+      "url": "https://vendors-market.ca/PortDalhousieSpringHomeShow2027",
+      "source": "port-dalhousie-vendors",
+      "category": "community",
+      "price": "free",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space or ask about partnerships",
+        "detail": "Indoor space for home services, garden, real estate and lifestyle businesses costs $80 plus HST. Bring your own display furniture. Confirm space, category and setup requirements with the organizer.",
+        "actionUrl": "https://vendors-market.ca/PortDalhousieSpringHomeShow2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Vendor applications and event inquiries",
+          "url": "https://vendors-market.ca/PortDalhousieSpringHomeShow2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada",
+          "role": "Corporate partnerships and sponsorship form",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        },
+        {
+          "name": "Port Dalhousie Lions Club",
+          "role": "Venue inquiries",
+          "url": "https://portdalhousielionsclub.ca/",
+          "email": "info@portdalhousielionsclub.ca",
+          "phone": "+19056460288"
+        }
+      ],
+      "interests": [
+        "conventions"
+      ]
+    },
+    {
+      "title": "Port Dalhousie Foodie Fest",
+      "start": "2027-06-26T10:00-04:00",
+      "end": "2027-06-26T16:00-04:00",
+      "allDay": false,
+      "region": "Niagara",
+      "municipality": "St. Catharines",
+      "venue": "Port Dalhousie Lions Club, 201 Main Street, St. Catharines",
+      "url": "https://vendors-market.ca/PortDalhousieFoodieFest2027",
+      "source": "port-dalhousie-vendors",
+      "category": "food",
+      "price": "free",
+      "opportunity": {
+        "type": "community-events",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space or ask about partnerships",
+        "detail": "Indoor and outdoor vendor applications cover food and artisan products. Regular spaces cost $75 plus HST and food spaces cost $85 plus HST. Ask the organizer separately about a corporate activation.",
+        "actionUrl": "https://vendors-market.ca/PortDalhousieFoodieFest2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Vendor applications and event inquiries",
+          "url": "https://vendors-market.ca/PortDalhousieFoodieFest2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada",
+          "role": "Corporate partnerships and sponsorship form",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        },
+        {
+          "name": "Port Dalhousie Lions Club",
+          "role": "Venue inquiries",
+          "url": "https://portdalhousielionsclub.ca/",
+          "email": "info@portdalhousielionsclub.ca",
+          "phone": "+19056460288"
+        }
+      ],
+      "interests": [
+        "markets"
+      ]
+    },
+    {
+      "title": "Queen’s Global Energy Conference",
+      "start": "2027-01-30",
+      "end": "2027-01-31",
+      "allDay": true,
+      "region": "Kingston",
+      "municipality": "Kingston",
+      "venue": "Ban Righ Hall, Queen’s University, Kingston",
+      "url": "https://qgec.ca/index.html",
+      "source": "queens-global-energy",
+      "category": "learning",
+      "price": "unknown",
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Request sponsorship and partnership options",
+        "detail": "Contact the conference team for available sponsorship tiers. Students and professionals from across the energy sector meet for technical sessions, policy discussions and networking. Confirm timing before planning an on-campus activity.",
+        "actionUrl": "https://qgec.ca/index.html#faq"
+      },
+      "contacts": [
+        {
+          "name": "Avery Phelan",
+          "role": "Sponsorship director · via the conference team",
+          "url": "https://qgec.ca/index.html#contact",
+          "email": "qgec@engsoc.queensu.ca"
+        },
+        {
+          "name": "Queen’s Event Services",
+          "role": "Campus venue inquiries",
+          "url": "https://www.queensu.ca/eventservices/contact-us",
+          "email": "event.services@queensu.ca",
+          "phone": "+16135332223"
+        }
+      ],
+      "campus": "Queen's University",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "interests": [
+        "technology",
+        "finance",
+        "conventions"
+      ]
+    },
+    {
+      "title": "PokeKon-Fest Kingston",
+      "start": "2027-02-06T10:00-05:00",
+      "end": "2027-02-06T17:00-05:00",
+      "allDay": false,
+      "region": "Kingston",
+      "municipality": "Kingston",
+      "venue": "Italo-Canadian Club of Kingston, 1174 Italia Lane, Kingston, ON K7L 4V4",
+      "url": "https://pokekon.ca/kingston/",
+      "source": "pokekon-kingston",
+      "category": "community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review sponsorship packages and vendor applications",
+        "detail": "The promoter lists sponsorship packages for the show series, some with display tables. Ask which options are available in Kingston. The event page also accepts applications from vendors and artists selling themed merchandise.",
+        "actionUrl": "https://pokekon.ca/sponsorship.pdf"
+      },
+      "contacts": [
+        {
+          "name": "Carmine De Santo",
+          "role": "Show promoter · sponsorship inquiries",
+          "url": "https://pokekon.ca/sponsorship.pdf",
+          "email": "info@ourcons.com"
+        },
+        {
+          "name": "PokeKon",
+          "role": "Organizer contact form",
+          "url": "https://pokekon.ca/contact/?type=general"
+        },
+        {
+          "name": "Ashley · Italo-Canadian Club of Kingston",
+          "role": "Venue bookings",
+          "url": "https://www.icckingston.com/contact",
+          "email": "bookings@icckingston.com",
+          "phone": "+16135429323"
+        }
+      ],
+      "interests": [
+        "conventions"
+      ]
+    },
+    {
+      "title": "ISA Ontario Annual Conference & Trade Show",
+      "start": "2027-02-17",
+      "end": "2027-02-20",
+      "allDay": true,
+      "region": "Muskoka",
+      "municipality": "Huntsville",
+      "venue": "Deerhurst Resort, 1235 Deerhurst Drive",
+      "url": "https://www.isaontario.com/annual-conference/",
+      "source": "isa-ontario-conference",
+      "category": "community",
+      "price": "paid",
+      "interests": [
+        "conventions"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Register for a booth or sponsorship",
+        "detail": "Register by January 20, 2027. Exhibits run February 17–18 and the conference continues February 19. A 10 × 8 ft booth costs $990. The organizer excludes large equipment from both the hall and parking lot.",
+        "actionUrl": "https://www.isaontario.com/conf-spons-exh-regis/"
+      },
+      "contacts": [
+        {
+          "name": "Bridget at ISA Ontario",
+          "role": "Exhibitor and sponsor logistics",
+          "email": "bridget@isaontario.com",
+          "phone": "888-463-2316 ext. 7025",
+          "url": "https://www.isaontario.com/wp-content/uploads/2026/12/2027ISAOConf-SponsExhib-Info-nov.pdf"
+        },
+        {
+          "name": "ISA Ontario",
+          "role": "Registration office",
+          "email": "info@isaontario.com",
+          "phone": "416-493-7022",
+          "url": "https://www.isaontario.com/contact/"
+        },
+        {
+          "name": "Deerhurst Resort",
+          "role": "Venue inquiries",
+          "email": "info@deerhurstresort.com",
+          "phone": "1-800-461-4393",
+          "url": "https://deerhurstresort.com/contact-us-today/"
+        }
+      ]
+    },
+    {
+      "title": "Mining Health and Safety Conference",
+      "start": "2027-04-21",
+      "end": "2027-04-23",
+      "allDay": true,
+      "region": "Sudbury",
+      "municipality": "Sudbury",
+      "venue": "Holiday Inn Sudbury, 1696 Regent Street",
+      "url": "https://www.workplacesafetynorth.ca/en/conference/mining-health-and-safety-conference",
+      "source": "wsn-mining-safety",
+      "category": "community",
+      "price": "unknown",
+      "interests": [
+        "conventions"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for a trade show booth or sponsorship",
+        "detail": "The trade show runs April 21 only. Booth registration opens January 27, 2027 at 10 a.m. Eastern. The organizer assigns space in order of receipt and confirms bookings or a wait-list spot. Contact Brianna Brohm for conference sponsorship.",
+        "actionUrl": "https://www.workplacesafetynorth.ca/en/conference/mining-health-and-safety-conference/trade-show"
+      },
+      "contacts": [
+        {
+          "name": "Gaby Lemon",
+          "role": "Trade show and general inquiries",
+          "email": "gabylemon@workplacesafetynorth.ca",
+          "url": "https://www.workplacesafetynorth.ca/en/conference/mining-health-and-safety-conference/trade-show"
+        },
+        {
+          "name": "Brianna Brohm",
+          "role": "Conference sponsorship",
+          "email": "briannabrohm@workplacesafetynorth.ca",
+          "url": "https://www.workplacesafetynorth.ca/en/conference/mining-health-and-safety-conference/sponsorship"
+        },
+        {
+          "name": "Workplace Safety North",
+          "role": "Customer care and registration",
+          "email": "customercare@workplacesafetynorth.ca",
+          "phone": "1-888-730-7821",
+          "url": "https://www.workplacesafetynorth.ca/en/company/contact-workplace-safety-north"
+        },
+        {
+          "name": "Holiday Inn Sudbury",
+          "role": "Venue and accommodation inquiries",
+          "phone": "705-522-3000",
+          "url": "https://www.workplacesafetynorth.ca/en/mining-conference-accommodations"
+        }
+      ]
+    },
+    {
+      "title": "Muskoka Maple Festival",
+      "start": "2027-04-24T09:00:00-04:00",
+      "end": "2027-04-24T17:00:00-04:00",
+      "allDay": false,
+      "region": "Muskoka",
+      "municipality": "Huntsville",
+      "venue": "Downtown Huntsville",
+      "url": "https://explorehuntsville.ca/events/muskoka-maple-festival-8/",
+      "source": "huntsville-maple",
+      "category": "community",
+      "price": "unknown",
+      "interests": [
+        "seasonal",
+        "markets"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Ask about 2027 vendor and sponsor options",
+        "detail": "Downtown Huntsville hosts a spring maple festival with displays and vendors. The published sponsorship package is for 2026. Confirm the 2027 requirements and application window directly with the organizers before applying.",
+        "actionUrl": "https://www.muskokamaple.com/get-involved"
+      },
+      "contacts": [
+        {
+          "name": "Downtown Huntsville BIA",
+          "role": "Festival organizer",
+          "phone": "705-789-1400",
+          "email": "info@huntsvillebia.ca",
+          "url": "https://www.huntsvillebia.ca/muskoka-maple-festival"
+        },
+        {
+          "name": "Huntsville/Lake of Bays Chamber of Commerce",
+          "role": "Vendor and sponsor information",
+          "phone": "705-789-4771",
+          "email": "chamber@huntsvillelakeofbays.on.ca",
+          "url": "https://www.muskokamaple.com/get-involved"
+        }
+      ]
+    },
+    {
+      "title": "SWAY Ramadan Market · Hamilton",
+      "start": "2027-01-10",
+      "end": "2027-01-11",
+      "allDay": true,
+      "region": "Hamilton",
+      "municipality": "Ancaster",
+      "venue": "Ancaster Fairgrounds, 630 Trinity Road S",
+      "url": "https://livewithsway.com/events/",
+      "source": "sway-ramadan-hamilton",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Vendor registration and sponsorship",
+        "detail": "SWAY invites vendors and sponsors for two markets in January. Specify the Hamilton location and ask about booth space, product eligibility and display access for this date.",
+        "actionUrl": "https://livewithsway.com/contact/"
+      },
+      "contacts": [
+        {
+          "name": "Live with SWAY",
+          "role": "Vendor and sponsorship team",
+          "url": "https://livewithsway.com/contact/",
+          "phone": "+15195751987",
+          "email": "Inbox.sway@gmail.com"
+        },
+        {
+          "name": "Ancaster Agricultural Society",
+          "role": "Venue office for access and directions",
+          "url": "https://www.ancasterfair.ca/contact",
+          "phone": "+19056486198"
+        }
+      ],
+      "interests": [
+        "markets",
+        "religion",
+        "culture"
+      ]
+    },
+    {
+      "title": "SWAY Ramadan Market · Kitchener",
+      "start": "2027-01-16",
+      "end": "2027-01-17",
+      "allDay": true,
+      "region": "Waterloo",
+      "municipality": "Kitchener",
+      "venue": "Bingemans Conference Centre",
+      "url": "https://livewithsway.com/events/",
+      "source": "sway-ramadan-kitchener",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Vendor registration and sponsorship",
+        "detail": "SWAY invites vendors and sponsors for two markets in January. Specify the Kitchener location and ask about booth space, product eligibility and display access for this date.",
+        "actionUrl": "https://livewithsway.com/contact/"
+      },
+      "contacts": [
+        {
+          "name": "Live with SWAY",
+          "role": "Vendor and sponsorship team",
+          "url": "https://livewithsway.com/contact/",
+          "phone": "+15195751987",
+          "email": "Inbox.sway@gmail.com"
+        },
+        {
+          "name": "Bingemans Conference Centre",
+          "role": "Venue office for access and directions",
+          "phone": "+15197441555",
+          "url": "https://bingemans.com/conferences/contact-and-directions"
+        }
+      ],
+      "interests": [
+        "markets",
+        "religion",
+        "culture"
+      ]
+    },
+    {
+      "title": "London Farm Show",
+      "start": "2027-03-03",
+      "end": "2027-03-06",
+      "allDay": true,
+      "region": "London",
+      "municipality": "London",
+      "venue": "J-AAR Expo Centre, 845 Florence Street and BMO Centre, 295 Rectory Street",
+      "url": "https://www.londonfarmshow.com/visitors",
+      "source": "london-farm-show",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Exhibitor booths and sponsorship inquiries",
+        "detail": "Ask the show team about booth availability and the most suitable hall for an agricultural display. Confirm load-in times and insurance requirements before booking. For sponsorship, contact the district sales team.",
+        "actionUrl": "https://www.londonfarmshow.com/exhibitors"
+      },
+      "contacts": [
+        {
+          "name": "Western Fair District Show Team",
+          "role": "Exhibitor space and show inquiries",
+          "url": "https://www.londonfarmshow.com/exhibitors",
+          "email": "shows@westernfairdistrict.com",
+          "phone": "+15194387203"
+        },
+        {
+          "name": "Western Fair District Sales",
+          "role": "District sponsorship inquiries",
+          "url": "https://westernfairdistrict.com/sponsorship-opportunities",
+          "email": "sales@westernfairdistrict.com"
+        },
+        {
+          "name": "London Farm Show",
+          "role": "Toll-free show office",
+          "phone": "+18006194629",
+          "url": "https://www.londonfarmshow.com/contact"
+        }
+      ],
+      "interests": [
+        "conventions"
+      ]
+    },
+    {
+      "title": "Lifestyle Home Show",
+      "start": "2027-04-02",
+      "end": "2027-04-05",
+      "allDay": true,
+      "region": "London",
+      "municipality": "London",
+      "venue": "J-AAR Expo Centre, Western Fair District, 845 Florence Street",
+      "url": "https://lifestylehomeshow.ca/tickets-show/",
+      "source": "lhba-lifestyle-home-show",
+      "category": "Community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Exhibitor space and partnership opportunities",
+        "detail": "For a branded feature or partnership, contact Holly Doty. For a booth, apply through the exhibitor page and confirm placement with the show office. The show focuses on home improvement, construction and outdoor living.",
+        "actionUrl": "https://lifestylehomeshow.ca/partnership-opportunities/"
+      },
+      "contacts": [
+        {
+          "name": "Holly Doty",
+          "role": "Show partnerships",
+          "email": "holly@connectdot.ca",
+          "url": "https://lifestylehomeshow.ca/partnership-opportunities/"
+        },
+        {
+          "name": "Lifestyle Home Show",
+          "role": "Exhibitor registration and verification",
+          "email": "homeshow@lhba.on.ca",
+          "phone": "+15196860343",
+          "url": "https://lifestylehomeshow.ca/exhibitors/"
+        }
+      ],
+      "interests": [
+        "conventions"
+      ]
+    },
+    {
+      "title": "Bump, Baby & Toddler Expo · Spring",
+      "start": "2027-04-17",
+      "end": "2027-04-18",
+      "allDay": true,
+      "region": "Hamilton",
+      "municipality": "Ancaster",
+      "venue": "Ancaster Fairgrounds, 630 Trinity Road S",
+      "url": "https://bumpbabyandtoddler.com/be-an-exhibitor/",
+      "source": "bump-baby-toddler-hamilton",
+      "category": "Community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Vendor booths and sponsorships",
+        "detail": "The organizer invites brands serving new and expecting parents. Choose the spring date on the interest form. Ask about in-person displays, sponsorship or samples and confirm space and pricing.",
+        "actionUrl": "https://bumpbabyandtoddler.com/be-an-exhibitor/"
+      },
+      "contacts": [
+        {
+          "name": "Bump, Baby & Toddler Expo",
+          "role": "Exhibitor and sponsor inquiries",
+          "email": "info@bumpbabyandtoddler.com",
+          "url": "https://bumpbabyandtoddler.com/be-an-exhibitor/"
+        },
+        {
+          "name": "Bump, Baby & Toddler Expo",
+          "role": "Operations",
+          "email": "operations@bumpbabyandtoddler.com",
+          "url": "https://bumpbabyandtoddler.com/contact/"
+        },
+        {
+          "name": "Ancaster Agricultural Society",
+          "role": "Venue office for access and directions",
+          "url": "https://www.ancasterfair.ca/contact",
+          "phone": "+19056486198"
+        }
+      ],
+      "interests": [
+        "conventions"
+      ]
+    },
+    {
+      "title": "Bump, Baby & Toddler Expo · Fall",
+      "start": "2027-10-23",
+      "end": "2027-10-24",
+      "allDay": true,
+      "region": "Hamilton",
+      "municipality": "Ancaster",
+      "venue": "Ancaster Fairgrounds, 630 Trinity Road S",
+      "url": "https://bumpbabyandtoddler.com/be-an-exhibitor/",
+      "source": "bump-baby-toddler-hamilton",
+      "category": "Community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Vendor booths and sponsorships",
+        "detail": "The organizer invites brands serving new and expecting parents. Choose the fall date on the interest form. Ask about in-person displays, sponsorship or samples and confirm space and pricing.",
+        "actionUrl": "https://bumpbabyandtoddler.com/be-an-exhibitor/"
+      },
+      "contacts": [
+        {
+          "name": "Bump, Baby & Toddler Expo",
+          "role": "Exhibitor and sponsor inquiries",
+          "email": "info@bumpbabyandtoddler.com",
+          "url": "https://bumpbabyandtoddler.com/be-an-exhibitor/"
+        },
+        {
+          "name": "Bump, Baby & Toddler Expo",
+          "role": "Operations",
+          "email": "operations@bumpbabyandtoddler.com",
+          "url": "https://bumpbabyandtoddler.com/contact/"
+        },
+        {
+          "name": "Ancaster Agricultural Society",
+          "role": "Venue office for access and directions",
+          "url": "https://www.ancasterfair.ca/contact",
+          "phone": "+19056486198"
+        }
+      ],
+      "interests": [
+        "conventions"
+      ]
     }
   ]
 }

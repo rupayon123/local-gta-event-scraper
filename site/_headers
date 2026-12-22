@@ -6,3 +6,13 @@
 
 /data/*
   Cache-Control: public, max-age=300, must-revalidate
+  X-Robots-Tag: noindex
+
+/downloads/*
+  X-Robots-Tag: noindex
+
+/agent-skill/*
+  X-Robots-Tag: noindex
+
+/indexnow.txt
+  X-Robots-Tag: noindex

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /subscriptions/
+
+Sitemap: https://local-gta-event-scraper.pages.dev/sitemap.xml

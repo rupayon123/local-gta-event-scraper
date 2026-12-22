@@ -1,6 +1,6 @@
 ---
 name: local-gta-events
-description: Search Greater Toronto Area events by region, campus, date, lead time, audience, topic, format, participation options, social source, accessibility, admission, or keyword. Build a shortlist with event links, organizer contacts, and next steps.
+description: Search Greater Toronto Area and Ontario events by region, campus, date, lead time, audience, topic, format, participation options, social source, accessibility, admission, or keyword. Build a shortlist with event links, organizer contacts, and next steps.
 ---
 
 # Local GTA Events
@@ -16,6 +16,7 @@ python3 scripts/search_events.py --focus healthcare --weeks 26
 python3 scripts/search_events.py --focus finance --weeks 8
 python3 scripts/search_events.py --campus --focus orientation --weeks 52
 python3 scripts/search_events.py --region Waterloo --campus --weeks 12
+python3 scripts/search_events.py --region Hamilton --region London --weeks 12 --opportunities
 python3 scripts/search_events.py --region GTA --exclude-campus --weeks 6
 python3 scripts/search_events.py --campus "Sheridan" --weeks 12
 python3 scripts/search_events.py --focus winter-holidays --region York --weeks 8

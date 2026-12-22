@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 FEED = "https://local-gta-event-scraper.pages.dev/data/events.json"
 MAX_FEED_BYTES = 64 * 1024 * 1024
 GTA = ("toronto", "durham", "york", "peel", "halton")
-REGIONS = (*GTA, "gta", "waterloo", "hamilton", "guelph")
+REGIONS = (*GTA, "gta", "guelph", "hamilton", "huron", "kingston", "london", "muskoka", "niagara", "ottawa", "simcoe", "sudbury", "waterloo")
 CATEGORIES = (
     "arts", "community", "family", "food", "learning", "music",
     "outdoors", "sports", "seasonal", "other",

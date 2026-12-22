@@ -4,8 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f9">
-  <meta name="description" content="Browse upcoming GTA events by date on a scrollable calendar.">
-  <title>Calendar | Local GTA Event Scraper</title>
+  <title>Toronto &amp; GTA Events Calendar | Local GTA Event Scraper</title>
+  <meta name="description" content="Check upcoming events in Greater Toronto, including festivals spanning several days. Filter by region or interest and view your saved events.">
+  <link rel="canonical" href="https://local-gta-event-scraper.pages.dev/calendar">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Local GTA Event Scraper">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Toronto &amp; GTA Events Calendar | Local GTA Event Scraper">
+  <meta property="og:description" content="Check upcoming events in Greater Toronto, including festivals spanning several days. Filter by region or interest and view your saved events.">
+  <meta property="og:url" content="https://local-gta-event-scraper.pages.dev/calendar">
+  <meta property="og:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="128">
+  <meta property="og:image:height" content="128">
+  <meta property="og:image:alt" content="Local GTA Event Scraper logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Toronto &amp; GTA Events Calendar | Local GTA Event Scraper">
+  <meta name="twitter:description" content="Check upcoming events in Greater Toronto, including festivals spanning several days. Filter by region or interest and view your saved events.">
+  <meta name="twitter:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
+  <meta name="twitter:image:alt" content="Local GTA Event Scraper logo">
   <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
@@ -151,14 +168,26 @@
         <select class="calendar-select" id="calendar-region" name="region" aria-label="Region">
           <option value="">All areas</option>
           <option value="GTA">GTA only</option>
-          <option>Toronto</option>
-          <option>Durham</option>
-          <option>York</option>
-          <option>Peel</option>
-          <option>Halton</option>
-          <option value="Waterloo">Waterloo</option>
-          <option value="Hamilton">Hamilton</option>
-          <option value="Guelph">Guelph</option>
+          <optgroup label="Greater Toronto">
+            <option value="Toronto">Toronto</option>
+            <option value="Durham">Durham</option>
+            <option value="York">York</option>
+            <option value="Peel">Peel</option>
+            <option value="Halton">Halton</option>
+          </optgroup>
+          <optgroup label="More Ontario regions">
+            <option value="Guelph">Guelph</option>
+            <option value="Hamilton">Hamilton</option>
+            <option value="Huron">Huron</option>
+            <option value="Kingston">Kingston</option>
+            <option value="London">London</option>
+            <option value="Muskoka">Muskoka</option>
+            <option value="Niagara">Niagara</option>
+            <option value="Ottawa">Ottawa</option>
+            <option value="Simcoe">Simcoe</option>
+            <option value="Sudbury">Sudbury</option>
+            <option value="Waterloo">Waterloo</option>
+          </optgroup>
         </select>
         <label class="calendar-toggle">
           <input type="checkbox" id="calendar-opportunities" aria-label="Opportunities only">
@@ -183,7 +212,7 @@
     <p id="calendar-span-help" class="calendar-span-help" hidden>Select a coloured bar to see exact dates.</p>
     <button class="calendar-pill" id="calendar-retry" type="button" hidden>Try again</button>
     <div id="calendar-months"></div>
-    <noscript><p>Enable JavaScript to browse the calendar.</p></noscript>
+    <noscript><p><a href="/events">Browse events by region</a> or enable JavaScript for interactive filters.</p></noscript>
   </main>
 
   <dialog class="calendar-dialog" id="calendar-day" aria-labelledby="calendar-day-title">
@@ -217,6 +246,7 @@
   </dialog>
   <footer class="site-footer">
     <div class="shell">
+      <a class="text-button" href="/events">Browse events by region</a>
       <a class="text-button" href="mailto:local-gta-events@agentmail.to?subject=Local%20GTA%20Event%20Scraper%20issue%20-%20Calendar" rel="noreferrer">Report an issue</a>
     </div>
   </footer>

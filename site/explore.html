@@ -3,9 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find Greater Toronto Area festivals, markets, shows, and summits for outreach, exhibits, and local partnerships. Browse upcoming events and organizer links.">
   <meta name="theme-color" content="#ffffff">
-  <title>Explore GTA events | Local GTA Event Scraper</title>
+  <title>GTA Events &amp; Exhibitor Opportunities | Local GTA Event Scraper</title>
+  <meta name="description" content="Search events in Toronto, York, Peel, Durham and Halton by audience and date. Find exhibitor and sponsorship opportunities with organizer links.">
+  <link rel="canonical" href="https://local-gta-event-scraper.pages.dev/explore">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Local GTA Event Scraper">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="GTA Events &amp; Exhibitor Opportunities | Local GTA Event Scraper">
+  <meta property="og:description" content="Search events in Toronto, York, Peel, Durham and Halton by audience and date. Find exhibitor and sponsorship opportunities with organizer links.">
+  <meta property="og:url" content="https://local-gta-event-scraper.pages.dev/explore">
+  <meta property="og:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="128">
+  <meta property="og:image:height" content="128">
+  <meta property="og:image:alt" content="Local GTA Event Scraper logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="GTA Events &amp; Exhibitor Opportunities | Local GTA Event Scraper">
+  <meta name="twitter:description" content="Search events in Toronto, York, Peel, Durham and Halton by audience and date. Find exhibitor and sponsorship opportunities with organizer links.">
+  <meta name="twitter:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
+  <meta name="twitter:image:alt" content="Local GTA Event Scraper logo">
   <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
@@ -38,7 +55,7 @@
       <header class="explore-head">
         <div>
           <h1 id="explore-title">Explore GTA events</h1>
-          <p>The GTA and nearby university and college campuses</p>
+          <p>Greater Toronto and other Ontario regions</p>
         </div>
         <fieldset id="view-mode" class="segmented">
           <legend class="sr-only">Listing view</legend>
@@ -67,14 +84,26 @@
             <select id="region" name="region">
               <option value="">All areas</option>
               <option value="GTA">GTA only</option>
-              <option value="Toronto">Toronto</option>
-              <option value="Durham">Durham</option>
-              <option value="York">York</option>
-              <option value="Peel">Peel</option>
-              <option value="Halton">Halton</option>
-              <option value="Waterloo">Waterloo</option>
-              <option value="Hamilton">Hamilton</option>
-              <option value="Guelph">Guelph</option>
+              <optgroup label="Greater Toronto">
+                <option value="Toronto">Toronto</option>
+                <option value="Durham">Durham</option>
+                <option value="York">York</option>
+                <option value="Peel">Peel</option>
+                <option value="Halton">Halton</option>
+              </optgroup>
+              <optgroup label="More Ontario regions">
+                <option value="Guelph">Guelph</option>
+                <option value="Hamilton">Hamilton</option>
+                <option value="Huron">Huron · Goderich</option>
+                <option value="Kingston">Kingston</option>
+                <option value="London">London</option>
+                <option value="Muskoka">Muskoka · Huntsville</option>
+                <option value="Niagara">Niagara · St. Catharines</option>
+                <option value="Ottawa">Ottawa · Nepean</option>
+                <option value="Simcoe">Simcoe · Barrie &amp; Innisfil</option>
+                <option value="Sudbury">Sudbury</option>
+                <option value="Waterloo">Waterloo</option>
+              </optgroup>
             </select>
           </label>
           <label>
@@ -199,7 +228,7 @@
             <button type="submit" aria-label="Go to entered page" aria-controls="event-list">Go</button>
           </form>
         </div>
-        <noscript><p class="notice">Enable JavaScript to browse and filter upcoming events.</p></noscript>
+        <noscript><p class="notice"><a href="/events">Browse events by region</a> or enable JavaScript for interactive filters.</p></noscript>
       </section>
     </section>
 
@@ -229,7 +258,7 @@
   <footer class="site-footer">
     <div class="shell">
       <a class="brand footer-brand" href="./">Local GTA <strong>Event Scraper</strong></a>
-      <p>Events and outreach opportunities in Greater Toronto.</p>
+      <a class="text-button" href="/events">Browse events by region</a>
       <a class="text-button" href="mailto:local-gta-events@agentmail.to?subject=Local%20GTA%20Event%20Scraper%20issue%20-%20Explore" rel="noreferrer">Report an issue</a>
     </div>
   </footer>

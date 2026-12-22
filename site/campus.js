@@ -7,6 +7,7 @@ export const CAMPUSES = [
   "Conestoga College",
   "Conrad Grebel University College",
   "Durham College",
+  "Fanshawe College",
   "George Brown College",
   "Humber Polytechnic",
   "McMaster University",
@@ -14,6 +15,7 @@ export const CAMPUSES = [
   "Northeastern University Toronto",
   "OCAD University",
   "Ontario Tech University",
+  "Queen's University",
   "Redeemer University",
   "Renison University College",
   "Royal Conservatory of Music",
@@ -28,6 +30,7 @@ export const CAMPUSES = [
   "University of Guelph-Humber",
   "University of Toronto",
   "University of Waterloo",
+  "Western University",
   "Wilfrid Laurier University",
   "York University"
 ];
@@ -59,7 +62,7 @@ export function populateCampuses(select) {
 }
 
 export const GTA_REGIONS = ['Toronto', 'Durham', 'York', 'Peel', 'Halton'];
-export const REGIONS = [...GTA_REGIONS, 'Waterloo', 'Hamilton', 'Guelph'];
+export const REGIONS = [...GTA_REGIONS, 'Guelph', 'Hamilton', 'Huron', 'Kingston', 'London', 'Muskoka', 'Niagara', 'Ottawa', 'Simcoe', 'Sudbury', 'Waterloo'];
 export function matchesRegion(event, region) {
   return !region || (region === 'GTA' ? GTA_REGIONS.includes(event.region) : event.region === region);
 }

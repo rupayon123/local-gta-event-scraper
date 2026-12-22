@@ -2938,5 +2938,580 @@
     "interests": [
       "technology"
     ]
+  },
+  {
+    "id": "hamilton-city-events",
+    "name": "City of Hamilton · Festivals and events",
+    "url": "https://www.hamilton.ca/things-do/festivals-events/events-calendar",
+    "kind": "hamilton-public",
+    "region": "Hamilton",
+    "municipality": "Hamilton",
+    "contacts": [
+      {
+        "name": "City of Hamilton",
+        "role": "Event planning information · phone option 3",
+        "url": "https://www.hamilton.ca/things-do/venues-facilities-bookings/event-planning-information",
+        "phone": "905-546-3747",
+        "email": "seat@hamilton.ca"
+      },
+      {
+        "name": "City of Hamilton",
+        "role": "General inquiries and referrals",
+        "url": "https://downtownhamilton.org/city-contacts/",
+        "email": "askCITY@hamilton.ca",
+        "phone": "905-546-2489"
+      },
+      {
+        "name": "Tourism Hamilton",
+        "role": "Visitor Experience Centre",
+        "url": "https://tourismhamilton.com/contact-us/",
+        "email": "tourism@hamilton.ca",
+        "phone": "905-546-2666"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "tourism-hamilton-events",
+    "name": "Tourism Hamilton · Events calendar",
+    "url": "https://tourismhamilton.com/events-calendar/",
+    "kind": "hamilton-public",
+    "region": "Hamilton",
+    "municipality": "Hamilton",
+    "contacts": [
+      {
+        "name": "Tourism Hamilton",
+        "role": "Visitor Experience Centre",
+        "url": "https://tourismhamilton.com/contact-us/",
+        "email": "tourism@hamilton.ca",
+        "phone": "905-546-2666"
+      },
+      {
+        "name": "City of Hamilton",
+        "role": "Event planning information · phone option 3",
+        "url": "https://www.hamilton.ca/things-do/venues-facilities-bookings/event-planning-information",
+        "phone": "905-546-3747",
+        "email": "seat@hamilton.ca"
+      },
+      {
+        "name": "City of Hamilton",
+        "role": "General inquiries and referrals",
+        "url": "https://downtownhamilton.org/city-contacts/",
+        "email": "askCITY@hamilton.ca",
+        "phone": "905-546-2489"
+      }
+    ],
+    "descriptionAllowed": true,
+    "windowDays": 365
+  },
+  {
+    "id": "tourism-london-special-events",
+    "name": "Tourism London · Special events",
+    "url": "https://www.londontourism.ca/events/special-events",
+    "kind": "london-events",
+    "region": "London",
+    "municipality": "London",
+    "contacts": [
+      {
+        "name": "Tourism London",
+        "role": "Visitor information and event referrals",
+        "email": "tourinfo@londontourism.ca",
+        "phone": "519-661-5000",
+        "url": "https://www.londontourism.ca/tourism-london-wellington-welcome-centre"
+      },
+      {
+        "name": "Sean Murray",
+        "role": "Tourism London · Director, Culture and Entertainment Tourism",
+        "email": "smurray@londontourism.ca",
+        "phone": "519-661-6385",
+        "url": "https://www.londontourism.ca/culture-and-entertainment-tourism/contact-us"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "london-economic-development",
+    "name": "London Economic Development Corporation",
+    "url": "https://www.ledc.com/events",
+    "kind": "london-events",
+    "region": "London",
+    "municipality": "London",
+    "contacts": [
+      {
+        "name": "London Economic Development Corporation",
+        "role": "General inquiries and event referrals",
+        "email": "info@ledc.com",
+        "phone": "519-661-4545",
+        "url": "https://www.ledc.com/contact"
+      },
+      {
+        "name": "Tourism London",
+        "role": "Visitor information and local event referrals",
+        "email": "tourinfo@londontourism.ca",
+        "phone": "519-661-5000",
+        "url": "https://www.londontourism.ca/tourism-london-wellington-welcome-centre"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "london-canada-life-place",
+    "name": "Canada Life Place",
+    "url": "https://www.canadalifeplace.com/events",
+    "kind": "jsonld",
+    "region": "London",
+    "municipality": "London",
+    "eventPath": "^/events/detail/",
+    "maxDetails": 10,
+    "contacts": [
+      {
+        "name": "Canada Life Place",
+        "role": "Venue administration",
+        "email": "feedback@canadalifeplace.com",
+        "phone": "519-667-5700",
+        "url": "https://www.canadalifeplace.com/contact-us/departments"
+      },
+      {
+        "name": "Aaron Wheeler",
+        "role": "Corporate sales and sponsorship · venue directory",
+        "email": "awheeler@londonknights.com",
+        "url": "https://www.canadalifeplace.com/contact-us/departments"
+      },
+      {
+        "name": "Liam Fitzpatrick",
+        "role": "Corporate sales and sponsorship · venue directory",
+        "email": "lfitzpatrick@londonknights.com",
+        "url": "https://www.canadalifeplace.com/contact-us/departments"
+      },
+      {
+        "name": "Canada Life Place",
+        "role": "Gate 1 box office",
+        "email": "boxoffice@canadalifeplace.com",
+        "phone": "519-432-8894",
+        "url": "https://www.canadalifeplace.com/contact-us/departments"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "western-university-campus",
+    "name": "Western University · Campus events",
+    "kind": "london-campus",
+    "campus": "Western University",
+    "region": "London",
+    "municipality": "London",
+    "url": "https://www.uwo.ca/events/_data/current-live.json",
+    "pageUrl": "https://www.uwo.ca/events/index.html",
+    "descriptionAllowed": true,
+    "contacts": [
+      {
+        "name": "Western University",
+        "role": "University switchboard",
+        "phone": "519-661-2111",
+        "url": "https://www.uwo.ca/about/contact.html"
+      },
+      {
+        "name": "Western Conference Services",
+        "role": "Campus venue and event planning inquiries",
+        "phone": "519-661-3545",
+        "email": "catering.conferences@uwo.ca",
+        "url": "https://www.conferences.uwo.ca/planning"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "fanshawe-student-union",
+    "name": "Fanshawe Student Union · London Campus",
+    "kind": "london-campus",
+    "campus": "Fanshawe College",
+    "region": "London",
+    "municipality": "London",
+    "url": "https://www.fsu.ca/fsucalendar.ics",
+    "pageUrl": "https://www.fsu.ca/events",
+    "descriptionAllowed": true,
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "Nicole Snobelen",
+        "role": "Events and Activities Coordinator",
+        "phone": "519-452-4109 x16322",
+        "email": "nsnobelen@fanshawec.ca",
+        "url": "https://www.fsu.ca/team"
+      },
+      {
+        "name": "Chris Shaw",
+        "role": "Event Operations Coordinator",
+        "phone": "519-452-4109 x16331",
+        "email": "c_shaw254505@fanshawec.ca",
+        "url": "https://www.fsu.ca/team"
+      },
+      {
+        "name": "Fanshawe Student Union",
+        "role": "General inquiries",
+        "phone": "519-452-4109",
+        "url": "https://www.fsu.ca/contact"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "ottawa-festivals",
+    "name": "Ottawa Festival Network",
+    "url": "https://www.ottawafestivals.ca/calendar",
+    "kind": "ottawa-festivals",
+    "region": "Ottawa",
+    "municipality": "Ottawa",
+    "contacts": [
+      {
+        "name": "Ottawa Festival Network",
+        "role": "Festival directory inquiries",
+        "url": "https://www.ottawafestivals.ca/",
+        "email": "info@ottawafestivals.ca",
+        "phone": "613-233-1085"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "ottawa-cohere-centre",
+    "name": "Cohere Centre",
+    "url": "https://coherecentre.ca/wp-json/tribe/events/v1/events",
+    "pageUrl": "https://coherecentre.ca/events/",
+    "kind": "tribe",
+    "region": "Ottawa",
+    "municipality": "Ottawa",
+    "contacts": [
+      {
+        "name": "Cohere Centre",
+        "role": "Exhibition centre inquiries",
+        "url": "https://coherecentre.ca/general-contact/",
+        "email": "info@coherecentre.ca",
+        "phone": "613-822-8800"
+      },
+      {
+        "name": "Cohere Centre",
+        "role": "Venue booking team",
+        "url": "https://coherecentre.ca/request-a-quote/"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "ottawa-kanata-central",
+    "name": "Kanata Central BIA",
+    "url": "https://kanatacentral.com/wp-json/tribe/events/v1/events",
+    "pageUrl": "https://kanatacentral.com/events/",
+    "kind": "tribe",
+    "region": "Ottawa",
+    "municipality": "Kanata",
+    "contacts": [
+      {
+        "name": "Kanata Central BIA",
+        "role": "Business inquiries",
+        "url": "https://kanatacentral.com/contact/",
+        "email": "ed@kanatacentral.com",
+        "phone": "613-621-3880"
+      },
+      {
+        "name": "Kanata Central BIA",
+        "role": "Office and appointment inquiries",
+        "url": "https://kanatacentral.com/contact/",
+        "phone": "613-513-3646"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "ottawa-conventions",
+    "name": "Rogers Centre Ottawa",
+    "url": "https://rogers-centreottawa.ca/attendees/events",
+    "kind": "ottawa-festivals",
+    "region": "Ottawa",
+    "municipality": "Ottawa",
+    "opportunityType": "public-expos",
+    "contacts": [
+      {
+        "name": "Rogers Centre Ottawa",
+        "role": "Convention centre inquiries",
+        "url": "https://rogers-centreottawa.ca/about-us/contact-us",
+        "phone": "613-563-1984",
+        "email": "info@rogers-centreottawa.ca"
+      },
+      {
+        "name": "Rogers Centre Ottawa",
+        "role": "Toll-free venue inquiries",
+        "url": "https://rogers-centreottawa.ca/about-us/contact-us",
+        "phone": "1-800-450-0077"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "huron-county-museum",
+    "name": "Huron County Museum",
+    "url": "https://www.huroncountymuseum.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "Huron",
+    "municipality": "Goderich",
+    "pageUrl": "https://www.huroncountymuseum.ca/events/",
+    "contacts": [
+      {
+        "name": "Huron County Museum",
+        "role": "Event organizer",
+        "email": "museum@huroncounty.ca",
+        "phone": "519-524-2686",
+        "url": "https://www.huroncountymuseum.ca/organizer/huron-county-museum/"
+      },
+      {
+        "name": "Goderich Tourism",
+        "role": "Local visitor information",
+        "email": "tourism@goderich.ca",
+        "phone": "519-524-6600",
+        "url": "https://www.exploregoderich.ca/"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "huron-library-goderich",
+    "name": "Huron County Library · Goderich Branch",
+    "url": "https://www.huroncountylibrary.ca/wp-json/tribe/events/v1/events?venue=598",
+    "kind": "tribe",
+    "region": "Huron",
+    "municipality": "Goderich",
+    "pageUrl": "https://www.huroncountylibrary.ca/venue/goderich-branch/",
+    "contacts": [
+      {
+        "name": "Goderich Branch",
+        "role": "Branch programs",
+        "email": "goderichlibrary@huroncounty.ca",
+        "phone": "519-524-9261",
+        "url": "https://www.huroncountylibrary.ca/goderich-branch/"
+      },
+      {
+        "name": "Huron County Library",
+        "role": "Event organizer",
+        "email": "libraryadmin@huroncounty.ca",
+        "phone": "519-482-5457 ext 3513",
+        "url": "https://www.huroncountylibrary.ca/organizer/huron-county-library/"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "name": "City of Barrie · Community events",
+    "id": "barrie-community",
+    "kind": "barrie-community",
+    "url": "https://www.barrie.ca/community-recreation-environment/community-events",
+    "municipality": "Barrie",
+    "contacts": [
+      {
+        "name": "City of Barrie Special Events",
+        "role": "City signature event sponsorships",
+        "url": "https://www.barrie.ca/community-recreation-environment/community-events",
+        "email": "events@barrie.ca",
+        "phone": "705-739-4285"
+      },
+      {
+        "name": "Service Barrie",
+        "role": "Municipal inquiries",
+        "url": "https://www.barrie.ca/community-recreation-environment/community-events",
+        "email": "ServiceBarrie@barrie.ca",
+        "phone": "705-726-4242"
+      }
+    ],
+    "pageUrl": "https://www.barrie.ca/community-recreation-environment/community-events",
+    "region": "Simcoe",
+    "windowDays": 365
+  },
+  {
+    "name": "Town of Innisfil · Community events",
+    "id": "innisfil-community",
+    "kind": "innisfil-community",
+    "url": "https://www.innisfil.ca/community-recreation/events",
+    "municipality": "Innisfil",
+    "contacts": [
+      {
+        "name": "Town of Innisfil",
+        "role": "Municipal inquiries",
+        "url": "https://www.innisfil.ca/community-recreation/events",
+        "email": "inquiry@innisfil.ca",
+        "phone": "705-436-3710"
+      },
+      {
+        "name": "Innisfil Communications",
+        "role": "Event listing updates",
+        "url": "https://www.innisfil.ca/community-recreation/events",
+        "email": "communications@innisfil.ca"
+      }
+    ],
+    "pageUrl": "https://www.innisfil.ca/community-recreation/events",
+    "region": "Simcoe",
+    "windowDays": 365
+  },
+  {
+    "id": "stc-tourism",
+    "name": "Tourism St. Catharines · loveSTC",
+    "url": "https://lovestc.ca/event-calendar/",
+    "kind": "lakes-calendar",
+    "region": "Niagara",
+    "municipality": "St. Catharines",
+    "contacts": [
+      {
+        "name": "City of St. Catharines",
+        "role": "Economic Development, Enterprise Centre and Tourism Services",
+        "email": "enterprisecentre@stcatharines.ca",
+        "phone": "905-688-5600 ext. 1767",
+        "url": "https://www.stcatharines.ca/contact"
+      },
+      {
+        "name": "Citizens First",
+        "role": "City customer service",
+        "email": "CitizensFirst@stcatharines.ca",
+        "phone": "905-688-5600",
+        "url": "https://www.stcatharines.ca/contact"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "niagara-falls-tourism",
+    "name": "Niagara Falls Tourism",
+    "url": "https://www.niagarafallstourism.com/events/",
+    "kind": "lakes-calendar",
+    "region": "Niagara",
+    "municipality": "Niagara Falls",
+    "contacts": [
+      {
+        "name": "Niagara Falls Tourism",
+        "role": "General inquiries and contact form",
+        "phone": "905-356-6061",
+        "url": "https://www.niagarafallstourism.com/contact/",
+        "email": "info@niagarafallstourism.com"
+      },
+      {
+        "name": "Adam Stiles",
+        "role": "Public relations and partnership development",
+        "phone": "905-356-6061 ext. 5240",
+        "url": "https://www.niagarafallstourism.com/contact/",
+        "email": "astiles@niagarafallstourism.com"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "kingston-grand",
+    "name": "Kingston Grand Theatre",
+    "url": "https://www.kingstongrand.ca/events",
+    "kind": "lakes-calendar",
+    "region": "Kingston",
+    "municipality": "Kingston",
+    "category": "Arts & culture",
+    "contacts": [
+      {
+        "name": "Kingston Grand Theatre",
+        "role": "Corporate sponsorship inquiries",
+        "email": "mktg@cityofkingston.ca",
+        "phone": "613-546-4291 ext. 1143",
+        "url": "https://www.kingstongrand.ca/donate-and-support/corporate-partners"
+      },
+      {
+        "name": "Kingston Grand Theatre",
+        "role": "Box office",
+        "email": "grandtheatre2@cityofkingston.ca",
+        "phone": "613-530-2050",
+        "url": "https://www.kingstongrand.ca/contact"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "tett-centre",
+    "name": "Tett Centre for Creativity and Learning",
+    "url": "https://www.tettcentre.org/events",
+    "kind": "drupal-calendar",
+    "region": "Kingston",
+    "municipality": "Kingston",
+    "venue": "Tett Centre for Creativity and Learning, 370 King Street",
+    "category": "Arts & culture",
+    "contacts": [
+      {
+        "name": "Jung-Ah Kim",
+        "role": "Programming coordinator",
+        "email": "arts@tettcentre.org",
+        "phone": "343-266-0009",
+        "url": "https://www.tettcentre.org/about/contact-us"
+      },
+      {
+        "name": "Tett Centre for Creativity and Learning",
+        "role": "General inquiries",
+        "email": "info@tettcentre.org",
+        "phone": "343-266-0009",
+        "url": "https://www.tettcentre.org/about/contact-us"
+      },
+      {
+        "name": "Susanna Gordon",
+        "role": "Rentals coordinator",
+        "email": "rentals@tettcentre.org",
+        "url": "https://www.tettcentre.org/about/contact-us"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "explore-huntsville-events",
+    "name": "Explore Huntsville · Muskoka events",
+    "url": "https://explorehuntsville.ca/wp-json/tribe/events/v1/events",
+    "pageUrl": "https://explorehuntsville.ca/all-events/",
+    "kind": "tribe",
+    "region": "Muskoka",
+    "municipality": "Huntsville",
+    "contacts": [
+      {
+        "name": "Explore Huntsville",
+        "role": "Tourism calendar and visitor information",
+        "url": "https://www.huntsville.ca/recreation-culture/visit-huntsville/",
+        "email": "info@explorehuntsville.ca",
+        "phone": "705-380-2886"
+      },
+      {
+        "name": "Huntsville and Lake of Bays Chamber of Commerce",
+        "role": "Local business referrals",
+        "url": "https://www.huntsville.ca/business-development-environment/economic-development/business-supports/",
+        "email": "chamber@huntsvillelakeofbays.on.ca",
+        "phone": "705-789-4771"
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "sudbury-place-des-arts",
+    "name": "Place des Arts du Grand Sudbury",
+    "url": "https://maplacedesarts.ca/en/events/",
+    "kind": "jsonld",
+    "eventPath": "^/en/events/[a-z0-9-]+/$",
+    "maxDetails": 12,
+    "region": "Sudbury",
+    "municipality": "Greater Sudbury",
+    "contacts": [
+      {
+        "name": "Place des Arts du Grand Sudbury",
+        "role": "Events team",
+        "url": "https://maplacedesarts.ca/en/contact/",
+        "email": "experience@maplacedesarts.ca",
+        "phone": "705-885-1076 ext. 1604"
+      },
+      {
+        "name": "Place des Arts du Grand Sudbury",
+        "role": "Box office",
+        "url": "https://maplacedesarts.ca/en/contact/",
+        "email": "billetterie@maplacedesarts.ca",
+        "phone": "705-885-1076 ext. 1603"
+      }
+    ],
+    "windowDays": 365
   }
 ]

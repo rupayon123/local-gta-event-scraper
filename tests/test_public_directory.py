@@ -1,0 +1,44 @@
+from pathlib import Path
+import json
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "hosting/pages"))
+from directory import build, BASE, REGIONS, topics, listing
+from event_details import event_path
+
+
+class PublicDirectoryTests(unittest.TestCase):
+    def test_canonical_sitemap_and_links_stay_in_sync(self):
+        registry = json.loads((ROOT / "config/sources.json").read_text())
+        self.assertEqual(set(REGIONS), {s["region"] for s in registry})
+        events = [dict(id=str(i).zfill(24), title="Festival & <event> " + str(i), localStartDay="2027-02-03",
+                       localEndDay="2027-02-03", start="2027-02-03", allDay=True, url="https://example.org/",
+                       municipality="London", sourceId="example", region="London") for i in range(62)]
+        events[0]["opportunity"] = {"type": "community-events", "status": "review"}
+        events[1]["audiences"] = ["post-secondary students"]
+        events[-1]["localEndDay"] = "2026-02-03"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "how-to.html").write_text((ROOT / "site/how-to.html").read_text())
+            paths = build(root, dict(events=events, sources=[], updatedAt="2027-01-03T00:00:00Z"))
+            urls = [item.text for item in ElementTree.parse(root / "sitemap.xml").findall("{*}url/{*}loc")]
+            self.assertEqual(urls, [BASE + path for path in paths])
+            for path in ["/events/london", "/events/london-page-2", "/events/students", event_path(events[0])]:
+                self.assertIn(path, paths)
+                page = (root / (path[1:] + ".html")).read_text()
+                self.assertIn('rel="canonical" href="' + BASE + path + '"', page)
+                self.assertNotIn('<event>', page)
+            self.assertNotIn('/saved', paths)
+            self.assertNotIn('/events/york', paths)
+            self.assertIn('noindex', (root / "404.html").read_text())
+
+    def test_tags_and_non_http_links(self):
+        self.assertEqual(topics(dict(interests=["finance"], audiences=["doctors"], winterHoliday=True)),
+                         {"healthcare", "winter-holidays", "finance"})
+        row = dict(start="2027-02-04", allDay=True, title="Show", region="Hamilton",
+                   url="javascript:alert(0)", localStartDay="2027-02-04", localEndDay="2027-02-05")
+        self.assertNotIn("javascript:", listing([row]))

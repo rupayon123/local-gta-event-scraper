@@ -1,5 +1,9 @@
 # Local GTA Event Scraper
 
+[Browse by region](https://local-gta-event-scraper.pages.dev/events) includes the five Greater Toronto regions, Hamilton, London, Guelph, Waterloo, Kingston, Ottawa, Huron, Muskoka, Niagara, Simcoe and Sudbury. Choose GTA only to keep a local search. New regional sources use a one-year window where the publisher provides dates that far ahead.
+
+Each publication builds static HTML for regional calendars, interests and individual opportunities. It includes a public sitemap and a 404 page for expired listings. Only specific in-person events with published location details have Event structured data. Saved lists stay local. After verifying the hosted files, the release workflow notifies IndexNow of changed, new and removed public URLs. Set the repository variable `INDEXNOW_ENABLED` to `false` to disable notifications. Submission does not guarantee search placement.
+
 The welcome page opens a separate explorer for upcoming GTA outreach, exhibit and partnership leads. Filter by region, date, admission, access details, minimum notice, and discovery channel. Interests cover audiences and themes, from first responders to winter holidays. Opportunity types describe ways to participate, such as sponsoring or exhibiting. Choices within either group match any selection, and the groups narrow one another. Follow the organizer’s exhibitor, vendor, sponsorship, or event link to check fit and capacity. Open **Calendar** to browse upcoming events on scrollable month grids.
 
 Saved events can be sorted, manually reordered and exported locally to Excel, Word, CSV, iCalendar, JSON or text. Use the PDF option to open the print dialog. Choose Save as PDF there.

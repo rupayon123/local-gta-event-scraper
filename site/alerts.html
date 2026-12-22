@@ -4,8 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Choose which GTA events to hear about and get new matches by email.">
-  <title>Email alerts | Local GTA Event Scraper</title>
+  <title>GTA Event Email Alerts | Local GTA Event Scraper</title>
+  <meta name="description" content="Get daily, weekly or monthly email alerts for new GTA events by region, interest and planning window. Preview matches and check signup availability.">
+  <link rel="canonical" href="https://local-gta-event-scraper.pages.dev/alerts">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Local GTA Event Scraper">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="GTA Event Email Alerts | Local GTA Event Scraper">
+  <meta property="og:description" content="Get daily, weekly or monthly email alerts for new GTA events by region, interest and planning window. Preview matches and check signup availability.">
+  <meta property="og:url" content="https://local-gta-event-scraper.pages.dev/alerts">
+  <meta property="og:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="128">
+  <meta property="og:image:height" content="128">
+  <meta property="og:image:alt" content="Local GTA Event Scraper logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="GTA Event Email Alerts | Local GTA Event Scraper">
+  <meta name="twitter:description" content="Get daily, weekly or monthly email alerts for new GTA events by region, interest and planning window. Preview matches and check signup availability.">
+  <meta name="twitter:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
+  <meta name="twitter:image:alt" content="Local GTA Event Scraper logo">
+  <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="event-type-icons.css">
@@ -47,7 +65,7 @@
       <div id="alert-alternatives" hidden>
         <p>Use Microsoft 365 Copilot, another AI agent or a saved list to plan outreach without a subscription.</p>
         <div class="alert-links">
-          <a class="primary-button" href="/how-to#ai-agent">Copilot &amp; AI agents <span aria-hidden="true">→</span></a>
+          <a class="primary-button" href="/how-to#ai-agent">AI agents &amp; Copilot <span aria-hidden="true">→</span></a>
           <a class="secondary-button" href="saved.html">Open saved events</a>
           <a class="text-button" href="#delivery-settings">Manage existing alerts</a>
         </div>
@@ -79,14 +97,26 @@
             <select id="region" name="region">
               <option value="">All areas</option>
               <option value="GTA">GTA only</option>
-              <option value="Toronto">Toronto</option>
-              <option value="Durham">Durham</option>
-              <option value="York">York</option>
-              <option value="Peel">Peel</option>
-              <option value="Halton">Halton</option>
-              <option value="Waterloo">Waterloo</option>
-              <option value="Hamilton">Hamilton</option>
-              <option value="Guelph">Guelph</option>
+              <optgroup label="Greater Toronto">
+                <option value="Toronto">Toronto</option>
+                <option value="Durham">Durham</option>
+                <option value="York">York</option>
+                <option value="Peel">Peel</option>
+                <option value="Halton">Halton</option>
+              </optgroup>
+              <optgroup label="More Ontario regions">
+                <option value="Guelph">Guelph</option>
+                <option value="Hamilton">Hamilton</option>
+                <option value="Huron">Huron · Goderich</option>
+                <option value="Kingston">Kingston</option>
+                <option value="London">London</option>
+                <option value="Muskoka">Muskoka · Huntsville</option>
+                <option value="Niagara">Niagara · St. Catharines</option>
+                <option value="Ottawa">Ottawa · Nepean</option>
+                <option value="Simcoe">Simcoe · Barrie &amp; Innisfil</option>
+                <option value="Sudbury">Sudbury</option>
+                <option value="Waterloo">Waterloo</option>
+              </optgroup>
             </select>
           </label>
           <label class="alert-field">
@@ -221,6 +251,7 @@
   </main>
   <footer class="site-footer">
     <div class="shell">
+      <a class="text-button" href="/events">Browse events by region</a>
       <a class="text-button" href="mailto:local-gta-events@agentmail.to?subject=Local%20GTA%20Event%20Scraper%20issue%20-%20Email%20alerts" rel="noreferrer">Report an issue</a>
     </div>
   </footer>

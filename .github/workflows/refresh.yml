@@ -138,9 +138,16 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN"
           bash prepare-public.sh
+          python indexnow.py prepare
           npx --yes wrangler@4.177.0 pages deploy ./public --branch main --project-name local-gta-event-scraper
 
       - name: Verify the published calendar against the hosted snapshot
         if: vars.PUBLISH_CLOUDFLARE_PAGES == 'true'
         run: |
           python scripts/check_publication.py --public --require-all
+
+      - name: Notify search engines of verified public page changes
+        if: vars.PUBLISH_CLOUDFLARE_PAGES == 'true' && vars.INDEXNOW_ENABLED != 'false'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python hosting/pages/indexnow.py notify

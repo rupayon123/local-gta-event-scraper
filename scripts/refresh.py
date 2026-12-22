@@ -35,6 +35,17 @@ REGIONS = {
     "Waterloo": ("Waterloo", "Kitchener", "Cambridge", "Wilmot", "Wellesley", "Woolwich", "North Dumfries"),
     "Hamilton": ("Hamilton", "Ancaster", "Stoney Creek", "Flamborough", "Dundas", "Waterdown", "Glanbrook"),
     "Guelph": ("Guelph",),
+    "London": ("London", "Byron", "Lambeth", "Middlesex Centre", "Komoka", "Dorchester", "Strathroy"),
+    "Ottawa": ("Ottawa", "Nepean", "Kanata", "Stittsville", "Orléans", "Orleans", "Manotick", "Gloucester",
+               "Barrhaven", "Richmond (Ottawa)", "Carp", "Blackburn Hamlet", "Munster", "Vanier", "Cumberland"),
+    "Simcoe": ("Barrie", "Innisfil", "Alcona", "Stroud", "Cookstown", "Lefroy", "Angus", "Orillia",
+               "Oro-Medonte", "Springwater", "Wasaga Beach", "Collingwood", "Bradford", "Bradford West Gwillimbury"),
+    "Niagara": ("St. Catharines", "St Catharines", "Niagara Falls", "Niagara-on-the-Lake", "Thorold", "Welland",
+                "Grimsby", "Fort Erie", "Port Colborne", "Lincoln", "Pelham", "Fonthill", "Beamsville"),
+    "Kingston": ("Kingston", "Amherstview", "Sydenham", "Loyalist"),
+    "Muskoka": ("Huntsville", "Bracebridge", "Gravenhurst", "Muskoka Lakes", "Port Carling", "Bala", "Dwight"),
+    "Sudbury": ("Sudbury", "Greater Sudbury", "Val Caron", "Chelmsford", "Lively", "Hanmer", "Azilda"),
+    "Huron": ("Goderich", "Bayfield", "Clinton", "Blyth", "Exeter", "Huron East", "Wingham", "Central Huron"),
     "Halton": ("Burlington", "Halton Hills", "Milton", "Oakville", "Acton", "Georgetown", "Glen Williams"),
 }
 CATEGORY_PATTERNS = {
@@ -63,8 +74,8 @@ OPPORTUNITY_RULES = (
     ("halloween", "Halloween event", r"halloween (?:festival|parade|market|haunt|walk|night|event)|trunk[- ]or[- ]treat|pumpkin (?:festival|parade)|haunted (?:trail|walk|houses?)"),
     ("tech-accessibility", "Technology or accessibility event", r"(?:technology|tech|accessibility|disability|assistive tech|adaptive|innovation|mobility|ai) (?:summits?|expos?|conferences?|conventions?|trade shows?|fairs?|forums?)|(?:summit|expo|conference) (?:on |for )?(?:accessibility|disability|assistive tech)"),
     ("cultural-festivals", "Cultural festival", r"durga puja|diwali (?:mela|festival|celebration)|(?:lunar new year|ramadan|eid|holi|vaisakhi|navratri|caribana|cultural|heritage|multicultural|south asian) (?:festival|fair|mela|parade|celebration|expo)|(?:greek|italian|filipino|indigenous|ukrainian|polish|caribbean|arab) (?:street )?festival"),
-    ("community-events", "Community event", r"alumni gala|career fair|employer showcase|university job fair|holiday lights by the lake|winter lights$|winter (?:music|craft beer|roots music) festival|tea festival|science fair|fire (?:&|and) ice festival|chinese new year gala"),
-    ("public-expos", "Public show or convention", r"(?:trade|home|garden|sportsmen|outdoor|motorcycle|auto|car|boat|craft|outdoor adventure|travel) (?:and [a-z]+ )?(?:show|expo|convention|fair)|street festival|community fair|(?<!job )expo\b|comic con|fan expo"),
+    ("community-events", "Community event", r"winterfest|winter fun day|airshow weekend|alumni gala|career fair|employer showcase|university job fair|holiday lights by the lake|winter lights$|winter (?:music|craft beer|roots music) festival|tea festival|science fair|fire (?:&|and) ice festival|chinese new year gala"),
+    ("public-expos", "Public show or convention", r"(?:trade|home|garden|sportsmen|outdoor|motorcycle|auto|car|boat|craft|outdoor adventure|travel) (?:and [a-z]+ )?(?:show|expo|convention|fair)|street festival|community fair|(?<!job )expo\b|comic ?con|fan expo|women[’']s show"),
 )
 OPPORTUNITY_TYPES = {kind for kind, _, _ in OPPORTUNITY_RULES}
 OPPORTUNITY_STATUSES = {"organizer-invites", "review", "drive-through-visit"}
@@ -79,7 +90,7 @@ AUDIENCE_KEYWORDS = {
 # Match a named audience, not a venue (e.g. "Durham College") or an incidental
 # speaker. Curated listings and specialist calendars can supply explicit labels.
 AUDIENCE_TERMS = {
-    "first responders": r"(?:first|emergency) responders?|paramedics?|fire ?fighters?|police officers?|emergency services",
+    "first responders": r"(?:first|emergency) responders?|paramedics?|fire ?fighters?|police officers?|police (?:vs\.? (?:london )?|and |& )fire|emergency services",
     "doctors": r"physicians?|doctors?|surgeons?|family practitioners?",
     "nurses": r"nurses?|nurse practitioners?|nursing(?! (?:mothers?|students?))",
     "teachers": r"teachers?|educators?",
@@ -459,7 +470,7 @@ def event_record(raw, source, start_day, end_day):
     if contacts:
         result["contacts"] = contacts
     declared = raw if source.get("kind") == "curated" else source
-    if source.get("kind") in {"waterloo-university", "waterloo-colleges", "gta-campus", "hamilton-campus"}:
+    if source.get("kind") in {"waterloo-university", "waterloo-colleges", "gta-campus", "hamilton-campus", "london-campus"}:
         declared = {**source, **{key: [*source.get(key, []), *raw.get(key, [])]
                                  for key in ("audiences", "interests")}}
     # Campus is a verified affiliation, distinct from a possible student audience.

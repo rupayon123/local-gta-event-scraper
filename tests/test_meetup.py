@@ -60,19 +60,21 @@ class PublicListings(unittest.TestCase):
         body = json.dumps({"items": records}).encode()
         self.assertEqual(list(togather_rows(SOURCE, START, END, lambda url, **_: (body, url))), [])
 
-    def test_real_pipeline_uses_city_labels_and_excludes_non_gta(self):
+    def test_real_pipeline_maps_london_and_excludes_unsupported_cities(self):
         source = dict(SOURCE, id="open-listings", name="Togather", region="Toronto",
                       requireKnownCity=True, kind="togather")
-        outside = dict(ITEM, location={"name": "Studio", "address": {
+        london = dict(ITEM, location={"name": "Studio", "address": {
             "addressLocality": "London", "addressCountry": "CA", "addressRegion": "ON"}})
-        records = [ITEM, outside, dict(ITEM, eventStatus="https://schema.org/EventCancelled"),
+        outside = dict(ITEM, location={"name": "Studio", "address": {
+            "addressLocality": "Thunder Bay", "addressCountry": "CA", "addressRegion": "ON"}})
+        records = [ITEM, london, outside, dict(ITEM, eventStatus="https://schema.org/EventCancelled"),
                    dict(ITEM, url="https://facebook.com/events/12345/")]
         body = json.dumps({"items": records}).encode()
         with patch("event_sources._load", return_value=(body, source["url"])):
             _, events, error = collect(source, START, END)
         self.assertIsNone(error)
-        self.assertEqual([e["discoveryPlatform"] for e in events], ["Meetup", "Facebook"])
-        self.assertEqual([e["region"] for e in events], ["Peel", "Peel"])
+        self.assertEqual([e["discoveryPlatform"] for e in events], ["Meetup", "Meetup", "Facebook"])
+        self.assertEqual([e["region"] for e in events], ["Peel", "London", "Peel"])
         self.assertEqual(events[0]["discoveryUrl"], ITEM["url"])
         self.assertEqual(events[0]["description"], "")
 
