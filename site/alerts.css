@@ -256,8 +256,13 @@
 
 .alert-preview {
   width: min(40rem, calc(100% - 1.5rem));
+  --preview-padding: clamp(.9rem, 3vw, 1.5rem);
   max-height: calc(100svh - 1.5rem);
-  padding: clamp(.9rem, 3vw, 1.5rem);
+  margin: .75rem auto auto;
+  padding: 0 var(--preview-padding) var(--preview-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   border: 1px solid var(--rule);
   border-radius: 1rem;
   background-color: var(--surface);
@@ -266,9 +271,21 @@
 }
 
 .alert-preview::backdrop { background: #0008; }
-.preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem .8rem; }
+/* Keep Close fixed while data arrives or the reader scrolls through a long email. */
+.preview-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem .8rem;
+  padding-block: var(--preview-padding) .65rem;
+  background: var(--surface);
+}
 .preview-head h2 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.92rem); }
-#preview-description { margin: .75rem 0; font-size: .9rem; color: var(--soft-ink); }
+#preview-description { margin: .1rem 0; font-size: .9rem; color: var(--soft-ink); }
 #preview-status { margin-block-end: .7rem; }
 .preview-subject { margin: 0 0 .3rem; font-weight: 720; }
 .preview-filters { color: var(--soft-ink); font-size: .84rem; }
