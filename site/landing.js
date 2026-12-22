@@ -9,3 +9,18 @@ if (previousSections.includes(requested.hash) || previousFilters.some((name) => 
   if (!wantsAlerts) destination.hash = requested.hash;
   window.location.replace(destination);
 }
+
+const mangaPanel = document.querySelector('.welcome-art-button');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let panelBounce;
+
+mangaPanel?.addEventListener('click', () => {
+  if (reducedMotion.matches || typeof mangaPanel.animate !== 'function') return;
+  panelBounce?.cancel();
+  panelBounce = mangaPanel.animate([
+    { transform: 'scale(1)' },
+    { transform: 'scale(.985)', offset: .27 },
+    { transform: 'scale(1.012)', offset: .63 },
+    { transform: 'scale(1)' },
+  ], { duration: 320, easing: 'ease-out' });
+});
