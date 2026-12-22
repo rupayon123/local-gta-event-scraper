@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Choose daily, weekly, or monthly GTA event alerts, or save a shortlist and share event briefs.">
+  <meta name="description" content="Get GTA event alerts, save and share a shortlist, or search events with an AI agent.">
   <meta name="theme-color" content="#ffffff">
   <title>How to use | Local GTA Event Scraper</title>
   <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
@@ -31,7 +31,7 @@
   <main id="how-to" class="shell how-to" tabindex="-1">
     <div class="how-to-intro">
       <h1>How to use</h1>
-      <p>Get new matches by email or build a shortlist when you’re planning outreach.</p>
+      <p>Get new matches by email, build a shortlist, or <a href="#ai-agent">find events from your AI agent</a>.</p>
     </div>
 
     <div class="how-to-paths">
@@ -43,7 +43,7 @@
         <ol>
           <li>
             <h3>Set your filters</h3>
-            <p>On Email alerts, pick a region, event type and date window, such as the next two or four weeks. Use Minimum planning time to skip events that start too soon.</p>
+            <p>Pick a region, event type and date window, such as the next two or four weeks. Use Minimum planning time to skip events that start too soon. Select Test email update to preview your matches.</p>
           </li>
           <li>
             <h3>Choose a schedule and confirm</h3>
@@ -82,6 +82,47 @@
         <div class="how-to-action">
           <a class="secondary-button" href="saved.html">Open saved events</a>
         </div>
+      </section>
+
+      <section id="ai-agent" class="how-to-path how-to-skill" aria-labelledby="skill-heading">
+        <header>
+          <h2 id="skill-heading">Use with an AI agent</h2>
+          <p>Find GTA events by region, date, or event type without leaving your agent. Get event links and published organizer contacts so you can shortlist opportunities or draft outreach.</p>
+          <div class="how-to-skill-download">
+            <a class="primary-button" href="downloads/local-gta-events.zip" download>
+              Download the Agent Skill
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+            </a>
+            <p>ZIP file · Requires Python 3.9+ and internet access</p>
+          </div>
+        </header>
+        <ol class="how-to-skill-steps">
+          <li>
+            <h3>Install the skill</h3>
+            <p>Unzip the download and move the whole <code>local-gta-events</code> folder into the location for your agent. <code>~</code> means your home folder. Create the folders if they’re missing.</p>
+            <dl class="how-to-skill-paths">
+              <div>
+                <dt><a href="https://learn.chatgpt.com/docs/build-skills">Codex</a>, <a href="https://antigravity.google/docs/skills/">Google Antigravity App and CLI</a>, <a href="https://docs.grok.com/build/agents-window/skills">Grok Build and Cursor</a></dt>
+                <dd><code>~/.agents/skills/</code></dd>
+              </div>
+              <div>
+                <dt><a href="https://code.claude.com/docs/en/skills">Claude Code</a></dt>
+                <dd><code>~/.claude/skills/</code></dd>
+              </div>
+              <div>
+                <dt><a href="https://antigravity.google/docs/skills/">Google Antigravity IDE</a></dt>
+                <dd><code>~/.gemini/config/skills/</code></dd>
+              </div>
+            </dl>
+          </li>
+          <li>
+            <h3>Ask for events</h3>
+            <p>Start a new local agent session and name the skill in your request.</p>
+            <blockquote class="how-to-skill-example">
+              <p>Use local-gta-events to find exhibitor opportunities in Toronto and York over the next four weeks. Include dates, organizer contacts, and application links where available.</p>
+            </blockquote>
+          </li>
+        </ol>
       </section>
     </div>
 
