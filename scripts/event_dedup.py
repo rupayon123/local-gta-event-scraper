@@ -6,6 +6,7 @@ import re
 # Alternate titles used by particular publishers. These still require matching
 # dates, place and a single eligible listing from a different source.
 _ALIASES = {
+    ("tourism-london-special-events", "new year s eve in the park"): "new years eve in the park",
     ("ottawa-cohere-centre", "ottawa home and remodelling show"): "ottawa home remodelling show",
     ("metro-toronto-convention-centre", "auto show"): "canadian international autoshow",
     ("ask-a-punk-toronto", "toronto dark arts market winter bookish market"): "winter bookish market",
@@ -58,6 +59,11 @@ def _covers(primary, other, normalize):
     if a == b:
         return False
     same_dates = (primary["start"], primary["end"]) == (other["start"], other["end"])
+    if a == "lead-ottawa-outdoor-travel" and b == "ottawa-festivals":
+        # Both listings identify the Sportsplex. The festival feed adds the gate and hours.
+        return (primary["localStartDay"] == other["localStartDay"] and primary["localEndDay"] == other["localEndDay"]
+                and all("nepean sportsplex" in normalize(row["venue"]) and "1701 woodroffe" in normalize(row["venue"])
+                        for row in (primary, other)))
     if a.startswith("lead-") and not b.startswith("lead-"):
         # An institution may put a building on one listing and a room on the other.
         if (same_dates and primary.get("campus") and primary["campus"] == other.get("campus")
@@ -70,6 +76,8 @@ def _covers(primary, other, normalize):
             return inside and _same_venue(primary, other, normalize)
         return same_dates and _same_venue(primary, other, normalize)
     if a == "tourism-london-special-events" and b == "london-economic-development":
+        if same_dates and "new-years-eve-in-the-park" in primary["url"] and "new-years-eve-park" in other["url"]:
+            return True
         # One festival listing can cover multiple public hours at the same show.
         return (primary["allDay"] and primary["localStartDay"] <= other["localStartDay"]
                 and other["localEndDay"] <= primary["localEndDay"]
@@ -100,6 +108,9 @@ def _covers(primary, other, normalize):
 def _merge(primary, other):
     # Null discovery means an original baseline listing, never newly discovered.
     primary["discoveredAt"] = min((primary.get("discoveredAt"), other.get("discoveredAt")), key=lambda d: d or "")
+    if primary["sourceId"] == "lead-ottawa-outdoor-travel" and other["sourceId"] == "ottawa-festivals":
+        for key in ("start", "end", "allDay", "venue"):
+            primary[key] = other[key]
     if other.get("discoveryUrl") and not primary.get("discoveryUrl"):
         primary.update(discoveryUrl=other["discoveryUrl"], discoveryPlatform=other["discoveryPlatform"])
     if other.get("campus"):
@@ -114,7 +125,7 @@ def _merge(primary, other):
         if other.get(key):
             primary[key] = True
     contacts = list(primary.get("contacts", []))
-    if other["sourceId"] in {"toronto-festivals", "london-economic-development"} and not other["allDay"]:
+    if other["sourceId"] in {"toronto-festivals", "london-economic-development", "ottawa-festivals"} and not other["allDay"]:
         # Retain the city link to verify exact opening hours on each date.
         schedule = {"role": "Daily hours", "url": other["url"], "name": "", "email": "", "phone": ""}
         if schedule not in contacts:

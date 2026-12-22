@@ -44,7 +44,7 @@ class SearchNotifications(unittest.TestCase):
 
     def publish(self):
         service.prepare(self.root, self.pending)
-        self.server = {k: (self.root / k).read_bytes() for k in (service.KEY, service.MANIFEST)}
+        self.server = {k: (self.root / k).read_bytes() for k in (service.KEY, service.MANIFEST, service.BASELINE)}
         service.notify(self.root, self.pending)
 
     def test_first_verification_then_only_changed_and_retired_pages(self):
@@ -70,7 +70,7 @@ class SearchNotifications(unittest.TestCase):
             with self.assertRaises(ValueError):
                 service.prepare(self.root, self.pending)
         self.sitemap(self.paths)
-        self.server[service.MANIFEST] = b'{"/subscriptions/token":"123"}'
+        self.server[service.BASELINE] = b'{"/subscriptions/token":"123"}'
         with self.assertRaises(ValueError):
             service.prepare(self.root, self.pending)
         self.assertFalse(self.posts)
@@ -83,6 +83,15 @@ class SearchNotifications(unittest.TestCase):
         with self.assertRaises(OSError):
             service.notify(self.root, self.pending)
         self.assertFalse(self.posts)
+
+    def test_failed_refresh_does_not_swallow_first_notifications(self):
+        path = self.root / 'data/events.json'
+        path.write_text(json.dumps({'sources': [{'status':'unavailable'}]}))
+        self.publish()
+        self.assertFalse(self.posts)
+        path.write_text(json.dumps({'sources': [{'status':'ok'}, {'status':'listed'}]}))
+        self.publish()
+        self.assertEqual(self.posts[0]['urlList'], [service.SITE + p for p in self.paths])
 
     def test_no_local_notification(self):
         with patch.dict(os.environ, {}, clear=True), patch('sys.argv', ['indexnow.py', 'notify']):

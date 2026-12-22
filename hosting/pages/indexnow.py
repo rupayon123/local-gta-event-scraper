@@ -16,6 +16,7 @@ HOST = 'local-gta-event-scraper.pages.dev'
 SITE = 'https://' + HOST
 API = 'https://api.indexnow.org/indexnow'
 MANIFEST = 'data/search-index.json'
+BASELINE = 'data/search-verified.json'
 KEY = 'indexnow.txt'  # Public proof of site ownership, independent of every account token.
 PATH = re.compile(r'/(?:alerts|calendar|explore|how-to|events(?:/[a-z0-9-]+)?)?')
 
@@ -71,7 +72,7 @@ def fingerprints(root):
 
 def prepare(root, pending):
     pages = fingerprints(root)
-    prior = json.loads(read_live(MANIFEST) or b'{}')
+    prior = json.loads(read_live(BASELINE) or b'{}')
     if not isinstance(prior, dict) or not all(PATH.fullmatch(p) for p in prior):
         raise ValueError('Invalid previous manifest')
     key = read_live(KEY) or secrets.token_hex(16).encode()
@@ -80,6 +81,15 @@ def prepare(root, pending):
     changed = sorted(p for p in pages.keys() | prior.keys() if pages.get(p) != prior.get(p))
     (root / KEY).write_bytes(key)
     (root / MANIFEST).write_text(json.dumps(pages, sort_keys=True, separators=(',', ':')))
+    # Delivery waits for a successful calendar check. An incomplete snapshot must
+    # not count as a submitted update on the next hosted recovery pass.
+    events = root / 'data/events.json'
+    complete = not events.exists() or all(
+        source['status'] in ('ok', 'listed') for source in json.loads(events.read_bytes())['sources'])
+    (root / BASELINE).write_text(json.dumps(pages if complete else prior, sort_keys=True, separators=(',', ':')))
+    if not complete:
+        print('IndexNow deferred until all calendar sources are current.')
+        return
     # Keep removed paths and the notification queue out of the public deployment.
     pending.write_text(json.dumps(changed))
     print(f'IndexNow prepared {len(pages)} public pages, {len(changed)} changes.')

@@ -52,7 +52,11 @@ def _fanshawe(source, start, end, load):
         link = re.search(r'href="(eventInfo/[A-Za-z0-9_-]+)"', card)
         if link:
             london.add(urljoin(source['pageUrl'], link[1]))
-    for event in _ical_rows(load(source['url'])[0], source, start, end):
+    yield from london_ical(source, start, end, load(source['url'])[0], london)
+
+
+def london_ical(source, start, end, content, london):
+    for event in _ical_rows(content, source, start, end):
         link = str(event['url'] or '')
         if link not in london:
             continue

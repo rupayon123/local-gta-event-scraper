@@ -1,4 +1,4 @@
-"""Offline regression coverage for the five calendars using the hosted reader."""
+"""Offline regression coverage for the calendars using the hosted reader."""
 from datetime import date, datetime, timedelta, timezone
 import json
 import os
@@ -49,7 +49,7 @@ class RegionalReaderTests(unittest.TestCase):
         item = dict(id=9, title="Lights", start_date="2027-01-19 17:00:00", url="https://example.org/lights")
         first = dict(total=2, total_pages=2, events=[item], next_rest_url=True)
         last = dict(first, next_rest_url=False, events=[dict(item, start_date="2027-01-20 17:00:00")])
-        for identifier in ("credit-valley-terra-cotta", "conservation-halton"):
+        for identifier in ("credit-valley-terra-cotta", "conservation-halton", "ottawa-cohere-centre", "explore-huntsville-events"):
             source = dict(id=identifier, url="https://example.org/events")
 
             def read(pages):
@@ -77,6 +77,15 @@ class RegionalReaderTests(unittest.TestCase):
                     dict(url=COLLEGE["url"] + "2027/02/discover.php"), dict(url="https://other.example/discover.php")):
             with self.subTest(bad=bad), self.assertRaises(SourceError):
                 read(dict(NIGHT, **bad))
+
+    def test_simcoe_data_keeps_only_links_from_the_designated_city(self):
+        source = dict(id="barrie-community", url="https://www.barrie.ca/community")
+        def read(item):
+            return regional_rows(source, START, END, lambda path, **_: (response(source,[item]), path))
+        row = dict(title="Community event", start="2027-01-12", url="https://www.barrie.ca/community/fair")
+        self.assertEqual(read(row), [row])
+        with self.assertRaises(SourceError):
+            read(dict(row, url="https://www.barrie.ca.example.org/"))
 
     def test_guelph_uses_organization_and_local_time_from_the_publisher(self):
         source = dict(id="uog-csa", url="https://csaonline.ca/events/")

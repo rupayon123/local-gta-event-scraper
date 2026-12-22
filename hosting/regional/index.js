@@ -1,5 +1,7 @@
 // A read-only Canadian regional calendar collector. Clients cannot supply
 // publisher URLs, headers or date ranges. This Worker has no access to mail or D1.
+import {simcoeRows} from './simcoe.js';
+import {fanshaweRows} from './fanshawe.js';
 import {collegeRows} from './college.js';
 
 const toronto = new Intl.DateTimeFormat('en-CA', {
@@ -11,8 +13,15 @@ const feeds = new Map([
   ['halton-region', 90],
   ['conestoga-public-events', 180],
   ['uog-csa', 365],
+  ['fanshawe-student-union', 365],
+  ['ottawa-cohere-centre', 365],
+  ['barrie-community', 365],
+  ['innisfil-community', 365],
+  ['explore-huntsville-events', 365],
 ]);
 const tribe = {
+  'ottawa-cohere-centre': 'https://coherecentre.ca/wp-json/tribe/events/v1/events',
+  'explore-huntsville-events': 'https://explorehuntsville.ca/wp-json/tribe/events/v1/events',
   'credit-valley-terra-cotta': 'https://cvc.ca/wp-json/tribe/events/v1/events?venue=37445',
   'conservation-halton': 'https://www.conservationhalton.ca/wp-json/tribe/events/v1/events',
 };
@@ -33,6 +42,8 @@ function publicEvent(item) {
 }
 
 async function published(id, page, start, end, getText) {
+  if (id === 'fanshawe-student-union') return fanshaweRows(start, end, getText);
+  if (id === 'barrie-community' || id === 'innisfil-community') return simcoeRows(id, start, end, getText);
   if (id === 'conestoga-public-events') return collegeRows(start, end, getText);
   if (id === 'halton-region' || id === 'uog-csa') {
     const halton = id === 'halton-region';

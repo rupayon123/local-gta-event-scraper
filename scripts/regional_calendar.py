@@ -9,7 +9,8 @@ from event_sources import SourceError, _tribe_rows
 
 HOST = "local-gta-event-scraper.pages.dev"
 REGIONAL_IDS = {"conservation-halton", "credit-valley-terra-cotta", "halton-region",
-                "conestoga-public-events", "uog-csa"}
+                "conestoga-public-events", "uog-csa", "fanshawe-student-union", "ottawa-cohere-centre",
+                "barrie-community", "innisfil-community", "explore-huntsville-events"}
 
 
 def regional_rows(source, start, end, load):
@@ -31,7 +32,8 @@ def regional_rows(source, start, end, load):
             raise SourceError("Unverified regional calendar")
         return response["data"]
 
-    if calendar in {"conservation-halton", "credit-valley-terra-cotta"}:
+    if calendar in {"conservation-halton", "credit-valley-terra-cotta", "ottawa-cohere-centre",
+                    "explore-huntsville-events"}:
         expected = None
         seen = set()
 
@@ -55,8 +57,20 @@ def regional_rows(source, start, end, load):
         return rows
 
     data = read()
+    if calendar == "fanshawe-student-union":
+        from london_campus import london_ical
+        if (not isinstance(data, dict) or not isinstance(data.get("ics"), str) or not isinstance(data.get("links"), list)
+                or not all(re.fullmatch(r"https://www\.fsu\.ca/eventInfo/[A-Za-z0-9_-]+", url) for url in data["links"])):
+            raise SourceError("Invalid Fanshawe campus events")
+        return london_ical(source, start, end, data["ics"].encode(), set(data["links"]))
     if not isinstance(data, list):
         raise SourceError("Invalid regional event list")
+    if calendar in {"barrie-community", "innisfil-community"}:
+        host = urlsplit(source["url"]).netloc
+        if len(data) > 900 or any(not row.get("title") or not row.get("start")
+                                  or not row.get("url", "").startswith("https://" + host + "/") for row in data):
+            raise SourceError("Unexpected municipal listing")
+        return data
     if calendar == "halton-region":
         from kentico_source import _region_row
         return [_region_row(item) for item in data]
