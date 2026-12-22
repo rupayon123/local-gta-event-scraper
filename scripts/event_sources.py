@@ -314,6 +314,8 @@ def _normalize(raw, source, base, window_start, window_end):
             event[key] = raw[key]
     if isinstance(raw.get("accessibility"), list):
         event["accessibility"] = [cleaned for value in raw["accessibility"] if (cleaned := clean_text(value, 80))][:14]
+    if isinstance(raw.get("contacts"), list):
+        event["contacts"] = raw["contacts"][:8]
     return event
 
 
@@ -585,6 +587,26 @@ def _schema_price(node):
     return "paid" if prices == {"paid"} else "unknown"
 
 
+def _schema_contacts(node, page_url):
+    contacts = []
+    for organizer in _taxons(node.get("organizer")):
+        if not isinstance(organizer, dict):
+            continue
+        types = _taxons(organizer.get("@type"))
+        if not any(isinstance(value, str) and value.endswith(("Organization", "Business", "Association")) for value in types):
+            continue
+        for entry in [organizer, *_taxons(organizer.get("contactPoint"))]:
+            if not isinstance(entry, dict):
+                continue
+            email = entry.get("email")
+            phone = entry.get("telephone")
+            url = web_url(entry.get("url") or organizer.get("url"), page_url) or page_url
+            if email or phone:
+                contacts.append({"name": organizer.get("name"), "role": entry.get("contactType") or "Organizer",
+                                 "email": email, "phone": phone, "url": url})
+    return contacts[:8]
+
+
 def _schema_events(node, page_url):
     if isinstance(node, list):
         for child in node:
@@ -632,6 +654,7 @@ def _schema_events(node, page_url):
                 "online": online,
                 "tags": tags + keywords,
                 "accessibility": accessibility,
+                "contacts": _schema_contacts(node, page_url),
             }
         for key in ("@graph", "itemListElement", "item", "subEvent", "event", "mainEntity"):
             if key in node:

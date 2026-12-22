@@ -101,7 +101,7 @@ test('availability, confirmation, scanner-safe GET, sign-up cooldown and one-cli
 
   const filters = {
     regions: ['York', north], categories: ['arts-culture', 'markets'], accessibility: true,
-    seasonal: true, price: 'free', dateRange: 'week',
+    seasonal: true, price: 'free', dateRange: 'week', mode: 'calendar',
   };
   assert.equal((await signup(env, filters)).status, 202);
   assert.equal((await signup(env, filters)).status, 202);
@@ -135,11 +135,9 @@ test('availability, confirmation, scanner-safe GET, sign-up cooldown and one-cli
   const preview = await handleSubscriptionRequest(new Request(unsubscribe), env);
   assert.match(await preview.text(), /Unsubscribe from event alerts/);
   assert.equal(sqlite.prepare('SELECT count(*) AS count FROM subscriptions').get().count, 1);
-  const removed = await handleSubscriptionRequest(new Request(unsubscribe, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-    body: 'List-Unsubscribe=One-Click',
-  }), env);
+  const mailForm = new FormData();
+  mailForm.set('List-Unsubscribe', 'One-Click');
+  const removed = await handleSubscriptionRequest(new Request(unsubscribe, {method: 'POST', body: mailForm}), env);
   assert.equal(removed.status, 204);
   assert.equal(sqlite.prepare('SELECT count(*) AS count FROM subscriptions').get().count, 0);
 });
@@ -177,6 +175,7 @@ test('digest uses filters and consent time, survives retries, and suppresses old
   assert.equal(mail[1].data.length, 1);
   assert.match(mail[1].data[0].text, /1 new event matches/);
   assert.match(mail[1].data[0].text, /Winter market/);
+  assert.match(mail[1].data[0].text, /\?mode=calendar&/);
   assert.doesNotMatch(mail[1].data[0].text, /Winter in Durham|No seasonal tag/);
   assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'already_sent', sent: 0});
   clock.mock.mockImplementation(() => now + 86400000);
@@ -188,6 +187,10 @@ test('invalid or cross-origin signup requests do not send email', async (t) => {
   const {env} = environment(t);
   const mail = mockResend(t);
   assert.equal((await signup(env, {regions: ['Mississauga']})).status, 400);
+  assert.equal((await signup(env, {opportunityType: 'unrecognized'})).status, 400);
+  assert.equal((await signup(env, {minLeadDays: -1})).status, 400);
+  assert.equal((await signup(env, {minLeadDays: 366})).status, 400);
+  assert.equal((await signup(env, {minLeadDays: '2'})).status, 400);
   const crossSite = await handleSubscriptionRequest(new Request(endpoint, {
     method: 'POST',
     headers: {'Content-Type': 'application/json', Origin: 'https://other.example.net'},
@@ -195,4 +198,131 @@ test('invalid or cross-origin signup requests do not send email', async (t) => {
   }), env);
   assert.equal(crossSite.status, 403);
   assert.equal(mail.length, 0);
+});
+
+test('allows exact public site origin, filters opportunities, and preserves Pages URL in links', async (t) => {
+  const {env, sqlite} = environment(t);
+  const publicOrigin = 'https://publisher.github.io';
+  const publicSite = `${publicOrigin}/local-gta-event-scraper/`;
+  env.PUBLIC_SITE_URL = publicSite;
+  const mail = mockResend(t);
+  t.mock.method(Date, 'now', () => now);
+
+  const get = await handleSubscriptionRequest(new Request(endpoint, {headers: {Origin: publicOrigin}}), env);
+  assert.deepEqual(await get.json(), {enabled: true});
+  assert.equal(get.headers.get('Access-Control-Allow-Origin'), publicOrigin);
+  const preflight = (caller) => handleSubscriptionRequest(new Request(endpoint, {
+    method: 'OPTIONS', headers: {
+      Origin: caller, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type',
+    },
+  }), env);
+  const allowed = await preflight(publicOrigin);
+  assert.equal(allowed.status, 204);
+  assert.equal(allowed.headers.get('Access-Control-Allow-Origin'), publicOrigin);
+  assert.equal(allowed.headers.get('Access-Control-Allow-Credentials'), null);
+  const rejected = await preflight(publicOrigin + '.other.example');
+  assert.equal(rejected.status, 403);
+  assert.equal(rejected.headers.get('Access-Control-Allow-Origin'), null);
+
+  const registered = await handleSubscriptionRequest(new Request(endpoint, {
+    method: 'POST',
+    headers: {Origin: publicOrigin, 'Content-Type': 'application/json'},
+    body: JSON.stringify({email: inbox, filters: {regions: ['Toronto'], opportunityType: 'holiday-markets'}}),
+  }), env);
+  assert.equal(registered.status, 202);
+  assert.equal(registered.headers.get('Access-Control-Allow-Origin'), publicOrigin);
+  const confirmationUrl = mail[0].data.text.match(/https:\/\/[^\n]+\/confirm\?token=[a-f0-9]+/)[0];
+  assert.equal(new URL(confirmationUrl).origin, origin);
+  const confirmationPage = await handleSubscriptionRequest(new Request(confirmationUrl), env);
+  assert.ok((await confirmationPage.text()).includes(publicSite));
+  const confirmed = await buttonPost(`${endpoint}/confirm`, new URL(confirmationUrl).searchParams.get('token'), env);
+  assert.equal(confirmed.status, 200);
+  const subscriber = sqlite.prepare('SELECT * FROM subscriptions').get();
+  assert.equal(JSON.parse(subscriber.filters_json).mode, 'opportunities');
+  sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?').run(now - 10000);
+
+  const event = {id: 'market', title: 'Winter bazaar', region: 'Toronto', start: '2026-12-23', allDay: true,
+    discoveredAt: new Date(now - 5000).toISOString(), url: 'https://market.example.net/bazaar',
+    opportunity: {type: 'holiday-markets', status: 'organizer-invites', label: 'Vendor applications open',
+      actionUrl: 'https://market.example.net/apply'}};
+  const events = [event,
+    {...event, id: 'calendar-item', title: 'Regular calendar listing', opportunity: null},
+    {...event, id: 'other-opportunity', title: 'Other opportunity',
+      opportunity: {type: 'public-expos', status: 'review'}}];
+  assert.deepEqual(await sendDailyDigests(env, {updatedAt: new Date(now).toISOString(), events}), {status: 'sent', sent: 1});
+  const message = mail[1].data[0].text;
+  assert.match(message, /Vendor applications open/);
+  assert.ok(message.includes(`${publicSite}?type=holiday-markets&region=Toronto`));
+  assert.doesNotMatch(message, /Regular calendar listing|Other opportunity/);
+});
+
+test('Brevo uses the generic sender and delivers an event brief with Toronto lead time and published contacts', async (t) => {
+  const {env, sqlite} = environment(t);
+  env.MAIL_PROVIDER = 'brevo';
+  env.MAIL_FROM = 'project-alerts@example.net';
+  env.BREVO_API_KEY = 'mock-brevo-key';
+  delete env.RESEND_API_KEY;
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, 'https://api.brevo.com/v3/smtp/email');
+    assert.equal(init.headers['api-key'], 'mock-brevo-key');
+    assert.equal(init.headers.Authorization, undefined);
+    sent.push(JSON.parse(init.body));
+    const result = [{status: 201}, {status: 503}, {status: 400, code: 'duplicate_parameter'}][sent.length - 1];
+    return Response.json({code: result.code}, {status: result.status});
+  });
+  // Toronto is still December 21 at this UTC hour.
+  const runAt = Date.parse('2026-12-22T02:00:00Z');
+  t.mock.method(Date, 'now', () => runAt);
+  const availability = await handleSubscriptionRequest(new Request(endpoint), env);
+  assert.deepEqual(await availability.json(), {enabled: true});
+  const registered = await signup(env, {dateRange: 'week', minLeadDays: 3, opportunityType: 'holiday-markets'});
+  assert.equal(registered.status, 202);
+  assert.deepEqual(sent[0].sender, {name: 'Local GTA Event Scraper', email: 'project-alerts@example.net'});
+  assert.deepEqual(sent[0].to, [{email: inbox}]);
+  assert.match(sent[0].headers.idempotencyKey, /^[a-f0-9-]{36}$/);
+  assert.match(sent[0].textContent, /At least 3 days before the event/);
+  const confirm = sent[0].textContent.match(/https:\/\/[^\n]+\/confirm\?token=[a-f0-9]+/)[0];
+  const confirmed = await buttonPost(`${endpoint}/confirm`, new URL(confirm).searchParams.get('token'), env);
+  assert.equal(confirmed.status, 200);
+  assert.equal(JSON.parse(sqlite.prepare('SELECT filters_json FROM subscriptions').get().filters_json).minLeadDays, 3);
+  sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?').run(runAt - 10000);
+
+  const match = {
+    id: 'lead-match', title: 'Winter market', region: 'York', municipality: 'Markham', venue: 'Market Hall',
+    url: 'https://events.example.net/winter', source: 'Local Market Association',
+    sourceUrl: 'https://events.example.net/calendar',
+    opportunity: {
+      type: 'holiday-markets', status: 'organizer-invites', label: 'Apply to exhibit',
+      detail: 'Applications for community exhibitors are open.', actionUrl: 'https://events.example.net/apply',
+    },
+    contacts: [
+      {name: 'Exhibitor team', role: 'Applications', email: 'vendors@example.net', url: 'https://events.example.net/team'},
+      {name: 'Organizer office', role: 'Backup', phone: '+1 416 555 0100'},
+    ],
+    price: 'paid', accessibility: ['Wheelchair accessible entrance'], allDay: false,
+    discoveredAt: new Date(runAt - 5000).toISOString(),
+    start: '2026-12-24T19:00:00-05:00', end: '2026-12-24T22:00:00-05:00',
+    localStartDay: '2026-12-24', localEndDay: '2026-12-24',
+  };
+  const tooSoon = {...match, id: 'too-soon', title: 'Event starting too soon',
+    start: '2026-12-23T19:00:00-05:00', end: '2026-12-23T22:00:00-05:00',
+    localStartDay: '2026-12-23', localEndDay: '2026-12-23'};
+  const snapshot = {updatedAt: new Date(runAt).toISOString(), events: [tooSoon, match]};
+  assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'sent', sent: 1});
+  assert.deepEqual(sent[1], sent[2]);
+  assert.equal(sent[1].to, undefined);
+  assert.equal(sent[1].messageVersions.length, 1);
+  const [digest] = sent[1].messageVersions;
+  assert.deepEqual(digest.to, [{email: inbox}]);
+  for (const text of [
+    'Winter market', 'Dec 24, 2026', 'Market Hall · Markham · York', 'Admission · Paid',
+    'Accessibility · Wheelchair accessible entrance', 'Organizer invites participation',
+    'Applications for community exhibitors are open.', 'https://events.example.net/apply',
+    'https://events.example.net/winter', 'https://events.example.net/calendar',
+    'vendors@example.net', 'Organizer office (Backup) · +1 416 555 0100', 'lead=3&unit=days', '/unsubscribe?token=',
+  ]) assert.ok(digest.textContent.includes(text), text);
+  assert.doesNotMatch(digest.textContent, /Event starting too soon/);
+  assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'already_sent', sent: 0});
+  assert.equal(sent.length, 3);
 });

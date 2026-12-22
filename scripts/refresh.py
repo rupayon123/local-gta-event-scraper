@@ -47,6 +47,19 @@ ACCESSIBILITY = re.compile(
 )
 NEGATION = re.compile(r"\b(?:no|not|without|never|isn't|aren't|unavailable|non-)\b", re.I)
 
+OPPORTUNITY_RULES = (
+    ("drive-through", "Drive-through event", r"drive[- ](?:thru|through).{0,40}(?:light|holiday|christmas)|(?:light|holiday|christmas).{0,40}drive[- ](?:thru|through)"),
+    ("pet-shows", "Pet or animal show", r"(?:pet|cat|dog|reptile|aquatic|animal) (?:shows?|expos?|conventions?|festivals?)"),
+    ("holiday-markets", "Seasonal market", r"(?:holiday|christmas|winter|spring|fall|autumn|seasonal) (?:night |pop[- ]up )?(?:markets?|fairs?)|home for the holidays|santa claus parade"),
+    ("halloween", "Halloween event", r"halloween (?:festival|parade|market|haunt|walk|night|event)|trunk[- ]or[- ]treat|pumpkin (?:festival|parade)|haunted (?:trail|walk|houses?)"),
+    ("tech-accessibility", "Technology or accessibility event", r"(?:technology|tech|accessibility|disability|assistive tech|adaptive|innovation|mobility|ai) (?:summits?|expos?|conferences?|conventions?|trade shows?|fairs?|forums?)|(?:summit|expo|conference) (?:on |for )?(?:accessibility|disability|assistive tech)"),
+    ("cultural-festivals", "Cultural festival", r"durga puja|diwali (?:mela|festival|celebration)|(?:lunar new year|ramadan|eid|holi|vaisakhi|navratri|caribana|cultural|heritage|multicultural|south asian) (?:festival|fair|mela|parade|celebration|expo)|(?:greek|italian|filipino|indigenous|ukrainian|polish|caribbean|arab) (?:street )?festival"),
+    ("public-expos", "Public show or convention", r"(?:trade|home|garden|sportsmen|outdoor|motorcycle|auto|car|boat|craft|outdoor adventure|travel) (?:and [a-z]+ )?(?:show|expo|convention|fair)|street festival|community fair|(?<!job )expo\b|comic con|fan expo"),
+)
+OPPORTUNITY_TYPES = {kind for kind, _, _ in OPPORTUNITY_RULES}
+OPPORTUNITY_STATUSES = {"organizer-invites", "review", "drive-through-visit"}
+
+
 
 def clean(value, limit=500):
     if not isinstance(value, str):
@@ -71,6 +84,29 @@ def website(value):
     except ValueError:
         pass
     return ""
+
+
+def public_contacts(values, fallback_url):
+    if not isinstance(values, list):
+        return []
+    contacts = []
+    for raw in values[:8]:
+        if not isinstance(raw, dict):
+            continue
+        contact = {
+            "name": clean(raw.get("name"), 100),
+            "role": clean(raw.get("role"), 100),
+            "email": clean(raw.get("email"), 200).removeprefix("mailto:"),
+            "phone": clean(raw.get("phone"), 60).removeprefix("tel:"),
+            "url": website(raw.get("url")) or fallback_url,
+        }
+        if not re.fullmatch(r"[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+", contact["email"]):
+            contact["email"] = ""
+        if not re.fullmatch(r"[+0-9(). /xext#-]+", contact["phone"], re.I):
+            contact["phone"] = ""
+        if any(contact[key] for key in ("name", "role", "email", "phone")) and contact not in contacts:
+            contacts.append(contact)
+    return contacts
 
 
 def parse_time(value):
@@ -114,6 +150,33 @@ def classify(event, source, title):
     return "other", seasonal
 
 
+def event_opportunity(raw, source, title, category, link):
+    curated = raw.get("opportunity")
+    if source.get("kind") == "curated" and isinstance(curated, dict):
+        opportunity_type = curated.get("type")
+        status = curated.get("status")
+        if opportunity_type in OPPORTUNITY_TYPES and status in OPPORTUNITY_STATUSES:
+            detail = clean(curated.get("detail"), 360)
+            label = clean(curated.get("label"), 80)
+            return {"type": opportunity_type, "status": status, "label": label,
+                    "detail": detail, "actionUrl": website(curated.get("actionUrl")) or link}
+
+    is_program = re.search(r"\b(?:storytimes?|story time|classes?|camps?|workshops?)\b", title, re.I)
+    at_library = re.search(r"\blibrar(?:y|ies)\b", source.get("name", ""), re.I)
+    public_show = re.search(r"\b(?:fair|market|festival|parade|expo|convention)\b", title, re.I)
+    restricted = re.search(r"\(for (?:newcomer|registered|school|library|[a-z]+ seniors?)|\bprivate event\b", title, re.I)
+    if restricted or (is_program and (category == "family" or at_library)) or (at_library and not public_show):
+        return None
+    for kind, label, pattern in OPPORTUNITY_RULES:
+        if source.get("opportunityType") == kind or re.search(rf"\b(?:{pattern})\b", title, re.I):
+            return {
+                "type": kind, "status": "review", "label": label,
+                "detail": "Review the organizer’s event page for participation options.",
+                "actionUrl": link,
+            }
+    return None
+
+
 def event_record(raw, source, start_day, end_day):
     title = clean(raw.get("title"), 240)
     link = website(raw.get("url")) or website(source.get("pageUrl") or source.get("site") or source["url"])
@@ -139,12 +202,16 @@ def event_record(raw, source, start_day, end_day):
     if local_end < start_day or begins.date() >= end_day:
         return None
 
-    region = source["region"]
+    published_region = raw.get("region") if source.get("kind") == "curated" else None
+    region = published_region if published_region in REGIONS else source["region"]
     municipality = clean(raw.get("municipality"), 80)
-    city_key = normalized(re.sub(r"[, ]+(?:ON|Ontario)(?:[, ]+Canada)?$", "", municipality, flags=re.I))
+    short_city = re.sub(r"^(?:city|town|township) of ", "", municipality, flags=re.I)
+    city_key = normalized(re.sub(r"[, ]+(?:ON|Ontario)(?:[, ]+Canada)?$", "", short_city, flags=re.I))
     if city_key in CITIES:
         region, municipality = CITIES[city_key]
-    elif source.get("requireKnownCity"):
+    elif source.get("requireKnownCity") or (
+        not published_region and city_key and city_key not in {"online", "virtual", "gta", "greater toronto area"}
+    ):
         return None
     else:
         municipality = clean(source.get("municipality"), 80)
@@ -163,15 +230,22 @@ def event_record(raw, source, start_day, end_day):
     id_parts = (source["id"], external, start_value) if external else (
         source["id"], normalized(title), start_value, normalized(venue)
     )
-    return {
+    public_source_url = website(source.get("pageUrl") or source.get("site") or source["url"]) or link
+    contacts = public_contacts(raw.get("contacts"), link)
+    result = {
         "id": sha256("\x1f".join(id_parts).encode()).hexdigest()[:24],
         "title": title, "start": start_value, "end": end_value, "allDay": all_day,
         "localStartDay": begins.date().isoformat(), "localEndDay": local_end.isoformat(),
         "region": region, "municipality": municipality, "venue": venue, "url": link,
-        "source": source["name"], "sourceId": source["id"], "category": category,
-        "price": price, "accessibility": source_accessibility(raw, access_text), "seasonal": seasonal,
+        "source": source["name"], "sourceId": source["id"], "sourceUrl": public_source_url,
+        "category": category,
+        "price": price, "opportunity": event_opportunity(raw, source, title, category, link),
+        "accessibility": source_accessibility(raw, access_text), "seasonal": seasonal,
         "description": clean(raw.get("description"), 360) if source.get("descriptionAllowed") else "",
     }
+    if contacts:
+        result["contacts"] = contacts
+    return result
 
 
 def event_key(event):
@@ -203,8 +277,11 @@ def write_file(path, data):
 
 def collect(source, today, until):
     try:
-        rows = fetch_source(source, today, until)
-        events = [record for row in rows if (record := event_record(row, source, today, until))]
+        is_curated = source.get("kind") == "curated"
+        max_days = 366 if is_curated else source.get("windowDays")
+        event_until = today + timedelta(days=max_days) if max_days else until
+        rows = source["events"] if is_curated else fetch_source(source, today, event_until)
+        events = [record for row in rows if (record := event_record(row, source, today, event_until))]
         return source, events, None
     except Exception as error:
         return source, [], f"{type(error).__name__}: {clean(str(error), 240)}"
@@ -234,35 +311,39 @@ def refresh(registry, output, digest_output, now, window_days):
                     event for event in previous_events
                     if event["sourceId"] == source["id"]
                     and event["localEndDay"] >= today.isoformat()
-                    and event["localStartDay"] < until.isoformat()
+                    and event["localStartDay"] < (today + timedelta(days=source.get("windowDays", window_days))).isoformat()
                 ]
                 details.update(status="stale" if "lastSuccessAt" in old else "unavailable")
                 if "lastSuccessAt" in old:
                     details["lastSuccessAt"] = old["lastSuccessAt"]
             else:
-                details.update(status="ok", lastSuccessAt=timestamp)
+                details.update(status="listed" if source.get("kind") == "curated" else "ok",
+                               lastSuccessAt=source.get("checkedAt", timestamp))
             details["eventCount"] = len(rows)
             status.append(details)
             for event in rows:
                 key = event_key(event)
                 prior = old_ids.get(event["id"]) or old_keys.get(key)
                 event["discoveredAt"] = prior.get("discoveredAt") if prior else could_be_new
-                chosen.setdefault(key, event)
-    if not any(source["status"] == "ok" for source in status):
+                winner = chosen.get(key)
+                if winner is None or source.get("kind") == "curated":
+                    chosen[key] = event
+    if not any(source["status"] == "ok" and not source["id"].startswith("lead-") for source in status):
         raise RuntimeError("Every source failed. The last public snapshot is retained.")
     events = sorted(chosen.values(), key=lambda event: (event["start"], event["region"], event["title"].casefold()))
     event_counts = {region: sum(event["region"] == region for event in events) for region in REGIONS}
     envelope = {
         "generatedAt": timestamp, "updatedAt": timestamp, "events": events, "sources": status,
-        "coverage": {"windowDays": window_days, "through": (until - timedelta(days=1)).isoformat(),
+        "coverage": {"windowDays": window_days, "through": (until - timedelta(days=1)).isoformat(), "opportunityWindowDays": 366,
                      "regions": event_counts, "timeZone": "America/Toronto"},
     }
 
     oldest_discovery = (now - timedelta(days=3)).isoformat(timespec="seconds")
     digest_fields = ("id", "title", "start", "end", "allDay", "localStartDay", "localEndDay", "region",
-                     "municipality", "venue", "url", "source", "category", "price", "description", "accessibility", "seasonal", "discoveredAt")
+                     "municipality", "venue", "url", "source", "sourceUrl", "category", "price", "description",
+                     "accessibility", "seasonal", "opportunity", "contacts", "discoveredAt")
     candidates = [
-        {key: event[key] for key in digest_fields}
+        {key: event[key] for key in digest_fields if key in event}
         for event in events
         if event["discoveredAt"] and event["discoveredAt"] >= oldest_discovery
     ]
@@ -276,16 +357,27 @@ def main():
     parser.add_argument("--registry", type=Path, default=ROOT / "config/sources.json")
     parser.add_argument("--out", type=Path, default=ROOT / "site/data/events.json")
     parser.add_argument("--digest-out", type=Path, default=ROOT / "site/data/digest-events.json")
+    parser.add_argument("--opportunities", type=Path, default=ROOT / "config/opportunities.json")
     parser.add_argument("--window-days", type=int, default=90, choices=range(1, 366), metavar="1–365")
     args = parser.parse_args()
     sources = read_file(args.registry, [])
+    curated = read_file(args.opportunities, {})
+    for source in curated.get("sources", []):
+        rows = [row for row in curated.get("events", []) if row.get("source") in (source["id"], source["name"])]
+        if rows:
+            source_region = source.get("region") or rows[0]["region"]
+            sources.append({**source, "id": "lead-" + source["id"], "kind": "curated", "events": rows,
+                            "region": source_region})
     ids = {source["id"] for source in sources}
     if not sources or len(ids) != len(sources) or any(source["region"] not in REGIONS for source in sources):
         parser.error("Registry must contain unique source IDs and valid regions.")
     result = refresh(sources, args.out, args.digest_out, datetime.now(timezone.utc), args.window_days)
     coverage = ", ".join(f"{name}: {count}" for name, count in result["coverage"]["regions"].items())
-    active = sum(source["status"] == "ok" for source in result["sources"])
-    print(f"{len(result['events'])} upcoming events ({coverage}) from {active}/{len(sources)} live sources.")
+    calendar_checks = [source for source in result["sources"] if source["status"] != "listed"]
+    active = sum(source["status"] == "ok" for source in calendar_checks)
+    lead_count = sum(event["opportunity"] is not None for event in result["events"])
+    print(f"{len(result['events'])} upcoming events ({coverage}), {lead_count} opportunities, "
+          f"{active}/{len(calendar_checks)} calendar checks succeeded.")
 
 
 if __name__ == "__main__":

@@ -1,23 +1,35 @@
+import { copyEvent, leadTimeLabel, publicContacts, savedIds, savedStorageKey, toggleSaved } from './event-tools.js';
+
 const $ = (selector) => document.querySelector(selector);
 const form = $('#filters');
 const query = $('#query');
 const region = $('#region');
 const dateRange = $('#date-range');
 const category = $('#category');
+const opportunityType = $('#opportunity-type');
+const viewMode = $('#view-mode');
+const opportunityMode = $('#mode-opportunities');
+const calendarMode = $('#mode-calendar');
+const explore = $('#explore');
+const resultTitle = $('#result-title');
 const price = $('#price');
 const accessibility = $('#accessibility');
 const seasonal = $('#seasonal');
+const minimumLead = $('#min-lead');
+const leadUnit = $('#lead-unit');
 const clearFilters = $('#reset-filters');
 const count = $('#result-count');
 const list = $('#event-list');
 const template = $('#event-template');
 const message = $('#feed-message');
+const cardActionStatus = $('#card-action-status');
 const freshness = $('#freshness');
 const warning = $('#feed-warning');
 const pagination = $('#pagination');
 const more = $('#show-more');
 const summary = $('#filter-summary');
 const subscriptionForm = $('#subscription-form');
+const subscriptionPrivacy = $('#subscription-privacy');
 const subscriptionStatus = $('#subscription-status');
 const subscriptionEmail = $('#subscribe-email');
 const subscriptionButton = $('#subscribe-button');
@@ -33,13 +45,20 @@ const freshnessDate = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, mon
 const displayTime = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, hour: 'numeric', minute: '2-digit' });
 const number = new Intl.NumberFormat('en-CA');
 const admissionLabels = { free: 'Free', paid: 'Paid', unknown: 'Price unlisted' };
-const fields = [region, dateRange, category, price];
+const fields = [region, dateRange, category, opportunityType, price];
+const opportunityTypes = new Map([...opportunityType.options].map((option) => [option.value, option.textContent]));
+const opportunityStatuses = {
+  'organizer-invites': { label: 'Organizer invites participation', action: 'See participation details' },
+  review: { label: 'Confirm with organizer', action: 'Review organizer details' },
+  'drive-through-visit': { label: 'Drive-through visit', action: 'See visit details' },
+};
 const switches = [accessibility, seasonal];
 let feed = null;
 let records = [];
 let visible = pageSize;
 let searchTimer;
 let subscriptionsEnabled = false;
+const subscriptionEndpoint = getSubscriptionEndpoint();
 
 function key(date = new Date()) {
   const parts = Object.fromEntries(basicDate.formatToParts(date).map(({ type, value }) => [type, value]));
@@ -70,6 +89,7 @@ function prepareEvent(event, sourceMap) {
   if (!suppliedEndDay && dateOnly.test(event.end)) lastDay = shiftDate(lastDay, -1);
   if (lastDay < firstDay) lastDay = firstDay;
   const source = sourceMap.get(event.sourceId || event.source);
+  const opportunity = prepareOpportunity(event.opportunity, source?.status === 'listed');
   const accessLabels = featureNames(event.accessibility);
   const seasonalLabels = featureNames(event.seasonal);
   const verifiedAccess = event.accessibility === true || accessLabels.length > 0;
@@ -81,6 +101,7 @@ function prepareEvent(event, sourceMap) {
     startsAt: dateOnly.test(event.start) ? 0 : new Date(event.start).getTime(),
     endsAt: dateOnly.test(event.end) ? NaN : new Date(event.end || '').getTime(),
     price: Object.hasOwn(admissionLabels, event.price) ? event.price : 'unknown',
+    opportunity,
     sourceName: source?.name || event.sourceName || event.source || '',
     sourceUrl: source?.page || source?.url || '',
     category: String(event.category || 'other').toLowerCase(),
@@ -88,7 +109,21 @@ function prepareEvent(event, sourceMap) {
     seasonalLabels,
     verifiedAccess,
     verifiedSeasonal,
-    searchText: normalize([event.title, event.municipality, event.venue, event.region, event.category, event.description, source?.name, ...accessLabels, ...seasonalLabels].filter(Boolean).join(' ')),
+    searchText: normalize([event.title, event.municipality, event.venue, event.region, event.category, event.description, source?.name, opportunity?.typeLabel, ...accessLabels, ...seasonalLabels].filter(Boolean).join(' ')),
+  };
+}
+
+function prepareOpportunity(value, organizerPage) {
+  if (!value?.type || !opportunityTypes.has(value.type) || !Object.hasOwn(opportunityStatuses, value.status)) return null;
+  const status = opportunityStatuses[value.status];
+  return {
+    type: value.type,
+    status: value.status,
+    typeLabel: opportunityTypes.get(value.type),
+    label: status.label,
+    detail: limitedText(value.detail, 315),
+    actionText: (organizerPage && limitedText(value.label, 70)) || status.action,
+    actionUrl: safeLink(value.actionUrl),
   };
 }
 
@@ -103,33 +138,79 @@ function normalize(value) {
   return String(value || '').normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en-CA');
 }
 
+function selectMode(mode) {
+  calendarMode.checked = mode === 'calendar';
+  opportunityMode.checked = !calendarMode.checked;
+  updateModeFields();
+}
+
+function updateModeFields() {
+  $('#event-category-field').hidden = !calendarMode.checked;
+  category.disabled = !calendarMode.checked;
+  $('#opportunity-type-field').hidden = calendarMode.checked;
+  opportunityType.disabled = calendarMode.checked;
+  resultTitle.textContent = calendarMode.checked ? 'Upcoming events' : 'Upcoming opportunities';
+}
+
+function leadLimit() {
+  return leadUnit.value === 'weeks' ? 52 : 365;
+}
+
+function normalizedLead(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? Math.max(0, Math.min(Math.trunc(amount), leadLimit())) : 0;
+}
+
+function leadDays() {
+  return normalizedLead(minimumLead.value) * (leadUnit.value === 'weeks' ? 7 : 1);
+}
+
+function setLead(value) {
+  minimumLead.max = String(leadLimit());
+  minimumLead.value = String(normalizedLead(value));
+}
+
 function stateFromUrl() {
   const values = new URLSearchParams(window.location.search);
+  selectMode(values.get('mode'));
   query.value = (values.get(query.name) || '').slice(0, query.maxLength);
   for (const field of fields) {
     const desired = values.get(field.name);
     field.selectedIndex = Math.max(0, Array.from(field.options).findIndex(({ value }) => desired === value));
   }
   for (const toggle of switches) toggle.checked = values.get(toggle.name) === '1';
+  leadUnit.value = values.get(leadUnit.name) === 'weeks' ? 'weeks' : 'days';
+  setLead(values.get(minimumLead.name));
 }
 
 function stateToUrl() {
   const url = new URL(window.location.href);
+  if (calendarMode.checked) url.searchParams.set('mode', 'calendar');
+  else url.searchParams.delete('mode');
   if (query.value.trim()) url.searchParams.set(query.name, query.value.trim());
   else url.searchParams.delete(query.name);
   for (const field of fields) {
-    if (field.selectedIndex > 0) url.searchParams.set(field.name, field.value);
+    if (!field.disabled && field.selectedIndex > 0) url.searchParams.set(field.name, field.value);
     else url.searchParams.delete(field.name);
   }
   for (const toggle of switches) {
     if (toggle.checked) url.searchParams.set(toggle.name, '1');
     else url.searchParams.delete(toggle.name);
   }
+  const lead = normalizedLead(minimumLead.value);
+  if (lead > 0) {
+    url.searchParams.set(minimumLead.name, String(lead));
+    url.searchParams.set(leadUnit.name, leadUnit.value);
+  } else {
+    url.searchParams.delete(minimumLead.name);
+    url.searchParams.delete(leadUnit.name);
+  }
   if (url.href !== window.location.href) history.replaceState(null, '', url);
 }
 
 function activeFilters() {
-  return Boolean(query.value.trim() || fields.some((field) => field.selectedIndex > 0) || switches.some((field) => field.checked));
+  return Boolean(query.value.trim() || fields.some((field) => !field.disabled && field.selectedIndex > 0)
+    || switches.some((field) => field.checked) || leadDays());
 }
 
 function getDateWindow(today, range) {
@@ -149,13 +230,17 @@ function getMatches() {
   const now = new Date();
   const today = key(now);
   const [start, end] = getDateWindow(today, dateRange.value);
+  const lead = leadDays();
+  const earliestStart = lead ? shiftDate(today, lead) : '';
   const terms = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
   const matches = records.filter((event) =>
     event.lastDay >= start
     && (!end || event.firstDay <= end)
+    && (!earliestStart || event.firstDay >= earliestStart)
     && (event.allDay || !event.startsAt || (event.endsAt || event.startsAt) >= now.getTime())
     && (!region.value || event.region === region.value)
-    && (!category.value || event.category === category.value)
+    && (calendarMode.checked || (event.opportunity && (!opportunityType.value || event.opportunity.type === opportunityType.value)))
+    && (category.disabled || !category.value || event.category === category.value)
     && (price.value === 'all' || event.price === price.value)
     && (!accessibility.checked || event.verifiedAccess)
     && (!seasonal.checked || event.verifiedSeasonal)
@@ -168,7 +253,15 @@ function getMatches() {
     else upcoming.push(event);
   }
   ongoing.sort((left, right) => left.lastDay.localeCompare(right.lastDay));
-  return upcoming.concat(ongoing);
+  if (calendarMode.checked) return upcoming.concat(ongoing);
+
+  const activeVisits = [];
+  const otherOngoing = [];
+  for (const event of ongoing) {
+    if (event.opportunity.status === 'drive-through-visit') activeVisits.push(event);
+    else otherOngoing.push(event);
+  }
+  return activeVisits.concat(upcoming, otherOngoing);
 }
 
 function safeLink(value) {
@@ -206,7 +299,7 @@ function limitedText(value, maximum) {
   return excerpt.trim() + '…';
 }
 
-function renderEvent(event, today) {
+function renderEvent(event, today, saved) {
   const card = template.content.cloneNode(true);
   const ongoing = event.firstDay < today;
   const date = dateFromKey(ongoing ? event.lastDay : event.firstDay);
@@ -214,7 +307,7 @@ function renderEvent(event, today) {
   setText(card, '.month', tileMonth.format(date).replace('.', ''));
   setText(card, '.day', String(date.getUTCDate()));
   const match = Array.from(category.options).find(({ value }) => value === event.category);
-  setText(card, '.category', match?.textContent || event.category);
+  setText(card, '.category', calendarMode.checked ? match?.textContent || event.category : event.opportunity?.typeLabel);
   const priceTag = setText(card, '.price-tag', admissionLabels[event.price]);
   priceTag.classList.toggle('is-free', event.price === 'free');
 
@@ -231,6 +324,7 @@ function renderEvent(event, today) {
   }
 
   setText(card, '.event-date', cardDate(event, ongoing));
+  if (!calendarMode.checked) setText(card, '.event-planning', leadTimeLabel(event));
   const places = [...new Set([event.venue, event.municipality || event.region].filter(Boolean))];
   setText(card, '.event-place', places.join(' · '));
   setText(card, '.event-description', limitedText(event.description, 145));
@@ -244,6 +338,8 @@ function renderEvent(event, today) {
     badge.textContent = label;
     features.append(badge);
   }
+  if (event.opportunity) renderOpportunity(card, event.opportunity);
+  renderContacts(card, publicContacts(event));
   const source = setText(card, '.event-source', event.sourceName ? 'Source: ' + event.sourceName : '');
   if (event.sourceName && safeLink(event.sourceUrl)) {
     const sourceLink = document.createElement('a');
@@ -252,7 +348,91 @@ function renderEvent(event, today) {
     sourceLink.textContent = event.sourceName;
     source.replaceChildren('Source: ', sourceLink);
   }
+  wireEventActions(card, event, saved.has(event.id));
   return card;
+}
+
+function renderOpportunity(card, opportunity) {
+  const panel = card.querySelector('.opportunity-info');
+  const link = panel.querySelector('.opportunity-link');
+  panel.hidden = false;
+  setText(panel, '.opportunity-label', opportunity.label);
+  setText(panel, '.opportunity-detail', opportunity.detail);
+  link.hidden = !opportunity.actionUrl;
+  if (opportunity.actionUrl) {
+    link.href = opportunity.actionUrl;
+    link.rel = 'noopener noreferrer';
+    setText(link, '.opportunity-action', opportunity.actionText);
+  }
+}
+
+function renderContacts(card, contacts) {
+  if (!contacts.length) return;
+  const details = card.querySelector('.verified-contacts');
+  const contactList = details.querySelector('ul');
+  details.hidden = false;
+  for (const contact of contacts) {
+    const row = document.createElement('li');
+    const label = document.createElement('strong');
+    label.textContent = [contact.name, contact.role].filter(Boolean).join(' · ') || 'Organizer contact';
+    row.append(label);
+    if (contact.email) {
+      const link = document.createElement('a');
+      link.href = 'mailto:' + contact.email;
+      link.textContent = contact.email;
+      row.append(link);
+    }
+    if (contact.phone) {
+      const phone = document.createElement('span');
+      phone.textContent = contact.phone;
+      row.append(phone);
+    }
+    if (contact.url) {
+      const link = document.createElement('a');
+      link.href = contact.url;
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Contact page ↗';
+      row.append(link);
+    }
+    contactList.append(row);
+  }
+}
+
+function updateSaveButton(button, saved) {
+  button.setAttribute('aria-pressed', String(saved));
+  button.textContent = saved ? 'Saved' : 'Save event';
+  button.setAttribute('aria-label', button.textContent + ': ' + button.dataset.eventTitle);
+}
+
+function wireEventActions(card, event, saved) {
+  const save = card.querySelector('.save-event');
+  const copy = card.querySelector('.copy-event');
+  const feedback = card.querySelector('.action-feedback');
+  const announce = (text) => {
+    cardActionStatus.textContent = text;
+    feedback.textContent = text;
+    feedback.hidden = !text;
+  };
+  save.dataset.eventId = event.id;
+  save.dataset.eventTitle = event.title;
+  copy.setAttribute('aria-label', 'Copy event info: ' + event.title);
+  updateSaveButton(save, saved);
+  save.addEventListener('click', () => {
+    try {
+      updateSaveButton(save, toggleSaved(event));
+      announce('');
+    } catch {
+      announce('The saved list is unavailable in this browser.');
+    }
+  });
+  copy.addEventListener('click', async () => {
+    try {
+      await copyEvent(event);
+      announce('Event info copied.');
+    } catch {
+      announce('Could not copy the event info.');
+    }
+  });
 }
 
 function showMessage(title, detail, action, callback) {
@@ -273,14 +453,19 @@ function showMessage(title, detail, action, callback) {
 }
 
 function updateSubscriptionSummary() {
-  const selected = [];
+  const selected = [calendarMode.checked ? 'All events' : 'Outreach opportunities'];
   if (query.value.trim()) selected.push('“' + query.value.trim() + '”');
   for (const field of fields) {
-    if (field.selectedIndex > 0) selected.push(field.options[field.selectedIndex].textContent.trim());
+    if (!field.disabled && field.selectedIndex > 0) selected.push(field.options[field.selectedIndex].textContent.trim());
   }
   if (accessibility.checked) selected.push('Accessibility details');
   if (seasonal.checked) selected.push('Seasonal events');
-  summary.textContent = selected.length ? selected.join(' · ') : 'All upcoming events across the GTA';
+  const lead = normalizedLead(minimumLead.value);
+  if (lead) {
+    const unit = lead === 1 ? leadUnit.value.slice(0, -1) : leadUnit.value;
+    selected.push('At least ' + number.format(lead) + ' ' + unit + ' ahead');
+  }
+  summary.textContent = selected.join(' · ');
 }
 
 function renderResults() {
@@ -291,18 +476,24 @@ function renderResults() {
 
   const matches = getMatches();
   const shown = matches.slice(0, visible);
-  count.textContent = number.format(matches.length) + (matches.length === 1 ? ' event' : ' events') + (shown.length < matches.length ? ' · Showing ' + number.format(shown.length) : '');
+  const unit = calendarMode.checked ? ['event', 'events'] : ['opportunity', 'opportunities'];
+  count.textContent = number.format(matches.length) + ' ' + unit[Number(matches.length !== 1)] + (shown.length < matches.length ? ' · Showing ' + number.format(shown.length) : '');
   const today = key();
-  list.replaceChildren(...shown.map((event) => renderEvent(event, today)));
+  const saved = savedIds();
+  list.replaceChildren(...shown.map((event) => renderEvent(event, today, saved)));
   pagination.hidden = shown.length === matches.length;
   message.hidden = Boolean(matches.length);
   if (!matches.length) {
     showMessage(
-      filtered ? 'No matching events' : 'No upcoming events in the current feed',
-      filtered ? 'Try a different keyword, a wider date range, or fewer filters.' : 'Explore the public calendars below for more listings.',
-      filtered ? 'Clear filters' : '',
+      filtered ? 'No matching listings' : calendarMode.checked ? 'No upcoming events in the current feed' : 'No upcoming opportunities in the current feed',
+      filtered ? 'Try a different keyword, a wider date range, or fewer filters.' : 'Browse the public calendars below for more listings.',
+      filtered ? 'Clear filters' : calendarMode.checked ? '' : 'Browse all events',
       () => {
-        form.reset();
+        if (filtered) form.reset();
+        else {
+          selectMode('calendar');
+          applyFilters();
+        }
         query.focus();
       },
     );
@@ -329,6 +520,7 @@ function renderSources(sources) {
     if (Number.isInteger(source.eventCount)) details.push(number.format(source.eventCount) + (source.eventCount === 1 ? ' event' : ' events'));
     if (source.status === 'stale') details.push('Using previous results');
     if (source.status === 'unavailable') details.push('Temporarily unavailable');
+    if (source.status === 'listed') details.push('Organizer page');
     status.textContent = details.filter(Boolean).join(' · ');
     item.append(name, status);
     sourceList.append(item);
@@ -357,7 +549,7 @@ function renderFreshness(data) {
 }
 
 async function loadEvents() {
-  count.textContent = 'Loading upcoming events…';
+  count.textContent = 'Loading listings…';
   message.hidden = true;
   list.setAttribute('aria-busy', 'true');
   try {
@@ -384,24 +576,38 @@ async function loadEvents() {
     renderSources(data.sources);
     renderResults();
   } catch {
-    count.textContent = 'Events are temporarily unavailable';
+    count.textContent = 'Listings are temporarily unavailable';
     $('#source-list').firstElementChild.textContent = 'Calendar sources are temporarily unavailable.';
-    showMessage('Could not load events', 'Please try again in a moment.', 'Retry', loadEvents);
+    showMessage('Could not load listings', 'Please try again in a moment.', 'Retry', loadEvents);
   } finally {
     list.setAttribute('aria-busy', 'false');
   }
 }
 
+function getSubscriptionEndpoint() {
+  const value = $('meta[name="subscriptions-endpoint"]')?.content;
+  const fallback = new URL('/api/subscriptions', window.location.origin);
+  try {
+    const url = new URL(value || fallback, window.location.origin);
+    if ((url.origin === fallback.origin || url.protocol === 'https:') && !url.username && !url.password
+      && !url.search && !url.hash && url.pathname === fallback.pathname) return url;
+  } catch {
+    // The default works when the Worker and site share an origin.
+  }
+  return fallback;
+}
+
 async function checkSubscriptionService() {
   try {
-    const response = await fetch('/api/subscriptions', { cache: 'no-store' });
+    const response = await fetch(subscriptionEndpoint, { cache: 'no-store' });
     if (!response.ok) throw new Error('Alerts unavailable');
     const status = await response.json();
     subscriptionsEnabled = status.available === true || status.enabled === true;
   } catch {
     subscriptionsEnabled = false;
   }
-  $('#subscription-privacy').hidden = !subscriptionsEnabled;
+  subscriptionPrivacy.href = subscriptionEndpoint.href + '/privacy';
+  subscriptionPrivacy.hidden = !subscriptionsEnabled;
   subscriptionEmail.disabled = !subscriptionsEnabled;
   subscriptionButton.disabled = !subscriptionsEnabled;
   subscriptionStatus.textContent = subscriptionsEnabled ? 'We’ll send a link to confirm your email address.' : 'Email alerts are unavailable on this deployment.';
@@ -414,7 +620,7 @@ async function subscribe(event) {
   subscriptionStatus.textContent = 'Requesting your confirmation email…';
   subscriptionStatus.classList.remove('error');
   try {
-    const response = await fetch('/api/subscriptions', {
+    const response = await fetch(subscriptionEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -422,11 +628,14 @@ async function subscribe(event) {
         filters: {
           query: query.value.trim(),
           regions: region.value ? [region.value] : [],
-          categories: category.value ? [category.value] : [],
+          categories: !category.disabled && category.value ? [category.value] : [],
+          mode: calendarMode.checked ? 'calendar' : 'opportunities',
+          opportunityType: opportunityType.disabled ? '' : opportunityType.value,
           price: price.value,
           accessibility: accessibility.checked,
           seasonal: seasonal.checked,
           dateRange: dateRange.value,
+          minLeadDays: leadDays(),
         },
       }),
     });
@@ -452,20 +661,41 @@ function applyFilters({ sync = true } = {}) {
   renderResults();
 }
 
+viewMode.addEventListener('change', () => {
+  updateModeFields();
+  applyFilters();
+});
+for (const link of document.querySelectorAll('a[data-view]')) {
+  link.addEventListener('click', (event) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    selectMode(link.dataset.view);
+    applyFilters();
+    history.replaceState(null, '', '#explore');
+    explore.focus({ preventScroll: true });
+    explore.scrollIntoView();
+  });
+}
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   applyFilters();
 });
 form.addEventListener('input', (event) => {
+  if (event.target === minimumLead) {
+    applyFilters();
+    return;
+  }
   if (event.target !== query) return;
   clearTimeout(searchTimer);
   searchTimer = setTimeout(applyFilters, 140);
 });
 form.addEventListener('change', (event) => {
+  if ([minimumLead, leadUnit].includes(event.target)) setLead(minimumLead.value);
   if (event.target !== query) applyFilters();
 });
 form.addEventListener('reset', () => {
   requestAnimationFrame(() => {
+    setLead(0);
     applyFilters();
     query.focus();
   });
@@ -484,6 +714,13 @@ more.addEventListener('click', () => {
 window.addEventListener('popstate', () => {
   stateFromUrl();
   applyFilters({ sync: false });
+});
+window.addEventListener('storage', (event) => {
+  if (event.key !== null && event.key !== savedStorageKey) return;
+  const saved = savedIds();
+  for (const button of list.querySelectorAll('.save-event')) {
+    updateSaveButton(button, saved.has(button.dataset.eventId));
+  }
 });
 subscriptionForm.addEventListener('submit', subscribe);
 stateFromUrl();

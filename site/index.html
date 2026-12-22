@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find upcoming events across Toronto, Durham, York, Peel, and Halton. Browse by date, region, category, admission, and accessibility.">
+  <meta name="description" content="Find Greater Toronto Area festivals, markets, shows, and summits for outreach, exhibits, and local partnerships. Browse upcoming events and organizer links.">
+  <meta name="subscriptions-endpoint" content="/api/subscriptions">
   <meta name="theme-color" content="#ffffff">
-  <title>Local GTA Event Scraper | Upcoming events across Greater Toronto</title>
+  <title>Local GTA Event Scraper | Outreach opportunities across Greater Toronto</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#event-results">Skip to upcoming events</a>
+  <a class="skip-link" href="#explore">Skip to event finder</a>
   <header class="site-header">
     <div class="shell masthead">
       <a class="brand" href="./" aria-label="Local GTA Event Scraper, home">
@@ -18,33 +19,49 @@
         <span>Local GTA <strong>Event Scraper</strong></span>
       </a>
       <nav aria-label="Main">
-        <a href="#event-results">Explore events</a>
-        <a href="#sources">Sources</a>
-        <a class="nav-alerts" href="#email-alerts">Email alerts <span aria-hidden="true">↗</span></a>
+        <a href="./#explore" data-view="opportunities">Opportunities</a>
+        <a href="?mode=calendar#explore" data-view="calendar">Calendar</a>
+        <a href="saved.html">Saved</a>
+        <a href="how-to.html">How to</a>
+        <a href="#email-alerts">Alerts</a>
       </nav>
     </div>
   </header>
 
-  <main class="shell">
-    <section class="hero" aria-labelledby="hero-title">
+  <main>
+    <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Find events<br>across the GTA.</h1>
-        <p class="hero-intro">Browse upcoming events in Toronto, Durham, York, Peel, and Halton.</p>
+        <h1 id="hero-title">Find your next<br>local opportunity.</h1>
+        <p class="hero-intro">Discover GTA festivals, markets, shows, and summits for outreach, exhibits, and local partnerships.</p>
+        <div class="hero-actions">
+          <a class="primary-button" href="./#explore" data-view="opportunities">Explore opportunities <span aria-hidden="true">↓</span></a>
+          <a class="secondary-button" href="?mode=calendar#explore" data-view="calendar">Browse the calendar</a>
+        </div>
       </div>
       <figure class="hero-photo">
-        <img src="assets/toronto.webp" alt="Toronto skyline and CN Tower at sunset" fetchpriority="high" width="1160" height="700">
-        <figcaption>Toronto skyline</figcaption>
+        <img src="assets/wind-rises-drafting.png" alt="Jiro working at a drafting table under a warm lamp" fetchpriority="high" width="941" height="768">
       </figure>
     </section>
 
-    <section class="guide" aria-label="Explore events">
+    <section id="explore" class="guide shell" aria-labelledby="explore-title" tabindex="-1">
+      <header class="explore-head">
+        <div>
+          <h2 id="explore-title">Explore the GTA</h2>
+          <p>Toronto, Durham, York, Peel, and Halton</p>
+        </div>
+        <fieldset id="view-mode" class="segmented">
+          <legend class="sr-only">Listing view</legend>
+          <label><input type="radio" name="mode" id="mode-opportunities" value="opportunities" checked><span>Opportunities</span></label>
+          <label><input type="radio" name="mode" id="mode-calendar" value="calendar"><span>All events</span></label>
+        </fieldset>
+      </header>
       <form id="filters" class="filters" role="search" aria-label="Filter events">
         <div class="main-filters">
           <label class="search-field">
             <span>Find an event</span>
             <span class="input-wrap">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>
-              <input id="query" name="q" type="search" placeholder="Try a market, a city, or a venue" maxlength="100" autocomplete="off">
+              <input id="query" name="q" type="search" placeholder="Try a festival, market, or city" maxlength="100" autocomplete="off">
             </span>
           </label>
           <label>
@@ -68,7 +85,7 @@
               <option value="month">Next 30 days</option>
             </select>
           </label>
-          <label>
+          <label id="event-category-field" hidden>
             <span>Category</span>
             <select id="category" name="category">
               <option value="">All categories</option>
@@ -82,6 +99,19 @@
               <option value="sports">Sports &amp; recreation</option>
               <option value="seasonal">Seasonal</option>
               <option value="other">Other</option>
+            </select>
+          </label>
+          <label id="opportunity-type-field">
+            <span>Opportunity type</span>
+            <select id="opportunity-type" name="type">
+              <option value="">All types</option>
+              <option value="cultural-festivals">Cultural &amp; religious festivals</option>
+              <option value="pet-shows">Pet shows &amp; conventions</option>
+              <option value="drive-through">Drive-through experiences</option>
+              <option value="halloween">Halloween events</option>
+              <option value="tech-accessibility">Tech &amp; accessibility summits</option>
+              <option value="holiday-markets">Holiday markets</option>
+              <option value="public-expos">Expos &amp; conventions</option>
             </select>
           </label>
         </div>
@@ -103,6 +133,17 @@
             <input id="seasonal" name="seasonal" type="checkbox">
             <span>Seasonal events</span>
           </label>
+          <div class="lead-controls">
+            <label for="min-lead">Minimum planning time</label>
+            <div class="lead-fields">
+              <input id="min-lead" name="lead" type="number" inputmode="numeric" value="0" min="0" max="365" step="1" aria-describedby="lead-help">
+              <select id="lead-unit" name="unit" aria-label="Planning time unit">
+                <option value="days">Days</option>
+                <option value="weeks">Weeks</option>
+              </select>
+            </div>
+            <p id="lead-help" class="sr-only">Show events starting at least this far ahead. Set to zero for any planning time.</p>
+          </div>
           <button id="reset-filters" class="text-button reset-button" type="reset" hidden>Clear filters</button>
         </div>
       </form>
@@ -110,12 +151,13 @@
       <section id="event-results" class="results" aria-labelledby="result-title" tabindex="-1">
         <div class="results-head">
           <div>
-            <h2 id="result-title">Upcoming events</h2>
-            <p id="result-count" role="status" aria-live="polite">Loading upcoming events…</p>
+            <h3 id="result-title">Upcoming opportunities</h3>
+            <p id="result-count" role="status" aria-live="polite">Loading listings…</p>
           </div>
           <div id="freshness" class="freshness" hidden></div>
         </div>
         <p id="feed-warning" class="notice" hidden></p>
+        <p id="card-action-status" class="sr-only" role="status" aria-live="polite"></p>
         <div id="event-list" class="event-grid" aria-busy="true"></div>
         <div id="feed-message" class="empty" hidden></div>
         <div id="pagination" class="pagination" hidden>
@@ -125,13 +167,13 @@
       </section>
     </section>
 
-    <section id="email-alerts" class="alerts" aria-labelledby="alert-title">
+    <section id="email-alerts" class="alerts shell" aria-labelledby="alert-title">
       <div>
-        <h2 id="alert-title">Get matching events in your inbox.</h2>
+        <h2 id="alert-title">Get new matches in your inbox.</h2>
         <p>Choose your filters above and confirm your email to receive new matches. Unsubscribe any time.</p>
       </div>
       <form id="subscription-form">
-        <p class="filter-summary"><strong>Included in your alert</strong> <span id="filter-summary">All upcoming events across the GTA</span></p>
+        <p class="filter-summary"><strong>Included in your alert</strong> <span id="filter-summary">All outreach opportunities across the GTA</span></p>
         <label for="subscribe-email">Email address</label>
         <div class="subscribe-controls">
           <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required disabled>
@@ -142,10 +184,10 @@
       </form>
     </section>
 
-    <section id="sources" class="sources" aria-labelledby="sources-title">
+    <section id="sources" class="sources shell" aria-labelledby="sources-title">
       <div>
         <h2 id="sources-title">Where the events come from</h2>
-        <p>Listings come from public calendars around the GTA. Coverage varies by area and organizer. Check the event link for current hours, registration, admission, and accessibility.</p>
+        <p>Listings come from public calendars and organizer pages across the GTA. Check each organizer’s page for current participation, access, and admission details.</p>
       </div>
       <div class="source-drawer">
         <details>
@@ -159,8 +201,8 @@
   <footer class="site-footer">
     <div class="shell">
       <a class="brand footer-brand" href="./">Local GTA <strong>Event Scraper</strong></a>
-      <p>A public guide to upcoming events in Greater Toronto.</p>
-      <p>Skyline photo by <a href="https://unsplash.com/photos/toronto-skyline-with-cn-tower-UWkDiZkcD80" rel="noopener noreferrer">Manas Kale</a></p>
+      <p>Events and outreach opportunities in Greater Toronto.</p>
+      <p>Artwork from <a href="https://www.ghibli.jp/works/kazetachinu/" rel="noopener noreferrer">The Wind Rises</a> · Studio Ghibli</p>
     </div>
   </footer>
 
@@ -172,10 +214,25 @@
       </div>
       <h3><a class="event-link"><span class="event-title"></span><span class="arrow" aria-hidden="true">↗</span></a></h3>
       <p class="event-date"></p>
+      <p class="event-planning" hidden></p>
       <p class="event-place"></p>
       <p class="event-description"></p>
       <div class="event-features"></div>
+      <div class="opportunity-info" hidden>
+        <p class="opportunity-label"></p>
+        <p class="opportunity-detail"></p>
+        <a class="opportunity-link"><span class="opportunity-action"></span><span aria-hidden="true"> ↗</span></a>
+      </div>
+      <details class="verified-contacts" hidden>
+        <summary>Organizer contacts</summary>
+        <ul class="contact-list"></ul>
+      </details>
       <p class="event-source"></p>
+      <div class="event-actions">
+        <button type="button" class="save-event" aria-pressed="false">Save event</button>
+        <button type="button" class="copy-event">Copy event info</button>
+      </div>
+      <p class="action-feedback" aria-hidden="true" hidden></p>
     </article>
   </template>
 </body>

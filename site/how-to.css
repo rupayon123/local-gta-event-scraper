@@ -1,0 +1,108 @@
+.how-to {
+  padding-block: clamp(2.7rem, 7vw, 5.5rem) clamp(2.25rem, 6vw, 4.5rem);
+}
+
+.how-to-page [aria-current="page"] {
+  text-decoration: underline;
+}
+
+.how-to-intro {
+  text-align: center;
+  margin-block-end: clamp(2rem, 5vw, 3.7rem);
+}
+
+.how-to-intro p {
+  max-width: 32rem;
+  margin: 0 auto;
+  color: var(--soft-ink);
+  font-size: clamp(1rem, 1.8vw, 1.22rem);
+}
+
+.how-to-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.how-to-path {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1.25rem, 3.4vw, 2.3rem);
+  border: 1px solid var(--rule);
+  border-radius: 1.15rem;
+  background: var(--surface);
+}
+
+.how-to-path:first-child {
+  background: #f7f7f7;
+}
+
+.how-to-path h2 {
+  font-size: clamp(1.68rem, 3vw, 2.26rem);
+}
+
+.how-to-path p {
+  margin: 0;
+  color: var(--soft-ink);
+}
+
+.how-to-path ol {
+  display: grid;
+  gap: 1rem;
+  margin: 1.45rem 0;
+  padding-inline-start: 1.35rem;
+}
+
+.how-to-path li {
+  padding-inline-start: .25rem;
+}
+
+.how-to-path li::marker {
+  font-weight: 650;
+}
+
+.how-to-path h3 {
+  margin: 0 0 .2rem;
+  font-size: 1.02rem;
+  line-height: 1.35;
+}
+
+.how-to-path li p {
+  font-size: .94rem;
+  line-height: 1.55;
+}
+
+.how-to-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .95rem;
+  margin-top: auto;
+}
+
+.how-to-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.how-to-note {
+  margin: 1.15rem 0 0;
+  color: var(--soft-ink);
+  font-size: .92rem;
+}
+
+@media (max-width: 730px) {
+  .how-to-paths {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 340px) {
+  .how-to-page .masthead nav {
+    flex-wrap: wrap;
+  }
+}

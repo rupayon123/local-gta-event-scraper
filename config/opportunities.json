@@ -1,0 +1,2442 @@
+{
+  "sources": [
+    {
+      "id": "canadian-reptile-expo",
+      "name": "Canadian Reptile Expo",
+      "url": "https://reptileexpo.ca/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "spring-canadian-pet-expo",
+      "name": "Canadian Pet Expo",
+      "url": "https://canadianpetexpo.ca/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "motorama",
+      "name": "Motorama Show",
+      "url": "https://www.motoramashow.com/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "gta-home-show",
+      "name": "Home Shows TO",
+      "url": "https://torontohomeshows.com/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "toronto-sportsmens-show",
+      "name": "Marketplace Events",
+      "url": "https://www.torontosportshow.ca/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "national-home-show",
+      "name": "Home Shows TO",
+      "url": "https://torontohomeshows.com/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "toronto-comicon",
+      "name": "FAN EXPO HQ",
+      "url": "https://fanexpohq.com/comicontoronto/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "toronto-boat-show",
+      "name": "Canadian Boat Shows",
+      "url": "https://www.torontoboatshow.com/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "mississauga-home-expo",
+      "name": "GTA Home Expo",
+      "url": "https://gtahomeexpo.com/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "fall-canadian-pet-expo",
+      "name": "Tru North Grooming Show",
+      "url": "https://trunorthgroomingshow.ca/events/fall-canadian-pet-expo",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "vendors-market-canada",
+      "name": "Vendors Market Canada",
+      "url": "https://vendors-market.ca/UpcomingEvents",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "vaughan-latin-festival",
+      "name": "Fuerza Latina Community Services",
+      "url": "https://www.fuerzalatinaservices.org/vaughan_latin_festival/",
+      "region": "York",
+      "municipality": "Vaughan",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "racquetsup",
+      "name": "RacquetsUp Expo",
+      "url": "https://racquetsupexpo.com/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "motorcycle-supershow",
+      "name": "Motorcycle Supershow",
+      "url": "https://motorcyclesupershow.ca/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "moto-canada-toronto",
+      "name": "Moto Canada",
+      "url": "https://motocanada.com/shows/toronto/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "one-of-a-kind-spring",
+      "name": "One Of A Kind",
+      "url": "https://oneofakindshow.com/home/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "craftadian-burlington-spring",
+      "name": "Craftadian",
+      "url": "https://www.craftadian.ca/",
+      "region": "Halton",
+      "municipality": "Burlington",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "vaughan-winterfest",
+      "name": "City of Vaughan",
+      "url": "https://www.vaughan.ca/residential/recreation-programs-and-fitness/events/winterfest",
+      "region": "York",
+      "municipality": "Vaughan",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "markham-home-holidays",
+      "name": "Markham Home for the Holidays",
+      "url": "https://homefortheholidays.ca/about/show-information",
+      "region": "York",
+      "municipality": "Markham",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "aurora-christmas-market",
+      "name": "Town of Aurora",
+      "url": "https://www.aurora.ca/christmasmarket",
+      "region": "York",
+      "municipality": "Aurora",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "angas-winter-market",
+      "name": "Anga’s Farm & Nursery",
+      "url": "https://www.angasfarm.ca/winter-market",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "toronto-art-crawl",
+      "name": "Toronto Art Crawl",
+      "url": "https://www.torontoartcrawl.com/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "distillery-winter-village",
+      "name": "The Distillery Winter Village",
+      "url": "https://thedistillerywintervillage.com/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "stackt-holiday-hills",
+      "name": "STACKT market",
+      "url": "https://stacktmarket.com/holiday-hills/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "journey-into-enchantment",
+      "name": "Journey Into Enchantment",
+      "url": "https://journeyintoenchantment.com/",
+      "region": "Durham",
+      "municipality": "Ajax",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "uxbridge-fantasy-of-lights",
+      "name": "Optimist Club of Uxbridge",
+      "url": "https://www.uxbridgeoptimist.com/fantasy-of-lights",
+      "region": "Durham",
+      "municipality": "Uxbridge",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "toronto-spring-festival",
+      "name": "Toronto Spring Festival",
+      "url": "https://www.torontospringfestival.ca/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "celebrate-toronto",
+      "name": "Celebrate Toronto",
+      "url": "https://www.celebratetoronto.ca/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "desifest",
+      "name": "DESIFEST",
+      "url": "https://www.desifest.ca/concerts",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "kothu-fest",
+      "name": "Kothu Fest",
+      "url": "https://kothufest.com/",
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "trillium-diwali",
+      "name": "Trillium Health Partners Foundation",
+      "url": "https://trilliumgiving.ca/events/trillium-diwali-gala",
+      "region": "Peel",
+      "municipality": "Brampton",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "uxbridge-fall-fair",
+      "name": "Uxbridge Fall Fair",
+      "url": "https://uxbridgefair.ca/",
+      "region": "Durham",
+      "municipality": "Uxbridge",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "markham-fall-fair",
+      "name": "Markham Fair",
+      "url": "https://www.markhamfair.ca/",
+      "region": "York",
+      "municipality": "Markham",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "bolton-fall-fair",
+      "name": "Bolton Fall Fair",
+      "url": "https://www.boltontractorpull.ca/",
+      "region": "Peel",
+      "municipality": "Caledon",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "georgetown-fall-fair",
+      "name": "Georgetown Fall Fair",
+      "url": "https://georgetownfallfair.ca/",
+      "region": "Halton",
+      "municipality": "Halton Hills",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "enchanta-village",
+      "name": "The Enchanta Company",
+      "url": "https://www.enchanta.ca/the-village",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "luna-halloween-market",
+      "name": "Luna Events Canada",
+      "url": "https://www.lunaeventscanada.ca/vendor-applications-2027",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "ajax-winterfest",
+      "name": "Town of Ajax",
+      "url": "https://ajax.ca/event/winterfest/",
+      "region": "Durham",
+      "municipality": "Ajax",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "jashan-eid-bazaar",
+      "name": "Dream Media · Jashan-e-Eid Bazaar",
+      "url": "https://jashaneidbazaar.com/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "carassauga-festival",
+      "name": "Carassauga Festival",
+      "url": "https://www.carassauga.com/",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "worldfest-toronto",
+      "name": "WorldFest Canada",
+      "url": "https://worldfest.ca/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "downeys-pumpkinfest",
+      "name": "Downey’s Farm",
+      "url": "https://downeysfarm.com/pumpkinfest/",
+      "region": "Peel",
+      "municipality": "Caledon",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "aurora-haunted-forest",
+      "name": "Town of Aurora",
+      "url": "https://www.aurora.ca/recreation-arts-and-culture/facility-bookings-rentals/sport-field-users-and-special-event-key-dates/",
+      "region": "York",
+      "municipality": "Aurora",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "pickering-winter-wonderland",
+      "name": "City of Pickering",
+      "url": "https://www.pickering.ca/parks-recreation-culture/festivals-and-events/winter-wonderland/",
+      "region": "Durham",
+      "municipality": "Pickering",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "milton-fall-fair",
+      "name": "Halton Agricultural Society",
+      "url": "https://www.miltonfair.com/",
+      "region": "Halton",
+      "municipality": "Milton",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "society-for-canadian-women-in-science-and-technology",
+      "name": "Society for Canadian Women in Science and Technology (SCWIST)",
+      "url": "https://stemexpo.scwist.ca/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "canadian-international-autoshow",
+      "name": "Canadian International AutoShow",
+      "url": "https://autoshow.ca/visitors/show-information/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "canadian-foundation-for-physically-disabled-persons",
+      "name": "Canadian Foundation for Physically Disabled Persons",
+      "url": "https://www.cfpdp.com/great-valentine-gala/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "first-robotics-canada",
+      "name": "FIRST Robotics Canada",
+      "url": "https://frc-events.firstinspires.org/2027/ONCMP",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "ontario-centre-of-innovation",
+      "name": "Ontario Centre of Innovation",
+      "url": "https://www.discoveryxconference.ca/home?widget=true",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "obiaa",
+      "name": "Ontario Business Improvement Area Association",
+      "url": "https://obiaa.com/conference/",
+      "region": "Halton",
+      "municipality": "Oakville",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "toronto-tech-week",
+      "name": "Toronto Tech Week",
+      "url": "https://www.torontotechweek.com/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "enable-canada",
+      "name": "ENABLE Canada",
+      "url": "https://www.enablecanada.ca/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "smta-ontario",
+      "name": "SMTA Ontario Chapter",
+      "url": "https://smta.org/group/ontario",
+      "region": "York",
+      "municipality": "Vaughan",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    },
+    {
+      "id": "design-905",
+      "name": "Design 905 Home Expo",
+      "url": "https://design905.com/",
+      "region": "Durham",
+      "municipality": "Pickering",
+      "checkedAt": "2026-12-22T15:31:28+00:00"
+    }
+  ],
+  "events": [
+    {
+      "title": "North American International Motorcycle Supershow",
+      "start": "2027-01-08",
+      "end": "2027-01-11",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre",
+      "url": "https://motorcyclesupershow.ca/",
+      "source": "motorcycle-supershow",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Ask about booths or sponsorship",
+        "detail": "The organizer lists a contact for booths and sponsorship. The show focuses on motorcycles, accessories and riding products. Verify eligibility for the proposed display.",
+        "actionUrl": "https://motorcyclesupershow.ca/contact/"
+      },
+      "contacts": [
+        {
+          "name": "Motorcycle Supershow head office",
+          "role": "Booth reservations and sponsorship",
+          "url": "https://motorcyclesupershow.ca/contact/",
+          "email": "info@motorcyclesupershow.ca",
+          "phone": "+19057226766"
+        },
+        {
+          "name": "Eric Torressan",
+          "role": "Senior Sales and Marketing Manager, Trade Shows",
+          "url": "https://motorcyclesupershow.ca/contact/",
+          "email": "erict@motorcyclesupershow.ca"
+        }
+      ]
+    },
+    {
+      "title": "Toronto International Boat Show",
+      "start": "2027-01-16",
+      "end": "2027-01-25",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Enercare Centre",
+      "url": "https://torontoboatshow.com/show-info/hours/",
+      "source": "toronto-boat-show",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review exhibitor information",
+        "detail": "The organizer publishes a show-specific exhibitor package. Ask about remaining booth space and whether the proposed display fits the boating audience.",
+        "actionUrl": "https://www.torontoboatshow.com/downloads/2027/TIBS-2027-Exhibitor-Information.pdf"
+      },
+      "contacts": [
+        {
+          "name": "Katya Sundukova",
+          "role": "Account Manager, exhibitor space and sponsorship",
+          "url": "https://torontoboatshow.com/exhibitors/",
+          "email": "Katya.Sundukova@informa.com",
+          "phone": "+19059514050"
+        },
+        {
+          "name": "Melissa Arnott",
+          "role": "Event Director, exhibitor space and sponsorship",
+          "url": "https://torontoboatshow.com/exhibitors/",
+          "email": "Melissa.Arnott@informa.com",
+          "phone": "+19059514052"
+        }
+      ]
+    },
+    {
+      "title": "Canadian Reptile Expo",
+      "start": "2027-01-17",
+      "end": null,
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre",
+      "url": "https://reptileexpo.ca/",
+      "source": "canadian-reptile-expo",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "pet-shows",
+        "status": "organizer-invites",
+        "label": "Apply for a booth",
+        "detail": "The organizer invites exhibitors aligned with reptiles, aquatics, plants or natural history. Ask about eligibility and any display requirements.",
+        "actionUrl": "https://reptileexpo.ca/exhibitor-portal"
+      },
+      "contacts": [
+        {
+          "name": "Reptile Expo exhibitor team",
+          "role": "Exhibitor portal and booth application",
+          "url": "https://reptileexpo.ca/exhibitor-portal",
+          "email": "info@canadianpetexpo.ca"
+        },
+        {
+          "name": "Reptile Expo support",
+          "role": "Organizer inquiry form",
+          "url": "https://reptileexpo.ca/contact"
+        }
+      ]
+    },
+    {
+      "title": "GTA Home Show",
+      "start": "2027-01-29",
+      "end": "2027-02-01",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre",
+      "url": "https://torontohomeshows.com/gta-home-show/",
+      "source": "gta-home-show",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Request a booth quote",
+        "detail": "The show invites home-industry suppliers and service providers to request booth quotes. Ask the organizer whether an adjacent business or display fits.",
+        "actionUrl": "https://torontohomeshows.com/gta-home-show/be-an-exhibitor/"
+      },
+      "contacts": [
+        {
+          "name": "Home Shows TO sales team",
+          "role": "Exhibit and sponsorship inquiries",
+          "url": "https://torontohomeshows.com/gta-home-show/sponsorship-packages/",
+          "email": "sales@torontohomeshows.com"
+        },
+        {
+          "name": "Robert Cottrell",
+          "role": "Director of Sales",
+          "url": "https://torontohomeshows.com/gta-home-show/contact-us/",
+          "email": "robert.cottrell@torontohomeshows.com",
+          "phone": "+16479260075"
+        }
+      ]
+    },
+    {
+      "title": "Brampton Family Day & Kids Expo",
+      "start": "2027-02-13",
+      "end": null,
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Brampton",
+      "venue": "Shoppers World Brampton",
+      "url": "https://vendors-market.ca/BramptonValentinesFamilyDayExpo2027",
+      "source": "vendors-market-canada",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space",
+        "detail": "The organizer invites local makers, family-friendly businesses and activity providers. Applicants must use the assigned mall display area.",
+        "actionUrl": "https://vendors-market.ca/BramptonValentinesFamilyDayExpo2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Event-specific vendor application and questions",
+          "url": "https://vendors-market.ca/BramptonValentinesFamilyDayExpo2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada partnerships",
+          "role": "Venue and corporate partnership inquiries",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        }
+      ]
+    },
+    {
+      "title": "Burlington Family Day Market & Kids Expo",
+      "start": "2027-02-13",
+      "end": null,
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Burlington",
+      "venue": "Holiday Inn & Candlewood Suites",
+      "url": "https://vendors-market.ca/BurlingtonFamilyDayMarket2027",
+      "source": "vendors-market-canada",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space",
+        "detail": "Open to local makers, home businesses and young entrepreneurs. Family-appropriate tabletop displays are subject to organizer approval.",
+        "actionUrl": "https://vendors-market.ca/BurlingtonFamilyDayMarket2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Event-specific vendor application and questions",
+          "url": "https://vendors-market.ca/BurlingtonFamilyDayMarket2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada partnerships",
+          "role": "Venue and corporate partnership inquiries",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        }
+      ]
+    },
+    {
+      "title": "RacquetsUp Expo",
+      "start": "2027-02-19",
+      "end": "2027-02-22",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Enercare Centre, Hall D",
+      "url": "https://racquetsupexpo.com/",
+      "source": "racquetsup",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review sponsor and exhibit options",
+        "detail": "The event combines a consumer expo with industry sessions. The organizer offers standard booths, custom spaces and sponsorship packages. Check audience fit and display approval.",
+        "actionUrl": "https://racquetsupexpo.com/faq"
+      },
+      "contacts": [
+        {
+          "name": "RacquetsUp Expo sales",
+          "role": "Exhibitor booth sales",
+          "url": "https://racquetsupexpo.com/",
+          "phone": "+16474959889"
+        },
+        {
+          "name": "RacquetsUp Expo sponsorship team",
+          "role": "Sponsorship inquiry route",
+          "url": "https://racquetsupexpo.com/faq"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Motorcycle and Powersport Show",
+      "start": "2027-02-19",
+      "end": "2027-02-22",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Enercare Centre",
+      "url": "https://motocanada.com/shows/toronto/",
+      "source": "moto-canada-toronto",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review exhibitor opportunities",
+        "detail": "Moto Canada accepts exhibitor inquiries for its motorcycle and powersports shows. Ask whether the proposed display fits Toronto’s show.",
+        "actionUrl": "https://motocanada.com/shows/exhibit/"
+      },
+      "contacts": [
+        {
+          "name": "Vincent Trépanier",
+          "role": "Toronto exhibit sales and marketing",
+          "url": "https://motocanada.com/shows/contact/",
+          "email": "vtrepanier@motocanada.com"
+        },
+        {
+          "name": "Mischele Stevens",
+          "role": "Director, Event Marketing and sponsorship inquiry",
+          "url": "https://motocanada.com/shows/contact/",
+          "email": "mstevens@motocanada.com"
+        },
+        {
+          "name": "Moto Canada head office",
+          "role": "General show inquiries",
+          "url": "https://motocanada.com/shows/contact/",
+          "email": "info@motocanada.com",
+          "phone": "+14164914449"
+        }
+      ]
+    },
+    {
+      "title": "National Home Show",
+      "start": "2027-03-05",
+      "end": "2027-03-15",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Enercare Centre",
+      "url": "https://torontohomeshows.com/national-home-show/faq/",
+      "source": "national-home-show",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Request a booth quote",
+        "detail": "The organizer offers custom booth quotes and sponsorship packages for its home show. Confirm the proposed display and space requirements.",
+        "actionUrl": "https://torontohomeshows.com/national-home-show/be-an-exhibitor/"
+      },
+      "contacts": [
+        {
+          "name": "Home Shows TO sales team",
+          "role": "Exhibit and sponsorship inquiries",
+          "url": "https://torontohomeshows.com/national-home-show/sponsorship-packages/",
+          "email": "sales@torontohomeshows.com"
+        },
+        {
+          "name": "Robert Cottrell",
+          "role": "Director of Sales",
+          "url": "https://torontohomeshows.com/national-home-show/contact-us/",
+          "email": "robert.cottrell@torontohomeshows.com",
+          "phone": "+16479260075"
+        }
+      ]
+    },
+    {
+      "title": "Brampton Women Expo",
+      "start": "2027-03-06",
+      "end": null,
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Brampton",
+      "venue": "Shoppers World Brampton",
+      "url": "https://vendors-market.ca/BramptonWomenExpo2027",
+      "source": "vendors-market-canada",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space",
+        "detail": "The organizer accepts applications for this indoor expo, with a published rate for larger organizations. Products and displays are subject to approval.",
+        "actionUrl": "https://vendors-market.ca/BramptonWomenExpo2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Event-specific vendor application and questions",
+          "url": "https://vendors-market.ca/BramptonWomenExpo2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada partnerships",
+          "role": "Venue and corporate partnership inquiries",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        }
+      ]
+    },
+    {
+      "title": "Burlington Women’s Expo",
+      "start": "2027-03-07",
+      "end": null,
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Burlington",
+      "venue": "Holiday Inn & Candlewood Suites",
+      "url": "https://vendors-market.ca/BurlingtonWomensExpo2027",
+      "source": "vendors-market-canada",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space",
+        "detail": "The organizer accepts applications for fashion, beauty, wellness, home and handmade products. A separate rate applies to larger organizations.",
+        "actionUrl": "https://vendors-market.ca/BurlingtonWomensExpo2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Event-specific vendor application and questions",
+          "url": "https://vendors-market.ca/BurlingtonWomensExpo2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada partnerships",
+          "role": "Venue and corporate partnership inquiries",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        }
+      ]
+    },
+    {
+      "title": "Motorama Custom Car & Motorsports Expo",
+      "start": "2027-03-12",
+      "end": "2027-03-15",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre",
+      "url": "https://www.motoramashow.com/faq/",
+      "source": "motorama",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review exhibitor and sponsor options",
+        "detail": "The organizer publishes an exhibitor interest form and sponsorship options. Business exhibitors need at least $2 million in liability coverage. Verify display and vehicle approval with the show.",
+        "actionUrl": "https://www.motoramashow.com/exhibitor-info/"
+      },
+      "contacts": [
+        {
+          "name": "Motorama exhibitor team",
+          "role": "Booth sales and exhibitor interest form",
+          "url": "https://www.motoramashow.com/exhibitor-info/",
+          "email": "exhibitor@motoramashow.com",
+          "phone": "+14169627223"
+        },
+        {
+          "name": "Motorama show office",
+          "role": "Sponsorship and general event inquiries",
+          "url": "https://www.motoramashow.com/12th-annual-motorama-show-set-for-march-12-13-14-2027/",
+          "email": "info@motoramashow.com",
+          "phone": "+14169627223"
+        }
+      ]
+    },
+    {
+      "title": "Milton Women’s Expo",
+      "start": "2027-03-13",
+      "end": null,
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Milton",
+      "venue": "Best Western Milton",
+      "url": "https://vendors-market.ca/MiltonWomensExpo2027",
+      "source": "vendors-market-canada",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space",
+        "detail": "The organizer accepts applications for lifestyle, home, wellness and handmade vendors. Ask about category and floor-space requirements.",
+        "actionUrl": "https://vendors-market.ca/MiltonWomensExpo2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Event-specific vendor application and questions",
+          "url": "https://vendors-market.ca/MiltonWomensExpo2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada partnerships",
+          "role": "Venue and corporate partnership inquiries",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Sportsmen’s Show",
+      "start": "2027-03-18",
+      "end": "2027-03-22",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre",
+      "url": "https://www.torontosportshow.ca/",
+      "source": "toronto-sportsmens-show",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Ask about exhibiting or sponsorship",
+        "detail": "The organizer offers booth quotes and directs show-specific sponsorship inquiries to the show manager. Confirm category and display policies before planning.",
+        "actionUrl": "https://www.torontosportshow.ca/looking-to-exhibit"
+      },
+      "contacts": [
+        {
+          "name": "Mike Blakoe",
+          "role": "Show manager and event sponsorship contact",
+          "url": "https://www.torontosportshow.ca/looking-to-exhibit",
+          "email": "MikeB@mpeshows.com",
+          "phone": "+14374415155"
+        },
+        {
+          "name": "Kelly Haney",
+          "role": "Exhibit Sales Consultant",
+          "url": "https://www.torontosportshow.ca/looking-to-exhibit",
+          "email": "KellyH@mpeshows.com",
+          "phone": "+14162778223"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Comicon",
+      "start": "2027-03-19",
+      "end": "2027-03-22",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Metro Toronto Convention Centre, North Building",
+      "url": "https://fanexpohq.com/comicontoronto/",
+      "source": "toronto-comicon",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review exhibitor and sponsorship options",
+        "detail": "Separate routes are published for artists, retailers and corporate sponsorship. Ask about requirements for a proposed activation.",
+        "actionUrl": "https://fanexpohq.com/comicontoronto/become-an-exhibitor/"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Comicon partnerships",
+          "role": "Corporate exhibits and sponsorship inquiry form",
+          "url": "https://fanexpohq.com/comicontoronto/corporate/"
+        },
+        {
+          "name": "FAN EXPO HQ exhibitor team",
+          "role": "Exhibitor inquiries",
+          "url": "https://fanexpohq.com/comicontoronto/retailers/",
+          "email": "exhibitors@fanexpohq.com"
+        }
+      ]
+    },
+    {
+      "title": "Durham Women Expo",
+      "start": "2027-03-20",
+      "end": null,
+      "allDay": true,
+      "region": "Durham",
+      "municipality": "Ajax",
+      "venue": "Ajax Community Centre",
+      "url": "https://vendors-market.ca/DurhamWomenExpo2027",
+      "source": "vendors-market-canada",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Apply for vendor space",
+        "detail": "The organizer accepts applications for this indoor expo, with a published rate for larger organizations. Check the approved product and display categories.",
+        "actionUrl": "https://vendors-market.ca/DurhamWomenExpo2027"
+      },
+      "contacts": [
+        {
+          "name": "Vendors Market Canada",
+          "role": "Event-specific vendor application and questions",
+          "url": "https://vendors-market.ca/DurhamWomenExpo2027",
+          "email": "info@vendorsmarket.ca",
+          "phone": "+12892162155"
+        },
+        {
+          "name": "Vendors Market Canada partnerships",
+          "role": "Venue and corporate partnership inquiries",
+          "url": "https://vendors-market.ca/PartnerWithUs"
+        }
+      ]
+    },
+    {
+      "title": "GTA Home Expo — Mississauga",
+      "start": "2027-03-20",
+      "end": "2027-03-22",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "Small Arms Inspection Building",
+      "url": "https://gtahomeexpo.com/",
+      "source": "mississauga-home-expo",
+      "category": "Community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review exhibit or sponsor options",
+        "detail": "The organizer publishes an Exhibit or Sponsor route and caps exhibitors by category. Public admission is March 20–21. March 19 is an invitation-only preview.",
+        "actionUrl": "https://gtahomeexpo.com/"
+      },
+      "contacts": [
+        {
+          "name": "GTA Home Expo team",
+          "role": "Exhibit or Sponsor inquiry on the organizer website",
+          "url": "https://gtahomeexpo.com/"
+        }
+      ]
+    },
+    {
+      "title": "Spring Canadian Pet Expo",
+      "start": "2027-03-26",
+      "end": "2027-03-29",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre",
+      "url": "https://canadianpetexpo.ca/plan-your-visit",
+      "source": "spring-canadian-pet-expo",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "pet-shows",
+        "status": "organizer-invites",
+        "label": "Review booth categories",
+        "detail": "Booth categories are focused on pet businesses, rescues and related exhibitors. The organizer also accepts sponsorship inquiries. Confirm availability and display eligibility directly.",
+        "actionUrl": "https://canadianpetexpo.ca/exhibit"
+      },
+      "contacts": [
+        {
+          "name": "Canadian Pet Expo show team",
+          "role": "Exhibiting and sponsorship",
+          "url": "https://canadianpetexpo.ca/contact",
+          "email": "info@canadianpetexpo.ca",
+          "phone": "+18556387387"
+        },
+        {
+          "name": "Canadian Pet Expo partnerships",
+          "role": "Sponsorship packages and community partnerships",
+          "url": "https://canadianpetexpo.ca/sponsor"
+        }
+      ]
+    },
+    {
+      "title": "One Of A Kind Spring Market",
+      "start": "2027-04-01",
+      "end": "2027-04-05",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Enercare Centre",
+      "url": "https://oneofakindshow.com/home/",
+      "source": "one-of-a-kind-spring",
+      "category": "Community",
+      "price": "paid",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review juried market application",
+        "detail": "Applications are open for makers and eligible collectives. The next listed jury-round deadline is January 6, 2027.",
+        "actionUrl": "https://oneofakindshow.com/home/apply/"
+      },
+      "contacts": [
+        {
+          "name": "One Of A Kind exhibitor team",
+          "role": "Maker and exhibitor inquiries",
+          "url": "https://oneofakindshow.com/home/spring-show-application-faq/",
+          "email": "apply@oneofakindshow.com"
+        },
+        {
+          "name": "One Of A Kind applications",
+          "role": "Spring Market application portal",
+          "url": "https://oneofakindshow.com/home/apply/"
+        }
+      ]
+    },
+    {
+      "title": "Craftadian Burlington Spring Market",
+      "start": "2027-05-01",
+      "end": null,
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Burlington",
+      "venue": "Ron Joyce Centre",
+      "url": "https://www.craftadian.ca/spring-2027-applications/",
+      "source": "craftadian-burlington-spring",
+      "category": "Community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Review maker application",
+        "detail": "The juried application requires applicants to make their own products in Canada. Review the current application deadline and product eligibility before applying.",
+        "actionUrl": "https://www.craftadian.ca/spring-2027-applications/"
+      },
+      "contacts": [
+        {
+          "name": "Craftadian organizer team",
+          "role": "Juried vendor applications",
+          "url": "https://www.craftadian.ca/spring-2027-applications/"
+        },
+        {
+          "name": "Craftadian organizer inbox",
+          "role": "General and application inquiries",
+          "url": "https://www.craftadian.ca/apply/",
+          "email": "info@craftadian.ca"
+        }
+      ]
+    },
+    {
+      "title": "Vaughan Latin Festival",
+      "start": "2027-07-10",
+      "end": null,
+      "allDay": true,
+      "region": "York",
+      "municipality": "Vaughan",
+      "venue": "Mackenzie Glen Park, Maple",
+      "url": "https://www.fuerzalatinaservices.org/vaughan_latin_festival/",
+      "source": "vaughan-latin-festival",
+      "category": "Community",
+      "price": "free",
+      "opportunity": {
+        "type": "public-expos",
+        "status": "review",
+        "label": "Ask about the 2027 festival",
+        "detail": "The organizer confirms the 2027 festival and advertises vendor participation. Its linked exhibitor agreement still lists 2026. Ask for the correct 2027 form before applying.",
+        "actionUrl": "https://www.fuerzalatinaservices.org/contact-us/"
+      },
+      "contacts": [
+        {
+          "name": "Fuerza Latina Community Services",
+          "role": "Request the current 2027 exhibitor terms",
+          "url": "https://www.fuerzalatinaservices.org/vaughan_latin_festival/",
+          "email": "info@fuerzalatinaservices.org",
+          "phone": "+16474047496"
+        },
+        {
+          "name": "Fuerza Latina sponsorship team",
+          "role": "Sponsorship opportunities",
+          "url": "https://www.fuerzalatinaservices.org/sponsorship/"
+        }
+      ]
+    },
+    {
+      "title": "Fall Canadian Pet Expo",
+      "start": "2027-09-18",
+      "end": "2027-09-20",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "The International Centre",
+      "url": "https://trunorthgroomingshow.ca/events/fall-canadian-pet-expo",
+      "source": "fall-canadian-pet-expo",
+      "category": "Community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "pet-shows",
+        "status": "review",
+        "label": "Ask about fall opportunities",
+        "detail": "A partner program confirms the dates and venue. Check with the main organizer for fall-specific participation and pricing.",
+        "actionUrl": "https://canadianpetexpo.ca/contact"
+      },
+      "contacts": [
+        {
+          "name": "Canadian Pet Expo show team",
+          "role": "Fall exhibitor or sponsor routing",
+          "url": "https://canadianpetexpo.ca/contact",
+          "email": "info@canadianpetexpo.ca",
+          "phone": "+18556387387"
+        },
+        {
+          "name": "Tru North Grooming Show",
+          "role": "Fall grooming program partner contact",
+          "url": "https://trunorthgroomingshow.ca/events/fall-canadian-pet-expo",
+          "email": "info@trunorthgroomingshow.ca"
+        }
+      ]
+    },
+    {
+      "title": "The Distillery Winter Village",
+      "start": "2026-11-12",
+      "end": "2027-01-04",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "The Distillery Historic District",
+      "url": "https://thedistillerywintervillage.com/",
+      "source": "The Distillery Winter Village",
+      "sourceId": "distillery-winter-village",
+      "category": "seasonal",
+      "price": "unknown",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "review",
+        "label": "Sponsorship inquiries and 2027 vendor updates",
+        "detail": "The market runs to January 3 and closes on Christmas Day. The organizer lists a sponsorship contact. Vendor applications for this season have closed, and 2027 date announcements are pending.",
+        "actionUrl": "https://thedistillerywintervillage.com/contact"
+      }
+    },
+    {
+      "title": "Holiday Hills at STACKT",
+      "start": "2026-11-13",
+      "end": "2027-01-04",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "STACKT market",
+      "url": "https://stacktmarket.com/holiday-hills/",
+      "source": "STACKT market",
+      "sourceId": "stackt-holiday-hills",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "review",
+        "label": "Ask about a future market partnership",
+        "detail": "Runs through January 3 with holiday closures and adjusted hours. STACKT invites festival sponsors and activation inquiries. Availability for this edition is unverified.",
+        "actionUrl": "https://stacktmarket.com/work-with-us/"
+      }
+    },
+    {
+      "title": "Journey Into Enchantment · Ajax Drive-Through",
+      "start": "2026-11-20",
+      "end": "2026-12-27",
+      "allDay": true,
+      "region": "Durham",
+      "municipality": "Ajax",
+      "venue": "462 Kingston Road East",
+      "url": "https://journeyintoenchantment.com/",
+      "source": "Journey Into Enchantment",
+      "sourceId": "journey-into-enchantment",
+      "category": "seasonal",
+      "price": "paid",
+      "seasonal": true,
+      "opportunity": {
+        "type": "drive-through",
+        "status": "drive-through-visit",
+        "label": "Book tickets per vehicle",
+        "detail": "Drive the 2 km light route in your vehicle, then optionally visit the walk-through area. Remaining dates include December 22–26. The operator offers group bookings.",
+        "actionUrl": "https://journeyintoenchantment.com/"
+      },
+      "contacts": [
+        {
+          "name": "Journey Into Enchantment",
+          "role": "Corporate and group inquiries",
+          "url": "https://journeyintoenchantment.com/",
+          "email": "contact@journeyintoenchantment.com"
+        },
+        {
+          "name": "Journey Into Enchantment group booking",
+          "role": "Official group ticket booking",
+          "url": "https://fareharbor.com/embeds/book/spooktacularlightshow/items/774050/?flow=1741891&full-items=yes"
+        }
+      ]
+    },
+    {
+      "title": "Uxbridge Optimist Fantasy of Lights",
+      "start": "2026-12-05",
+      "end": "2027-01-03",
+      "allDay": true,
+      "region": "Durham",
+      "municipality": "Uxbridge",
+      "venue": "Elgin Park",
+      "url": "https://www.uxbridgeoptimist.com/fantasy-of-lights",
+      "source": "Optimist Club of Uxbridge",
+      "sourceId": "uxbridge-fantasy-of-lights",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "drive-through",
+        "status": "drive-through-visit",
+        "label": "Free drive-through and volunteer shifts",
+        "detail": "Drive through nightly from 6 to 9:30 p.m., including Christmas Day. The organizer lists volunteer shifts. The 2026 business-display setup deadline has passed.",
+        "actionUrl": "https://www.uxbridgeoptimist.com/fantasy-of-lights"
+      },
+      "contacts": [
+        {
+          "name": "Optimist Club of Uxbridge",
+          "role": "Event and volunteer inquiries",
+          "url": "https://www.uxbridgeoptimist.com/fantasy-of-lights",
+          "email": "uxbridgeoptimist@gmail.com"
+        },
+        {
+          "name": "Fantasy of Lights display administration",
+          "role": "Display participation inquiries",
+          "url": "https://www.uxbridgeoptimist.com/fantasy-of-lights/registration",
+          "email": "OptimistUxbAdmin@gmail.com"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Spring Festival · Lunar New Year",
+      "start": "2027-02-06",
+      "end": "2027-02-08",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Nathan Phillips Square",
+      "url": "https://www.torontospringfestival.ca/",
+      "source": "Toronto Spring Festival",
+      "sourceId": "toronto-spring-festival",
+      "category": "arts",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Corporate booth and sponsor inquiries",
+        "detail": "Corporate promotion booths and custom sponsorship are listed for 2027. The published 10 × 10 ft booth price is CAD $3,800 plus HST. Confirm availability and permitted display details.",
+        "actionUrl": "https://www.torontospringfestival.ca/sponsorship"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Spring Festival",
+          "role": "Corporate booths and sponsor inquiries",
+          "url": "https://www.torontospringfestival.ca/sponsorship",
+          "email": "info@torontospringfestival.ca",
+          "phone": "416-893-1806"
+        },
+        {
+          "name": "Toronto Spring Festival application",
+          "role": "Official sponsorship and corporate booth intake",
+          "url": "https://www.torontospringfestival.ca/apply"
+        }
+      ]
+    },
+    {
+      "title": "Ajax Winterfest",
+      "start": "2027-02-15T11:00:00-05:00",
+      "end": "2027-02-15T16:00:00-05:00",
+      "allDay": false,
+      "region": "Durham",
+      "municipality": "Ajax",
+      "venue": "Audley Recreation Centre and Ajax Fairgrounds",
+      "url": "https://ajax.ca/event/winterfest/",
+      "source": "Town of Ajax",
+      "sourceId": "ajax-winterfest",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "organizer-invites",
+        "label": "Apply as a non-food exhibitor",
+        "detail": "The Town’s 2027 Winterfest form offers non-food vendor and indoor/outdoor choices. Confirm site access, any fees and the permitted display before committing.",
+        "actionUrl": "https://ajax.ca/explore/things-to-do/festivals-seasonal-celebrations/vendor-and-exhibitor-application-form/"
+      },
+      "contacts": [
+        {
+          "name": "Town of Ajax Events Team",
+          "role": "Festival sponsorship and exhibitor inquiries",
+          "url": "https://ajax.ca/explore/things-to-do/festivals-seasonal-celebrations/",
+          "email": "events@ajax.ca",
+          "phone": "365-282-6026"
+        },
+        {
+          "name": "Town of Ajax vendor and exhibitor intake",
+          "role": "Winterfest 2027 application",
+          "url": "https://ajax.ca/explore/things-to-do/festivals-seasonal-celebrations/vendor-and-exhibitor-application-form/"
+        }
+      ]
+    },
+    {
+      "title": "Jashan-e-Eid Bazaar · February weekend",
+      "start": "2027-02-27",
+      "end": "2027-03-01",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "Mississauga Convention Centre",
+      "url": "https://jashaneidbazaar.com/",
+      "source": "Dream Media · Jashan-e-Eid Bazaar",
+      "sourceId": "jashan-eid-bazaar",
+      "category": "arts",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Ask about a sponsor package",
+        "detail": "The organizer offers sponsor packages and booth inquiries for the 2027 bazaar. This weekend runs noon–9 p.m. both days. Confirm current space and allowed activation.",
+        "actionUrl": "https://jashaneidbazaar.com/#sponsor"
+      },
+      "contacts": [
+        {
+          "name": "Iram",
+          "role": "Public event contact and sponsorship form",
+          "url": "https://jashaneidbazaar.com/#sponsor-form",
+          "phone": "647-467-6312"
+        },
+        {
+          "name": "Nora",
+          "role": "Public event contact and booth inquiry",
+          "url": "https://jashaneidbazaar.com/",
+          "phone": "226-886-3721"
+        }
+      ]
+    },
+    {
+      "title": "Vaughan Celebrates Winterfest",
+      "start": "2027-02-28T10:00:00-05:00",
+      "end": "2027-02-28T15:00:00-05:00",
+      "allDay": false,
+      "region": "York",
+      "municipality": "Vaughan",
+      "venue": "Vellore Village Community Centre",
+      "url": "https://www.vaughan.ca/residential/recreation-programs-and-fitness/events/winterfest",
+      "source": "City of Vaughan",
+      "sourceId": "vaughan-winterfest",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "organizer-invites",
+        "label": "Booth applications and city sponsorship",
+        "detail": "The City accepts vendor booth applications and offers community engagement space in its 2027 sponsorship package. Ask which spaces and approved display formats are available.",
+        "actionUrl": "https://www.vaughan.ca/residential/recreation-programs-and-fitness/events/winterfest"
+      },
+      "contacts": [
+        {
+          "name": "Alex Murdoch",
+          "role": "Vaughan Celebrates sponsorship",
+          "url": "https://www.vaughan.ca/media/352211/download?inline=#page=8",
+          "email": "alex.murdoch@vaughan.ca",
+          "phone": "905-832-2281 ext. 3002"
+        },
+        {
+          "name": "Vaughan Recreation Services Events",
+          "role": "Winterfest vendor booth inquiries",
+          "url": "https://www.vaughan.ca/residential/recreation-programs-and-fitness/events/winterfest",
+          "email": "cityevents@vaughan.ca",
+          "phone": "905-832-2281"
+        }
+      ]
+    },
+    {
+      "title": "Jashan-e-Eid Bazaar · Eid Week and Chand Raat",
+      "start": "2027-03-05",
+      "end": "2027-03-09",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "Mississauga Convention Centre",
+      "url": "https://jashaneidbazaar.com/",
+      "source": "Dream Media · Jashan-e-Eid Bazaar",
+      "sourceId": "jashan-eid-bazaar",
+      "category": "arts",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Ask about a sponsor package",
+        "detail": "The organizer offers sponsor packages and booth inquiries. Confirm available dates, especially March 8 when the Chand Raat program runs until 2 a.m.",
+        "actionUrl": "https://jashaneidbazaar.com/#sponsor"
+      },
+      "contacts": [
+        {
+          "name": "Iram",
+          "role": "Public event contact and sponsorship form",
+          "url": "https://jashaneidbazaar.com/#sponsor-form",
+          "phone": "647-467-6312"
+        },
+        {
+          "name": "Nora",
+          "role": "Public event contact and booth inquiry",
+          "url": "https://jashaneidbazaar.com/",
+          "phone": "226-886-3721"
+        }
+      ]
+    },
+    {
+      "title": "Celebrate Toronto · 193rd Anniversary Festival",
+      "start": "2027-03-06T14:00:00-05:00",
+      "end": "2027-03-06T22:00:00-05:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Nathan Phillips Square",
+      "url": "https://www.celebratetoronto.ca/apply",
+      "source": "Celebrate Toronto",
+      "sourceId": "celebrate-toronto",
+      "category": "arts",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Apply or discuss a partnership",
+        "detail": "The dedicated 2027 vendor application lists February 2, 2027 as the deadline. The organizer accepts brand partnership inquiries through its contact page. Ask which route fits your proposal.",
+        "actionUrl": "https://www.celebratetoronto.ca/apply"
+      }
+    },
+    {
+      "title": "Carassauga Festival of Cultures",
+      "start": "2027-05-29",
+      "end": "2027-05-31",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "Multiple Mississauga pavilions",
+      "url": "https://www.carassauga.com/",
+      "source": "Carassauga Festival",
+      "sourceId": "carassauga-festival",
+      "category": "arts",
+      "price": "paid",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask about 2027 festival sponsorship",
+        "detail": "The festival confirms May 29–30. Its FAQ gives a November–March annual vendor registration window and a sponsor inquiry route. Confirm the 2027 intake and placement.",
+        "actionUrl": "https://www.carassauga.com/frequently-asked-questions/"
+      }
+    },
+    {
+      "title": "DESIFEST South Asian Music and Arts Festival",
+      "start": "2027-06-18",
+      "end": "2027-06-20",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Sankofa Square",
+      "url": "https://www.desifest.ca/concerts",
+      "source": "DESIFEST",
+      "sourceId": "desifest",
+      "category": "arts",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Request the 2027 sponsorship deck",
+        "detail": "The published partner options include on-site activation space. Request a sponsor deck, then confirm category availability and any proposed display footprint with the organizer.",
+        "actionUrl": "https://www.desifest.ca/sponsorship"
+      },
+      "contacts": [
+        {
+          "name": "DESIFEST sponsorship team",
+          "role": "2027 sponsor inquiries and deck requests",
+          "url": "https://www.desifest.ca/sponsorship",
+          "email": "sbala@desifest.ca",
+          "phone": "416-302-9321"
+        },
+        {
+          "name": "DESIFEST festival team",
+          "role": "General festival email",
+          "url": "https://desifest.ca/legal/terms-of-use",
+          "email": "info@desifest.ca"
+        }
+      ]
+    },
+    {
+      "title": "Kothu Fest",
+      "start": "2027-06-26",
+      "end": null,
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "venue": "Venue to be announced",
+      "url": "https://kothufest.com/",
+      "source": "Kothu Fest",
+      "sourceId": "kothu-fest",
+      "category": "arts",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Contact organizer about sponsorship",
+        "detail": "The free Tamil culture festival invites sponsors and partners. The venue and exact on-site terms are pending.",
+        "actionUrl": "https://kothufest.com/contact.html"
+      }
+    },
+    {
+      "title": "WorldFest Toronto",
+      "start": "2027-07-10",
+      "end": "2027-07-12",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Sankofa Square",
+      "url": "https://worldfest.ca/",
+      "source": "WorldFest Canada",
+      "sourceId": "worldfest-toronto",
+      "category": "arts",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Explore 2027 festival sponsorship",
+        "detail": "The free multicultural festival publishes sponsor options and a partner inquiry route. Confirm availability and permitted display details with the organizer.",
+        "actionUrl": "https://worldfest.ca/sponsors/"
+      }
+    },
+    {
+      "title": "Georgetown Fall Fair",
+      "start": "2027-09-10",
+      "end": "2027-09-13",
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Halton Hills",
+      "venue": "Georgetown Fairgrounds",
+      "url": "https://georgetownfallfair.ca/",
+      "source": "Georgetown Fall Fair",
+      "sourceId": "georgetown-fall-fair",
+      "category": "arts",
+      "price": "unknown",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask about 2027 corporate sponsorship",
+        "detail": "The September 10–12, 2027 fair is confirmed. Posted sponsorship materials still refer to 2026. Ask for the 2027 package.",
+        "actionUrl": "https://georgetownfallfair.ca/sponsorship-and-donation-program/"
+      }
+    },
+    {
+      "title": "Uxbridge Fall Fair",
+      "start": "2027-09-10",
+      "end": "2027-09-13",
+      "allDay": true,
+      "region": "Durham",
+      "municipality": "Uxbridge",
+      "venue": "Elgin Park",
+      "url": "https://uxbridgefair.ca/",
+      "source": "Uxbridge Fall Fair",
+      "sourceId": "uxbridge-fall-fair",
+      "category": "arts",
+      "price": "paid",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Review 2027 fair sponsorships",
+        "detail": "The fair publishes a 2027 sponsorship intake and lists interactive booths and Demolition Derby title sponsorship at $3,000. Ask which packages remain available.",
+        "actionUrl": "https://uxbridgefair.ca/sponsors/"
+      },
+      "contacts": [
+        {
+          "name": "Roberta Bustard",
+          "role": "2027 fair sponsorship inquiries",
+          "url": "https://uxbridgefair.ca/sponsors/",
+          "email": "sponsors@uxbridgefair.ca",
+          "phone": "416-220-2121"
+        },
+        {
+          "name": "Sarah van Wolde",
+          "role": "Vendor coordination and exhibitor inquiries",
+          "url": "https://uxbridgefair.ca/vendors/",
+          "email": "vendorinquiries@uxbridgefair.ca",
+          "phone": "289-987-6505"
+        }
+      ]
+    },
+    {
+      "title": "Bolton Fall Fair",
+      "start": "2027-09-24",
+      "end": "2027-09-27",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Caledon",
+      "venue": "Bolton Fairgrounds",
+      "url": "https://www.boltontractorpull.ca/",
+      "source": "Bolton Fall Fair",
+      "sourceId": "bolton-fall-fair",
+      "category": "arts",
+      "price": "unknown",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask about 2027 fall fair sponsorship",
+        "detail": "The organizer confirms September 24–26, 2027. The currently posted sponsorship materials list 2026 dates. Contact the organizer for 2027 details.",
+        "actionUrl": "https://www.boltontractorpull.ca/sponsors"
+      }
+    },
+    {
+      "title": "Milton Fall Fair",
+      "start": "2027-09-24",
+      "end": "2027-09-27",
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Milton",
+      "venue": "Milton Fairgrounds",
+      "url": "https://www.miltonfair.com/",
+      "source": "Halton Agricultural Society",
+      "sourceId": "milton-fall-fair",
+      "category": "arts",
+      "price": "unknown",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask for 2027 sponsorship options",
+        "detail": "The fair confirms September 24–26, 2027. Its sponsor page gives an organizer contact. Ask about the 2027 benefits and any event-specific display options.",
+        "actionUrl": "https://www.miltonfair.com/sponsorship/sponsors/"
+      }
+    },
+    {
+      "title": "Downey’s Pumpkinfest",
+      "start": "2027-09-25",
+      "end": "2027-11-01",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Caledon",
+      "venue": "Downey’s Farm",
+      "url": "https://downeysfarm.com/pumpkinfest/",
+      "source": "Downey’s Farm",
+      "sourceId": "downeys-pumpkinfest",
+      "category": "arts",
+      "price": "paid",
+      "seasonal": true,
+      "opportunity": {
+        "type": "halloween",
+        "status": "review",
+        "label": "Ask about a family-event partnership",
+        "detail": "Officially scheduled daily from September 25 to October 31, 9:30 a.m.–5 p.m. The organizer publishes a general inquiry route. A commercial role awaits confirmation.",
+        "actionUrl": "https://downeysfarm.com/contact-us/"
+      }
+    },
+    {
+      "title": "Markham Fair",
+      "start": "2027-09-30",
+      "end": "2027-10-04",
+      "allDay": true,
+      "region": "York",
+      "municipality": "Markham",
+      "venue": "Markham Fairgrounds",
+      "url": "https://www.markhamfair.ca/",
+      "source": "Markham Fair",
+      "sourceId": "markham-fall-fair",
+      "category": "arts",
+      "price": "paid",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Send a sponsorship inquiry",
+        "detail": "The fair confirms the 2027 dates and invites sponsorship inquiries from businesses. Confirm next-edition package availability and display rules.",
+        "actionUrl": "https://www.markhamfair.ca/friends-of-the-fair/"
+      }
+    },
+    {
+      "title": "Enchanta Village",
+      "start": "2027-10-01",
+      "end": "2027-10-03",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "The Village at Black Creek",
+      "url": "https://www.enchanta.ca/the-village",
+      "source": "The Enchanta Company",
+      "sourceId": "enchanta-village",
+      "category": "arts",
+      "price": "paid",
+      "seasonal": true,
+      "opportunity": {
+        "type": "halloween",
+        "status": "review",
+        "label": "Explore a family-event collaboration",
+        "detail": "The organizer confirms a Halloween-inspired family festival with a vendor market from 5–11 p.m. both days. It invites business inquiries. Specific 2027 activation availability is unverified.",
+        "actionUrl": "https://www.enchanta.ca/partners"
+      }
+    },
+    {
+      "title": "Night of the Vampire Halloween Market",
+      "start": "2027-10-15",
+      "end": "2027-10-17",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "Vic Johnston Community Centre",
+      "url": "https://www.lunaeventscanada.ca/vendor-applications-2027",
+      "source": "Luna Events Canada",
+      "sourceId": "luna-halloween-market",
+      "category": "arts",
+      "price": "unknown",
+      "seasonal": true,
+      "opportunity": {
+        "type": "halloween",
+        "status": "organizer-invites",
+        "label": "Ask about sponsorship or collaboration",
+        "detail": "October 15 from 6–10 p.m. and October 16 from 4–9 p.m. The organizer invites sponsorship or collaboration inquiries. Its vendor applications target curated creators.",
+        "actionUrl": "https://www.lunaeventscanada.ca/contact"
+      }
+    },
+    {
+      "title": "Trillium Diwali Gala",
+      "start": "2027-10-22",
+      "end": null,
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Brampton",
+      "venue": "Pearson Convention Center",
+      "url": "https://trilliumgiving.ca/events/trillium-diwali-gala",
+      "source": "Trillium Health Partners Foundation",
+      "sourceId": "trillium-diwali",
+      "category": "arts",
+      "price": "paid",
+      "seasonal": true,
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Ask about early 2027 sponsorship",
+        "detail": "The foundation invites corporate sponsorship inquiries for the 2027 gala. Ask about the 2027 package and community partnership options.",
+        "actionUrl": "https://trilliumgiving.ca/events/trillium-diwali-gala"
+      },
+      "contacts": [
+        {
+          "name": "Sinead Finnegan",
+          "role": "Trillium Diwali Gala sponsorship and event inquiries",
+          "url": "https://trilliumgiving.ca/events/trillium-diwali-gala",
+          "email": "sinead.finnegan@thp.ca",
+          "phone": "437-235-5825"
+        },
+        {
+          "name": "Deloan D’sa",
+          "role": "Trillium Health Partners Foundation corporate partnerships",
+          "url": "https://trilliumgiving.ca/corporate-partnerships",
+          "email": "deloan.dsa@thp.ca",
+          "phone": "416-262-7267"
+        }
+      ]
+    },
+    {
+      "title": "Aurora Haunted Forest",
+      "start": "2027-10-30",
+      "end": null,
+      "allDay": true,
+      "region": "York",
+      "municipality": "Aurora",
+      "venue": "Sheppard’s Bush and Aurora Family Leisure Complex",
+      "url": "https://www.aurora.ca/recreation-arts-and-culture/facility-bookings-rentals/sport-field-users-and-special-event-key-dates/",
+      "source": "Town of Aurora",
+      "sourceId": "aurora-haunted-forest",
+      "category": "arts",
+      "price": "unknown",
+      "seasonal": true,
+      "opportunity": {
+        "type": "halloween",
+        "status": "review",
+        "label": "Ask about municipal event sponsorship",
+        "detail": "Aurora’s 2027 booking calendar lists October 30 and both venues. Event hours and event-specific sponsorship details are pending.",
+        "actionUrl": "https://www.aurora.ca/recreation-arts-and-culture/community-involvement/corporate-sponsorship/"
+      }
+    },
+    {
+      "title": "Toronto Art Crawl Christmas Market",
+      "start": "2027-11-06",
+      "end": null,
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "The Bentway",
+      "url": "https://www.torontoartcrawl.com/christmas-market-nov-6-2027",
+      "source": "Toronto Art Crawl",
+      "sourceId": "toronto-art-crawl",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "organizer-invites",
+        "label": "Inquire about commercial sponsorship",
+        "detail": "The organizer explicitly invites sponsors outside the artisan category. Use the contact on the 2027 event page because the linked sponsor form still says 2026.",
+        "actionUrl": "https://www.torontoartcrawl.com/sponsors"
+      }
+    },
+    {
+      "title": "Markham Home for the Holidays",
+      "start": "2027-11-19",
+      "end": "2027-11-22",
+      "allDay": true,
+      "region": "York",
+      "municipality": "Markham",
+      "venue": "Markham Fairgrounds",
+      "url": "https://homefortheholidays.ca/about/show-information",
+      "source": "Markham Home for the Holidays",
+      "sourceId": "markham-home-holidays",
+      "category": "seasonal",
+      "price": "paid",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "review",
+        "label": "Juried exhibitor application",
+        "detail": "The 2027 application asks for product and booth photos. Ask the organizer about eligibility for a separate community partnership before applying.",
+        "actionUrl": "https://homefortheholidays.ca/exhibitor-application"
+      }
+    },
+    {
+      "title": "Aurora Christmas Market · November weekend",
+      "start": "2027-11-26",
+      "end": "2027-11-29",
+      "allDay": true,
+      "region": "York",
+      "municipality": "Aurora",
+      "venue": "Aurora Town Square",
+      "url": "https://www.aurora.ca/christmasmarket",
+      "source": "Town of Aurora",
+      "sourceId": "aurora-christmas-market",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "organizer-invites",
+        "label": "Vendor applications open July 2027",
+        "detail": "November 26–28, 5–8:30 p.m. The Town invites vendors to request a notification when July applications open. Event-specific corporate participation awaits confirmation.",
+        "actionUrl": "https://www.aurora.ca/christmasmarket"
+      },
+      "contacts": [
+        {
+          "name": "Shelley Ware",
+          "role": "Special events and sponsorship inquiries",
+          "url": "https://www.aurora.ca/christmasmarket",
+          "email": "sware@aurora.ca",
+          "phone": "905-726-4762"
+        },
+        {
+          "name": "Town of Aurora Special Events Team",
+          "role": "2027 Christmas Market vendor notification",
+          "url": "https://www.aurora.ca/christmasmarket",
+          "email": "sreynolds@aurora.ca"
+        }
+      ]
+    },
+    {
+      "title": "Aurora Christmas Market · December weekend",
+      "start": "2027-12-03",
+      "end": "2027-12-06",
+      "allDay": true,
+      "region": "York",
+      "municipality": "Aurora",
+      "venue": "Aurora Town Square",
+      "url": "https://www.aurora.ca/christmasmarket",
+      "source": "Town of Aurora",
+      "sourceId": "aurora-christmas-market",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "organizer-invites",
+        "label": "Vendor applications open July 2027",
+        "detail": "December 3–5, 5–8:30 p.m. The Town invites vendors to request a notification when July applications open. Event-specific corporate participation awaits confirmation.",
+        "actionUrl": "https://www.aurora.ca/christmasmarket"
+      },
+      "contacts": [
+        {
+          "name": "Shelley Ware",
+          "role": "Special events and sponsorship inquiries",
+          "url": "https://www.aurora.ca/christmasmarket",
+          "email": "sware@aurora.ca",
+          "phone": "905-726-4762"
+        },
+        {
+          "name": "Town of Aurora Special Events Team",
+          "role": "2027 Christmas Market vendor notification",
+          "url": "https://www.aurora.ca/christmasmarket",
+          "email": "sreynolds@aurora.ca"
+        }
+      ]
+    },
+    {
+      "title": "Anga’s Winter Market and Hockey & Skate Drive",
+      "start": "2027-12-04",
+      "end": null,
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Anga’s Farm & Nursery",
+      "url": "https://www.angasfarm.ca/winter-market",
+      "source": "Anga’s Farm & Nursery",
+      "sourceId": "angas-winter-market",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "organizer-invites",
+        "label": "Ask about supporting the equipment drive",
+        "detail": "The farm welcomes equipment donations and invites inquiries for the annual Hockey & Skate Drive. The free December 4 market is confirmed. Ask about coordinating a group donation.",
+        "actionUrl": "https://www.angasfarm.ca/winter-market"
+      }
+    },
+    {
+      "title": "Pickering Winter Wonderland · December 4",
+      "start": "2027-12-04T11:30:00-05:00",
+      "end": "2027-12-04T15:00:00-05:00",
+      "allDay": false,
+      "region": "Durham",
+      "municipality": "Pickering",
+      "venue": "Millennium Square",
+      "url": "https://www.pickering.ca/parks-recreation-culture/festivals-and-events/winter-wonderland/",
+      "source": "City of Pickering",
+      "sourceId": "pickering-winter-wonderland",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "review",
+        "label": "Ask about the 2027 winter market",
+        "detail": "The City confirms this single-day waterfront winter market. The posted vendor information still refers to 2026. Ask about 2027 sponsorship or vendor intake.",
+        "actionUrl": "https://www.pickering.ca/business-building-development/advertising-and-sponsorship/"
+      }
+    },
+    {
+      "title": "Toronto Art Crawl Christmas Pop Up",
+      "start": "2027-12-05T12:00:00-05:00",
+      "end": "2027-12-05T17:00:00-05:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "The Great Hall",
+      "url": "https://www.torontoartcrawl.com/christmas-pop-up-december-5-2027",
+      "source": "Toronto Art Crawl",
+      "sourceId": "toronto-art-crawl",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "organizer-invites",
+        "label": "Inquire about commercial sponsorship",
+        "detail": "This 2027 listing invites commercial sponsorship outside the artisan category. Ask about the fit for an indoor community activation before applying.",
+        "actionUrl": "https://www.torontoartcrawl.com/christmas-pop-up-december-5-2027"
+      }
+    },
+    {
+      "title": "Pickering Winter Wonderland · December 11",
+      "start": "2027-12-11T11:30:00-05:00",
+      "end": "2027-12-11T15:00:00-05:00",
+      "allDay": false,
+      "region": "Durham",
+      "municipality": "Pickering",
+      "venue": "Millennium Square",
+      "url": "https://www.pickering.ca/parks-recreation-culture/festivals-and-events/winter-wonderland/",
+      "source": "City of Pickering",
+      "sourceId": "pickering-winter-wonderland",
+      "category": "seasonal",
+      "price": "free",
+      "seasonal": true,
+      "opportunity": {
+        "type": "holiday-markets",
+        "status": "review",
+        "label": "Ask about the 2027 winter market",
+        "detail": "The City confirms this single-day waterfront winter market. The posted vendor information still refers to 2026. Ask about 2027 sponsorship or vendor intake.",
+        "actionUrl": "https://www.pickering.ca/business-building-development/advertising-and-sponsorship/"
+      }
+    },
+    {
+      "title": "SCWIST STEM Career Expo",
+      "start": "2027-02-04",
+      "end": "2027-02-06",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Enercare Centre",
+      "url": "https://stemexpo.scwist.ca/",
+      "source": "Society for Canadian Women in Science and Technology (SCWIST)",
+      "sourceId": "society-for-canadian-women-in-science-and-technology",
+      "category": "learning",
+      "price": "free",
+      "accessibility": false,
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Review exhibitor and partnership options",
+        "detail": "The youth and career STEM expo invites interactive exhibitors, sponsors, and in-kind partners. General admission is free with advance registration. Exhibit packages are separate.",
+        "actionUrl": "https://stemexpo.scwist.ca/industry"
+      },
+      "contacts": [
+        {
+          "name": "SCWIST STEM Expo partnerships team",
+          "role": "Exhibitor, sponsor and in-kind partnership inquiries",
+          "url": "https://stemexpo.scwist.ca/industry",
+          "email": "expo@scwist.ca"
+        },
+        {
+          "name": "SCWIST educator desk",
+          "role": "School and educator outreach",
+          "url": "https://stemexpo.scwist.ca/about",
+          "email": "educators@scwist.ca"
+        }
+      ]
+    },
+    {
+      "title": "Canadian International AutoShow",
+      "start": "2027-02-12",
+      "end": "2027-02-22",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Metro Toronto Convention Centre",
+      "url": "https://autoshow.ca/visitors/show-information/",
+      "source": "Canadian International AutoShow",
+      "sourceId": "canadian-international-autoshow",
+      "category": "community",
+      "price": "paid",
+      "accessibility": true,
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Ask about sponsorship or retail space",
+        "detail": "The AutoShow invites sponsorship and retail inquiries. Retailers are subject to pre-approval and show relevance. Confirm placement and availability with the organizer.",
+        "actionUrl": "https://autoshow.ca/exhibitors/become-a-sponsor-or-retailer/"
+      },
+      "contacts": [
+        {
+          "name": "David McClean",
+          "role": "Director of Marketing Services and sponsorship inquiries",
+          "url": "https://autoshow.ca/exhibitors/become-a-sponsor-or-retailer/"
+        },
+        {
+          "name": "Canadian International AutoShow team",
+          "role": "General inquiries and contact form",
+          "url": "https://autoshow.ca/contact-us/",
+          "email": "cias@autoshow.ca",
+          "phone": "+1 905-940-2800"
+        }
+      ]
+    },
+    {
+      "title": "Great Valentine Gala",
+      "start": "2027-02-13",
+      "end": "2027-02-14",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Fairmont Royal York",
+      "url": "https://www.cfpdp.com/great-valentine-gala/",
+      "source": "Canadian Foundation for Physically Disabled Persons",
+      "sourceId": "canadian-foundation-for-physically-disabled-persons",
+      "category": "community",
+      "price": "paid",
+      "accessibility": false,
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Review gala sponsorship packages",
+        "detail": "The foundation offers sponsorship packages for its disability-focused fundraiser. Download the current package to review tiers and organizer contact details.",
+        "actionUrl": "https://www.cfpdp.com/wp-content/uploads/2026/10/Gala-2027-Sponsorship-Packages.pdf"
+      },
+      "contacts": [
+        {
+          "name": "Great Valentine Gala sponsorship desk",
+          "role": "Gala sponsor information and ticket or table inquiries",
+          "url": "https://www.cfpdp.com/wp-content/uploads/2026/10/Gala-2027-Full-Package.pdf#page=10",
+          "email": "info@cfpdp.com",
+          "phone": "+1 416-760-7351"
+        },
+        {
+          "name": "Canadian Foundation for Physically Disabled Persons",
+          "role": "Foundation inbox listed in the gala package",
+          "url": "https://www.cfpdp.com/wp-content/uploads/2026/10/Gala-2027-Full-Package.pdf#page=6",
+          "email": "whynot@cfpdp.com",
+          "phone": "+1 416-760-7351"
+        }
+      ]
+    },
+    {
+      "title": "FIRST Ontario Provincial Championship",
+      "start": "2027-04-14",
+      "end": "2027-04-18",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "venue": "Mississauga Sports and Entertainment Complex",
+      "url": "https://frc-events.firstinspires.org/2027/ONCMP",
+      "source": "FIRST Robotics Canada",
+      "sourceId": "first-robotics-canada",
+      "category": "learning",
+      "price": "unknown",
+      "accessibility": false,
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Review event volunteer roles",
+        "detail": "The youth robotics championship lists an event-specific volunteer registration link. A FIRST account is required to see and apply for roles.",
+        "actionUrl": "https://my.firstinspires.org/Volunteers/Wizard/Search/2?EventId=80143"
+      },
+      "contacts": [
+        {
+          "name": "FIRST Robotics Canada",
+          "role": "Sponsorship and Communications inquiry form",
+          "url": "https://firstroboticscanada.org/contact-us/"
+        },
+        {
+          "name": "FIRST Volunteer Resources",
+          "role": "Volunteer questions and registration guidance",
+          "url": "https://www.firstinspires.org/hubfs/web/volunteer/volunteer-resources-summary.pdf#page=1",
+          "email": "volunteer@firstinspires.org",
+          "phone": "+1 800-871-8326"
+        }
+      ]
+    },
+    {
+      "title": "DiscoveryX",
+      "start": "2027-04-21",
+      "end": "2027-04-23",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Enercare Centre",
+      "url": "https://www.discoveryxconference.ca/home?widget=true",
+      "source": "Ontario Centre of Innovation",
+      "sourceId": "ontario-centre-of-innovation",
+      "category": "learning",
+      "price": "paid",
+      "accessibility": false,
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Review exhibitor booths",
+        "detail": "The organizer publishes booth registration and pricing. Exhibitor areas include hands-on innovation, AI, advanced technology, digital health, and startups.",
+        "actionUrl": "https://www.discoveryxconference.ca/discoveryx2027/Exhibitor"
+      },
+      "contacts": [
+        {
+          "name": "DiscoveryX sponsorship team",
+          "role": "2027 sponsorship and partnership inquiries",
+          "url": "https://www.discoveryxconference.ca/discoveryx2027/Sponsors",
+          "email": "cverma@oc-innovation.ca"
+        },
+        {
+          "name": "Ontario Centre of Innovation",
+          "role": "Organizer general office",
+          "url": "https://www.oc-innovation.ca/about/contact-us/",
+          "phone": "+1 416-861-1092"
+        }
+      ]
+    },
+    {
+      "title": "Ontario BIA Conference and Trade Show",
+      "start": "2027-04-25",
+      "end": "2027-04-29",
+      "allDay": true,
+      "region": "Halton",
+      "municipality": "Oakville",
+      "venue": "Parkway Conference Centre",
+      "url": "https://obiaa.com/conference/",
+      "source": "Ontario Business Improvement Area Association",
+      "sourceId": "obiaa",
+      "category": "community",
+      "price": "paid",
+      "accessibility": false,
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Register to exhibit or review sponsorship",
+        "detail": "Meet Ontario Business Improvement Area and municipal leaders. The trade show and sponsorship page links to 2027 exhibitor registration and sponsorship options.",
+        "actionUrl": "https://obiaa.com/conference/tradeshow-sponsor/"
+      },
+      "contacts": [
+        {
+          "name": "OBIAA conference events team",
+          "role": "Trade show and sponsorship inquiries",
+          "url": "https://obiaa.com/conference/tradeshow-sponsor/",
+          "email": "events@obiaa.com",
+          "phone": "+1 905-271-7222"
+        },
+        {
+          "name": "Ontario BIA Association",
+          "role": "General inquiries and contact form",
+          "url": "https://obiaa.com/contact/",
+          "phone": "+1 905-271-7222"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Tech Week",
+      "start": "2027-05-31",
+      "end": "2027-06-05",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Multiple venues in Toronto",
+      "url": "https://www.torontotechweek.com/",
+      "source": "Toronto Tech Week",
+      "sourceId": "toronto-tech-week",
+      "category": "learning",
+      "price": "unknown",
+      "accessibility": false,
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "review",
+        "label": "Review hosting requirements",
+        "detail": "The organizer welcomes independently hosted community technology events. The formal event proposal form is planned for early 2027. Check the organizer FAQ for requirements and launch timing.",
+        "actionUrl": "https://www.torontotechweek.com/faq"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Tech Week sponsorship team",
+          "role": "Partnership, sponsorship and hosting inquiries",
+          "url": "https://www.torontotechweek.com/faq",
+          "email": "contact@torontotechweek.com"
+        },
+        {
+          "name": "Toronto Tech Week media desk",
+          "role": "Press and media inquiries",
+          "url": "https://www.torontotechweek.com/faq",
+          "email": "media@torontotechweek.com"
+        }
+      ]
+    },
+    {
+      "title": "ENABLE Canada Summit: From Campus to Career",
+      "start": "2027-06-01T10:00:00-04:00",
+      "end": "2027-06-01T12:00:00-04:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "International Business University",
+      "url": "https://www.enablecanada.ca/",
+      "source": "ENABLE Canada",
+      "sourceId": "enable-canada",
+      "category": "learning",
+      "price": "unknown",
+      "accessibility": true,
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Request to attend",
+        "detail": "The summit brings together disability organizations, educators, employers, and accessibility technology teams. The organizer reviews RSVPs and shares the exact location with approved attendees.",
+        "actionUrl": "https://luma.com/enable-ogt7"
+      },
+      "contacts": [
+        {
+          "name": "ENABLE Canada General and Institutional Desk",
+          "role": "Speaker suggestions, institutional partnerships and accessibility inquiries",
+          "url": "https://luma.com/enable-ogt7",
+          "email": "aman@enablecanada.ca"
+        },
+        {
+          "name": "Jeby James",
+          "role": "Summit co-host and published event contact",
+          "url": "https://luma.com/enable-ogt7",
+          "email": "jeby@enabledtalent.com"
+        }
+      ]
+    },
+    {
+      "title": "SMTA Ontario Expo & Tech Forum",
+      "start": "2027-06-15T09:00:00-04:00",
+      "end": "2027-06-15T15:00:00-04:00",
+      "allDay": false,
+      "region": "York",
+      "municipality": "Vaughan",
+      "venue": "Venu Event Space",
+      "url": "https://smta.org/group/ontario",
+      "source": "SMTA Ontario Chapter",
+      "sourceId": "smta-ontario",
+      "category": "learning",
+      "price": "free",
+      "accessibility": false,
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "View attendee and exhibitor registration",
+        "detail": "The organizer offers free technical sessions for attendees and separate exhibitor and sponsor registration. SMTA events are 18+ unless the organizer approves an exception.",
+        "actionUrl": "https://smta.org/event/ontario2027?alias=ontario2027"
+      },
+      "contacts": [
+        {
+          "name": "Madison Soliday",
+          "role": "SMTA headquarters contact for Ontario Expo & Tech Forum",
+          "url": "https://smta.org/events/EventDetails.aspx?id=2070265",
+          "email": "madison@smta.org",
+          "phone": "+1 952-920-7682"
+        },
+        {
+          "name": "SMTA Expo team",
+          "role": "Exhibitor information and booth inquiries",
+          "url": "https://smta.org/page/ontario-interested-in-exhibiting",
+          "email": "expos@smta.org"
+        }
+      ]
+    },
+    {
+      "title": "Design 905 Home Expo",
+      "start": "2027-09-17",
+      "end": "2027-09-20",
+      "allDay": true,
+      "region": "Durham",
+      "municipality": "Pickering",
+      "venue": "Pickering Casino Resort",
+      "url": "https://design905.com/",
+      "source": "Design 905 Home Expo",
+      "sourceId": "design-905",
+      "category": "community",
+      "price": "unknown",
+      "accessibility": false,
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "View booth registration",
+        "detail": "The expo invites exhibitor registrations. Its published focus includes accessible living topics such as aging in place and multigenerational homes.",
+        "actionUrl": "https://design905.com/exhibitor/"
+      },
+      "contacts": [
+        {
+          "name": "Design 905 Home Expo exhibitor team",
+          "role": "Exhibitor inquiries and contact form",
+          "url": "https://design905.com/exhibitor/",
+          "email": "info@design905.com",
+          "phone": "+1 647-290-3273"
+        },
+        {
+          "name": "Design 905 Home Expo sponsorship team",
+          "role": "Sponsorship inquiry form",
+          "url": "https://design905.com/event-sponsorship/",
+          "phone": "+1 647-290-3273"
+        }
+      ]
+    }
+  ]
+}

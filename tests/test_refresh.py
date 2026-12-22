@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from refresh import refresh  # noqa: E402
+from refresh import event_opportunity, event_record, refresh  # noqa: E402
 
 
 class RefreshTests(unittest.TestCase):
@@ -74,6 +74,42 @@ class RefreshTests(unittest.TestCase):
             self.assertEqual(len(second["events"]), 1)
             self.assertEqual(second["events"][0]["sourceId"], "two")
             self.assertIsNone(second["events"][0]["discoveredAt"])
+
+
+    def test_opportunity_inference_avoids_claiming_organizer_invitation(self):
+        link = "https://example.com/event"
+        source = {"kind": "ics"}
+        for title, kind in (
+            ("Community Durga Puja", "cultural-festivals"),
+            ("Spring Canadian Pet Expo", "pet-shows"),
+            ("Drive-through Holiday Lights", "drive-through"),
+            ("Vaughan Holiday Market", "holiday-markets"),
+            ("Disability Tech Summit", "tech-accessibility"),
+            ("Halloween Festival", "halloween"),
+        ):
+            with self.subTest(title=title):
+                record = event_opportunity({}, source, title, "community", link)
+                self.assertEqual(record["type"], kind)
+                self.assertEqual(record["status"], "review")
+                self.assertEqual(record["actionUrl"], link)
+        self.assertIsNone(event_opportunity({}, source, "Halloween Storytime", "family", link))
+
+
+    def test_direct_published_contacts_are_in_brief_metadata(self):
+        source = {"id": "one", "name": "Organizer", "url": "https://example.com/calendar",
+                  "region": "Toronto", "municipality": "Toronto", "kind": "ics"}
+        event = {"title": "Pet Expo", "start": "2027-03-13", "municipality": "Mississauga, ON",
+                 "contacts": [{"name": "Exhibitor desk", "email": "expo@example.com",
+                               "phone": "905-555-0100 ext. 40", "url": "https://example.com/exhibit"},
+                              {"name": "Alternate", "email": "<invalid@example.com>", "phone": "unknown"}]}
+        start = datetime(2027, 3, 1).date()
+        end = datetime(2027, 4, 1).date()
+        record = event_record(event, source, start, end)
+        self.assertEqual(record["region"], "Peel")
+        self.assertEqual(record["sourceUrl"], source["url"])
+        self.assertEqual(record["contacts"][0]["phone"], "905-555-0100 ext. 40")
+        self.assertEqual(record["contacts"][1]["email"], "")
+        self.assertIsNone(event_record({**event, "municipality": "Vancouver"}, source, start, end))
 
 
 if __name__ == "__main__":

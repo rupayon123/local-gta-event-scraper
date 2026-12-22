@@ -1,8 +1,10 @@
 # Local GTA Event Scraper
 
-Browse upcoming events from public calendars across Toronto, Durham, York, Peel, and Halton. Search by keyword and filter by date, region, event type, price, published accessibility information, and seasonal events. Each listing links to its organizer or calendar for registration and current details.
+The landing page highlights upcoming GTA outreach, exhibit and partnership leads. Filter by region, opportunity type, date, admission, accessibility details, and season. Follow the organizer’s exhibitor, vendor, sponsorship, or event link to check fit and capacity. Switch to **All events** to browse the wider public calendar.
 
-The collector checks the sources in [config/sources.json](config/sources.json) and keeps a rolling 90-day window. It records when each source last succeeded and carries forward upcoming listings from temporarily unavailable sources. The directory reflects what participating calendars publish and some calendars expose a shorter time window. Price and accessibility filters depend on information available from the source.
+The collector checks [public calendars](config/sources.json) daily and looks for matching titles such as cultural festivals, seasonal markets and technology expos. Most feeds use a rolling 90-day window. Selected venue calendars look further ahead. [Dated organizer listings](config/opportunities.json) add longer-range opportunities with individually reviewed event links and participation details. An organizer link is a route to inquire or apply. Eligibility and open space vary. Curated listings age out after their dates, while scheduled scans continue discovering new listings from connected sources.
+
+The calendar serves Toronto, Durham, York, Peel, and Halton. It retains upcoming listings during temporary source outages and reports the source’s last successful refresh. Price and accessibility filters depend on organizer information.
 
 ## Run locally
 
@@ -41,13 +43,13 @@ Connect the repository in **Workers & Pages → Create application → Import a 
 
 ### GitHub Pages
 
-For a static deployment, select **GitHub Actions** under **Settings → Pages → Build and deployment**. Set the repository Actions variable `PUBLISH_GITHUB_PAGES` to `true` and manually run **Refresh GTA events** once. It deploys the generated site in the same workflow run. Email signup is available on a configured Worker deployment. [GitHub Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+The [public event directory](https://rupayon123.github.io/local-gta-event-scraper/) is hosted by GitHub Pages. To reproduce the static deployment, select **GitHub Actions** under **Settings → Pages → Build and deployment**. Set the repository Actions variable `PUBLISH_GITHUB_PAGES` to `true` and manually run **Refresh GTA events** once. It deploys the generated site in the same workflow run. GitHub Pages can use a separately configured Cloudflare Worker for email signup. [GitHub Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 ## Optional email alerts
 
-Email remains disabled on new deployments until the Worker, D1, and mail provider are configured. Once enabled, subscribers enter their address and confirm a link to save the active filters. A daily digest only includes newly discovered, upcoming events matching those filters. Date presets are evaluated in Toronto time when the digest runs. Readers can unsubscribe from any digest, and confirming again replaces the filters for the same address.
+Email remains disabled until the Worker, D1, and a mail provider are configured. Subscribers enter their address and confirm a link to save the active view, filters, and minimum lead time. Daily digests contain newly discovered matching events, including organizer links and published contacts where available. Lead time is counted from the Toronto calendar date when the digest runs. To change alerts, set the new filters, enter the same address, and confirm again. Readers can also unsubscribe from any digest.
 
-1. [Verify a sending domain in Resend](https://resend.com/docs/dashboard/domains/introduction) and create a sending-only API key for that domain. The email service's free allowance is 100 messages per day and 3,000 per month. This app limits itself to 65 active subscribers and 25 confirmation sends per UTC day. [Resend pricing](https://resend.com/pricing)
+1. For a generic project identity without an owned domain, verify a dedicated project mailbox as an individual sender in Brevo and create a Brevo API key. The app uses **Local GTA Event Scraper** as the display name. Brevo can rewrite the From address to a provider-managed sending domain and may require transactional sending to be activated on new accounts. Its free plan includes 300 sends per day. For an owned, verified sending domain, Resend remains an option. This app limits itself to 65 active subscribers and 25 confirmations per UTC day. [Verify a Brevo sender](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email) · [Brevo sender rewriting](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders) · [Brevo free plan](https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans) · [Resend sender domains](https://resend.com/docs/dashboard/domains/introduction)
 2. Create a [Cloudflare D1 database](https://developers.cloudflare.com/d1/get-started/) named `local-gta-event-subscriptions`. Add the database ID to `wrangler.toml` and configure the production origin and sender details.
 
    ```toml
@@ -59,17 +61,23 @@ Email remains disabled on new deployments until the Worker, D1, and mail provide
 
    [vars]
    SITE_URL = "https://local-gta-event-scraper.<subdomain>.workers.dev"
-   MAIL_FROM = "Local GTA Event Scraper <alerts@events.example.com>"
-   MAIL_CONTACT = "<sender contact details>"
+   PUBLIC_SITE_URL = "https://rupayon123.github.io/local-gta-event-scraper/"
+   MAIL_PROVIDER = "brevo"
+   MAIL_FROM = "<verified generic project email address>"
+   MAIL_CONTACT = "<public project contact details>"
    ```
 
-3. Apply the SQL migration, deploy the Worker, and add the API key and a randomly generated secret through Wrangler or the Cloudflare dashboard. Keep the subscription secret stable so previously issued unsubscribe links remain usable.
+3. For GitHub Pages, set the `subscriptions-endpoint` meta tag in `site/index.html` to the Worker’s full HTTPS URL ending in `/api/subscriptions`. `SITE_URL` is the Worker origin for confirmation and unsubscribe. `PUBLIC_SITE_URL` allows browser requests from the public site’s origin and preserves its repository path in email links. When serving both the site and alerts from one Worker, omit `PUBLIC_SITE_URL` and keep the relative `/api/subscriptions` meta value.
+
+4. Apply the SQL migration, deploy the Worker, and add the API key and a randomly generated secret through Wrangler or the Cloudflare dashboard. Keep the subscription secret stable so previously issued unsubscribe links remain usable.
 
    ```sh
    npx --yes wrangler@4.177.0 d1 migrations apply local-gta-event-subscriptions --remote
    npx --yes wrangler@4.177.0 deploy
-   npx --yes wrangler@4.177.0 secret put RESEND_API_KEY
+   npx --yes wrangler@4.177.0 secret put BREVO_API_KEY
    openssl rand -hex 32 | npx --yes wrangler@4.177.0 secret put SUBSCRIPTION_SECRET
    ```
 
-4. Verify `GET /api/subscriptions` returns `{"enabled":true}` on the configured Worker. Use an inbox you control to confirm, receive a matching digest, and unsubscribe. The Worker schedules its digest at 14:43 UTC, after the event refresh.
+   For Resend, use `MAIL_PROVIDER = "resend"`, set `MAIL_FROM` to the verified sender, and store `RESEND_API_KEY` instead.
+
+5. Verify `GET /api/subscriptions` returns `{"enabled":true}` on the configured Worker. Use an inbox you control to confirm, receive a matching digest, and unsubscribe. The Worker schedules its digest at 14:43 UTC, after the event refresh.

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Keep a local shortlist of GTA events and prepare organizer briefs for follow-up.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Saved events | Local GTA Event Scraper</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="saved.css">
+  <script type="module" src="saved.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#saved-main">Skip to saved events</a>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="brand" href="./" aria-label="Local GTA Event Scraper, home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M7 5h12v12M5 12v7h7"/></svg></span>
+        <span>Local GTA <strong>Event Scraper</strong></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="./#explore">Explore</a>
+        <a href="saved.html" aria-current="page">Saved events</a>
+        <a href="how-to.html">How to use</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell saved-page" id="saved-main" tabindex="-1">
+    <header class="saved-intro">
+      <h1>Saved events.</h1>
+      <p>Keep your shortlist on this browser. Copy a brief, download the list, or open an email draft when you’re ready to follow up.</p>
+    </header>
+
+    <section class="saved-toolbar" aria-label="Export saved events" id="saved-toolbar" hidden>
+      <div class="saved-export">
+        <button type="button" class="secondary-button" id="saved-copy-all">Copy all briefs</button>
+        <button type="button" class="secondary-button" id="saved-download">Download text</button>
+      </div>
+      <form id="saved-email" class="saved-email">
+        <label for="saved-recipient">Recipient email</label>
+        <div class="saved-email-controls">
+          <input type="email" id="saved-recipient" name="recipient" autocomplete="email" maxlength="254" placeholder="name@example.com" required>
+          <button class="primary-button" type="submit">Open email draft</button>
+        </div>
+      </form>
+    </section>
+
+    <p class="saved-feedback" id="saved-feedback" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="saved-title">
+      <div class="saved-list-head">
+        <h2 id="saved-title" tabindex="-1">Your shortlist</h2>
+        <p id="saved-status"></p>
+      </div>
+      <div class="empty saved-empty" id="saved-empty" hidden>
+        <h3>No saved events yet</h3>
+        <p>Choose Save on an event to add it here.</p>
+        <a class="text-button" href="./#explore">Find events</a>
+      </div>
+      <ul class="saved-list" id="saved-events"></ul>
+      <noscript><p>Enable JavaScript to access this browser’s saved events.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="saved-footer shell">
+    <a href="./#explore">Back to event finder</a>
+  </footer>
+</body>
+</html>

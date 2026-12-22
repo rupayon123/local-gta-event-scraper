@@ -379,6 +379,17 @@
     "municipality": "Toronto"
   },
   {
+    "id": "exhibition-place",
+    "name": "Exhibition Place",
+    "url": "https://www.explace.on.ca/event/",
+    "pageUrl": "https://www.explace.on.ca/event/",
+    "kind": "fullcalendar",
+    "calendarFormat": "exhibition-place",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "windowDays": 365
+  },
+  {
     "id": "friends-of-allan-gardens",
     "name": "Friends of Allan Gardens",
     "url": "https://www.friendsofallangardens.ca/calendar?format=json",
@@ -485,6 +496,17 @@
     "venue": "Karma Co-op"
   },
   {
+    "id": "metro-toronto-convention-centre",
+    "name": "Metro Toronto Convention Centre",
+    "url": "https://www.mtccc.com/wp-admin/admin-ajax.php?action=events&start_date={todayCompact}&end_date={horizonCompact}",
+    "pageUrl": "https://www.mtccc.com/events/",
+    "kind": "fullcalendar",
+    "calendarFormat": "mtcc",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "windowDays": 365
+  },
+  {
     "id": "scadding-court",
     "name": "Scadding Court Community Centre",
     "url": "https://scaddingcourt.org/wp-json/tribe/events/v1/events",
@@ -522,6 +544,16 @@
     "region": "Toronto",
     "municipality": "Toronto",
     "pageUrl": "https://tccsa.on.ca/all-events/list/"
+  },
+  {
+    "id": "techto",
+    "name": "TechTO",
+    "url": "https://luma.com/TechTO-Events",
+    "pageUrl": "https://luma.com/TechTO-Events",
+    "kind": "jsonld",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "opportunityType": "tech-accessibility"
   },
   {
     "id": "textile-museum",
