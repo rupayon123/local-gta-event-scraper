@@ -1,6 +1,6 @@
 import {
   copyEvent, copyText, dateKey, formatSavedBrief, leadTimeLabel, loadSaved, removeSaved, safeWebUrl, savedStorageKey,
-  scheduleLabel, validEmail,
+  refreshSavedCopies, savedLinkResolver, scheduleLabel, validEmail,
 } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
 
@@ -21,6 +21,7 @@ const omitted = new Set();
 let customOrder = [];
 let exporting = false;
 let feedById;
+let resolveLinks = savedLinkResolver();
 let entries = [];
 let loadingFeed = false;
 
@@ -45,8 +46,7 @@ function action(label, className, description, handler) {
 }
 
 function currentEvent(snapshot) {
-  const current = feedById?.get(snapshot.id);
-  return current ? { ...snapshot, ...current } : snapshot;
+  return resolveLinks(snapshot, feedById?.get(snapshot.id));
 }
 
 // Keep the original save sequence intact so "Recently saved" still works
@@ -177,6 +177,16 @@ function renderCard(event, index) {
   if (event.campus && !event.venue?.includes(event.campus)) detail.append(element('p', null, `School · ${event.campus}`));
   const location = [...new Set([event.venue, event.municipality, event.region].filter(Boolean))].join(' · ');
   if (location) detail.append(element('p', null, location));
+  if (!url) {
+    const note = element('p', 'saved-listing-note', 'Event link unavailable.');
+    const source = safeWebUrl(event.sourceUrl);
+    if (source) {
+      const link = element('a', null, 'Source website ↗');
+      link.href = source;
+      note.append(' ', link);
+    }
+    detail.append(note);
+  }
   if (feedById && !feedById.has(event.id)) detail.append(element('p', 'saved-listing-note', 'Saved copy · No matching current listing'));
 
   const actions = element('div', 'saved-item-actions');
@@ -251,12 +261,19 @@ async function refreshSavedEvents() {
     if (!response.ok) throw new Error('Event feed unavailable');
     const data = await response.json();
     if (!Array.isArray(data.events) || !Array.isArray(data.sources)) throw new Error('Invalid event feed');
+    resolveLinks = savedLinkResolver(data.linkUpdates);
     const sources = new Map(data.sources.map((source) => [source.id, source]));
     feedById = new Map(data.events.map((event) => {
       const source = sources.get(event.sourceId || event.source);
-      return [event.id, { ...event, sourceName: source?.name || event.source, sourceUrl: source?.page || source?.url }];
+      return [event.id, { ...event, sourceName: source?.name || event.source,
+        sourceUrl: event.sourceUrl ?? source?.page ?? source?.url }];
     }));
     render();
+    try {
+      refreshSavedCopies(currentEvent);
+    } catch {
+      report('Current details are shown, but this browser couldn’t update your offline copies.');
+    }
   } catch {
     report('Current listings are unavailable. Your saved copies are still here.');
   } finally {

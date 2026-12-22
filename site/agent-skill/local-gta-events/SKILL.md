@@ -12,6 +12,8 @@ python3 scripts/search_events.py --opportunities --weeks 4 --lead-days 7 --limit
 python3 scripts/search_events.py --region Durham --type drive-through --weeks 2
 python3 scripts/search_events.py --region Toronto --accessibility --admission free --days 14
 python3 scripts/search_events.py --focus teachers --focus students --weeks 12
+python3 scripts/search_events.py --focus healthcare --weeks 26
+python3 scripts/search_events.py --focus finance --weeks 8
 python3 scripts/search_events.py --campus --focus orientation --weeks 52
 python3 scripts/search_events.py --region Waterloo --campus --weeks 12
 python3 scripts/search_events.py --region GTA --exclude-campus --weeks 6
@@ -24,8 +26,8 @@ python3 scripts/search_events.py --social --region Toronto --weeks 4 --limit 5
 
 Repeat `--focus` to include events matching any selected audience or topic. The event must also match each other filter, such as region and participation options.
 
-- Audiences include `teachers`, `students` (post-secondary), `first-responders`, `nurses`, and `doctors`.
-- Topics include `religion`, `culture`, `pets`, `technology` (tech conferences), `accessibility`, `markets`, `conventions`, and `light-shows`.
+- Audiences include `teachers`, `students` (post-secondary), `first-responders`, and `healthcare` (doctors and nurses). Earlier scripts using `--focus doctors` or `--focus nurses` still match that individual audience.
+- Topics include `finance` (money, budgeting, investing and banking), `religion`, `culture`, `pets`, `technology` (tech conferences), `accessibility`, `markets`, `conventions`, and `light-shows`.
 - Choose `halloween`, `winter-holidays`, or `seasonal` for holiday and seasonal events.
 
 Use `--campus` for all college and university events, or `--campus "Sheridan"` to match part of the institution name in any letter case. Include the official `campus` name in the shortlist. Use `--focus orientation` for Frosh and welcome week. The `--focus students` filter covers events aimed at post-secondary students, including off-campus events. Combine `--campus` and `--focus students` to require both.

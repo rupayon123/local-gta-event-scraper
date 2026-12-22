@@ -16,8 +16,15 @@ test('deep links preserve independent size and page, clearing defaults without t
   }
 });
 
+test('large page sizes support up to 200 events and reject larger deep links', () => {
+  assert.deepEqual(pageSizes.slice(-3), [100, 150, 200]);
+  assert.equal(Math.max(...pageSizes), 200);
+  assert.equal(readPaging(new URLSearchParams('perPage=201')).size, defaultSize);
+  assert.deepEqual(pageBounds(401, 3, 200), {page: 3, pages: 3, start: 400, end: 401});
+});
+
 test('pagination clamps to a valid final page and never drops or repeats a result', () => {
-  for (const count of [0, 5, 6, 18, 19, 36, 163, 13889]) {
+  for (const count of [0, 5, 6, 18, 19, 36, 163, 199, 200, 201, 400, 401, 13889]) {
     for (const size of pageSizes) {
       const last = pageBounds(count, 99999, size);
       assert.equal(last.page, last.pages);

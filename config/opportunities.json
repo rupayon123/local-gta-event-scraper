@@ -393,7 +393,7 @@
     {
       "id": "ontario-centre-of-innovation",
       "name": "Ontario Centre of Innovation",
-      "url": "https://www.discoveryxconference.ca/home?widget=true",
+      "url": "https://www.discoveryxconference.ca/discoveryx2027/Home",
       "region": "Toronto",
       "municipality": "Toronto",
       "checkedAt": "2026-12-22T15:31:28+00:00"
@@ -2678,7 +2678,7 @@
       "region": "Toronto",
       "municipality": "Toronto",
       "venue": "Enercare Centre",
-      "url": "https://www.discoveryxconference.ca/home?widget=true",
+      "url": "https://www.discoveryxconference.ca/discoveryx2027/Home",
       "source": "Ontario Centre of Innovation",
       "sourceId": "ontario-centre-of-innovation",
       "category": "learning",

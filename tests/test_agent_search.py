@@ -86,6 +86,28 @@ class AgentParticipationTest(unittest.TestCase):
         rows = [{"start": "2026-12-05", "region": "York", **event} for event in events]
         return agent.search_results({"events": rows}, filters, now, now.date(), now.date(), None)
 
+    def test_combined_healthcare_and_finance_keep_original_audiences(self):
+        events = [
+            {"title": "Physician forum", "audiences": ["doctors"]},
+            {"title": "Nursing summit", "audiences": ["nurses"]},
+            {"title": "Joint event", "audiences": ["doctors", "nurses"]},
+            {"title": "Investing 101", "interests": ["finance"]},
+            {"title": "Banking expo", "interests": ["finance"], "region": "Toronto"},
+            {"title": "Unrelated", "interests": ["financial-district"]},
+        ]
+        for key, names in (
+            ("healthcare", {"Physician forum", "Nursing summit", "Joint event"}),
+            ("doctors", {"Physician forum", "Joint event"}),
+            ("nurses", {"Nursing summit", "Joint event"}),
+            ("finance", {"Investing 101", "Banking expo"}),
+        ):
+            count, rows = self.search(events, "--focus", key)
+            self.assertEqual(count, len(names))
+            self.assertEqual({row["title"] for row in rows}, names)
+        self.assertEqual(self.search(events, "--focus", "healthcare", "--focus", "finance",
+                                     "--region", "York")[0], 4)
+        self.assertEqual(self.search(events, "--focus", "finance", "--query", "money")[0], 2)
+
     def test_action_intersection_with_format_topic_and_region(self):
         expo = {"type": "public-expos", "status": "organizer-invites"}
         entries = [

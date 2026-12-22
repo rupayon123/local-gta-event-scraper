@@ -2852,5 +2852,91 @@
         "url": "https://www.redeemer.ca/contact/administration/"
       }
     ]
+  },
+  {
+    "id": "luma-iflto",
+    "name": "IFL Toronto · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-9P16zdpTT3RMBxQ",
+    "pageUrl": "https://luma.com/IFLTO",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "contacts": [
+      {
+        "name": "IFL Toronto",
+        "role": "Organizer communications",
+        "email": "communications@iflto.ca",
+        "url": "https://www.iflto.ca/",
+        "phone": ""
+      }
+    ],
+    "windowDays": 365
+  },
+  {
+    "id": "luma-joinwoven",
+    "name": "Woven Events · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-KF8qYd7riaNFCTT",
+    "pageUrl": "https://luma.com/joinwoven",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "contacts": [
+      {
+        "name": "Woven",
+        "role": "Corporate partnerships and sponsorship",
+        "email": "partnerships@joinwoven.com",
+        "url": "https://www.joinwoven.com/corporate-partnerships",
+        "phone": ""
+      },
+      {
+        "name": "Woven",
+        "role": "Conference inquiries",
+        "email": "hello@joinwoven.com",
+        "url": "https://www.joinwoven.com/corporate-partnerships",
+        "phone": ""
+      }
+    ],
+    "windowDays": 365,
+    "interests": [
+      "technology"
+    ]
+  },
+  {
+    "id": "luma-mlto",
+    "name": "MLTO: Machine Learning Toronto · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-eEsb5IHwuJEW9eV",
+    "pageUrl": "https://luma.com/mlto",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "contacts": [
+      {
+        "name": "Myles Harrison",
+        "role": "Machine Learning Toronto inquiries",
+        "email": "myles.harrison@mlto.ca",
+        "url": "https://mlto.ca/contact/",
+        "phone": ""
+      },
+      {
+        "name": "Mario Gibney",
+        "role": "Machine Learning Toronto inquiries",
+        "email": "mario.gibney@mlto.ca",
+        "url": "https://mlto.ca/contact/",
+        "phone": ""
+      }
+    ],
+    "windowDays": 365,
+    "interests": [
+      "technology"
+    ]
   }
 ]

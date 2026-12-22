@@ -258,7 +258,7 @@ test('focus selections survive confirmation, match any selected group within oth
   assert.equal(browse.searchParams.get('region'), 'York');
 });
 
-test('calendar alerts target doctors and nurses separately without requiring opportunity listings', async (t) => {
+test('legacy single-profession subscriptions retain their original scope before a confirmed update', async (t) => {
   const {env, sqlite} = environment(t);
   const mail = mockResend(t);
   t.mock.method(Date, 'now', () => now);
@@ -276,6 +276,35 @@ test('calendar alerts target doctors and nurses separately without requiring opp
     assert.match(message.text, /1 new event matches/);
     assert.ok(message.text.includes(`Conference for ${key}`));
     assert.ok(message.text.includes(`?mode=calendar&focus=${key}`));
+  }
+});
+
+test('combined healthcare and finance digest filters keep independent topics and matching links', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  t.mock.method(Date, 'now', () => now);
+  const insert = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  for (const focus of ['healthcare', 'finance']) {
+    insert.run(crypto.randomUUID(), focus + '@example.net',
+      JSON.stringify(normalizeFilters({mode: 'calendar', focus: [focus]})), now - 10000);
+  }
+  const events = [
+    {title: 'Physicians session', audiences: ['doctors']},
+    {title: 'Clinical practice', audiences: ['nurses']},
+    {title: 'Joint symposium', interests: ['healthcare']},
+    {title: 'Investing workshop', interests: ['finance']},
+    {title: 'Unrelated'},
+  ].map(event => ({...event, id: event.title, url: 'https://event.example.net', start: '2026-12-24',
+    allDay: true, discoveredAt: new Date(now - 5000).toISOString()}));
+  const snapshot = {updatedAt: new Date(now).toISOString(), events};
+  assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'sent', sent: 2});
+  for (const message of mail[0].data) {
+    const key = message.to[0].split('@')[0];
+    assert.ok(message.text.includes(FOCUS_LABELS.get(key)));
+    assert.ok(message.text.includes('?mode=calendar&focus=' + key));
+    for (const [index, event] of events.entries()) {
+      assert.equal(message.text.includes(event.title), key === 'healthcare' ? index < 3 : index === 3);
+    }
   }
 });
 

@@ -13,6 +13,9 @@ const MAX_TEST_EMAILS = 10;
 const MAX_EVENT_LINES = 8;
 // The delivery holds up to 65 entries in one D1 row (2,000,000-byte limit).
 const MAX_DIGEST_ENTRY_BYTES = 24_000;
+// Preserve the narrower scope of existing subscriptions until the owner
+// confirms a change. New forms offer a single healthcare selection.
+const ALERT_FOCUS = new Map([...FOCUS_LABELS, ['doctors', 'Doctors'], ['nurses', 'Nurses']]);
 const REGION_OPTIONS = new Set([...REGIONS, 'GTA']);
 const PRICES = new Set(['all', 'free', 'paid', 'unknown']);
 const DATE_RANGES = new Map([
@@ -126,7 +129,7 @@ export function normalizeFilters(filters) {
   return {
     query: query.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(),
     regions: normalizedList(filters.regions, (value) => REGION_OPTIONS.has(value), REGION_OPTIONS.size),
-    focus: normalizedList(filters.focus, (value) => FOCUS_LABELS.has(value), FOCUS_LABELS.size),
+    focus: normalizedList(filters.focus, (value) => ALERT_FOCUS.has(value), ALERT_FOCUS.size),
     categories: normalizedList(filters.categories, (value) => typeof value === 'string'
       && value.length <= 50 && !/[\u0000-\u001f\u007f]/.test(value), 20),
     price, dateRange, accessibility, seasonal, social, mode, minLeadDays, cadence, campus,
@@ -147,7 +150,7 @@ function filtersText(filters) {
     view,
     filters.regions.map(v => v === 'GTA' ? 'GTA only' : v).join(', ') || 'All areas',
     campusLabel(filters.campus),
-    filters.focus?.map((key) => FOCUS_LABELS.get(key)).join(', '),
+    filters.focus?.map((key) => ALERT_FOCUS.get(key)).join(', '),
     filters.mode === 'calendar' && (categories.join(', ') || 'All event types'),
     filters.query && `Search: ${filters.query}`,
     filters.price !== 'all' && `Admission: ${filters.price}`,

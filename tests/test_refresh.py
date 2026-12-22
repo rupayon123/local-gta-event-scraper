@@ -147,6 +147,18 @@ class RefreshTests(unittest.TestCase):
         start = datetime(2026, 10, 1).date()
         for title, interests in (
             ("Halloween Night Market", ["halloween", "markets", "seasonal"]),
+            ("Open Banking Expo 2027", ["technology", "conventions", "finance"]),
+            ("Youth Guide to Financial Literacy", ["finance"]),
+            ("Budgeting and Saving", ["finance"]),
+            ("Investing 101", ["finance"]),
+            ("LSP: Income Tax Information Session", ["finance"]),
+            ("Startup Financing Workshop", ["finance"]),
+            ("Financial District Architecture", []),
+            ("Capital Markets", ["finance"]),
+            ("Port Credit Harbour Exploration", []),
+            ("Community Food Bank", []),
+            ("Creating a Money Plan", ["finance"]),
+            ("Fintech Summit", ["technology", "finance"]),
             ("Haunted Forest", ["halloween", "seasonal"]),
             ("Durga Puja", ["religion", "culture", "seasonal"]),
             ("Durga Pujo", ["religion", "culture", "seasonal"]),
@@ -254,6 +266,9 @@ class RefreshTests(unittest.TestCase):
             ("Winter Bookish Market", "holiday-markets"),
             ("Startup Pitch Events Toronto", "tech-accessibility"),
             ("Alumni Gala", "community-events"),
+            ("hEDGE Financial Services Conference 2027", "public-expos"),
+            ("2027 National Mortgage Conference", "public-expos"),
+            ("Canadian Reinsurance Conference", "public-expos"),
             ("Holiday Lights by the Lake", "community-events"),
         ):
             with self.subTest(title=title):
@@ -263,6 +278,14 @@ class RefreshTests(unittest.TestCase):
                 self.assertEqual(record["actionUrl"], link)
         self.assertIsNone(event_opportunity({}, {"name": "Ajax Public Library"}, "Science Fair How To", "learning", link))
         self.assertIsNone(event_opportunity({}, source, "Halloween Storytime", "family", link))
+        self.assertIsNone(event_opportunity({}, {"name": "Ajax Public Library"},
+                                            "Financial Literacy Workshop", "learning", link))
+        self.assertIsNone(event_opportunity({}, source, "Tax Clinic", "community", link))
+        mtcc = {"id": "metro-toronto-convention-centre"}
+        conference = event_opportunity({}, mtcc, "Real Capital 2027", "community", link)
+        self.assertEqual(conference["type"], "public-expos")
+        self.assertEqual(conference["status"], "review")
+        self.assertIsNone(event_opportunity({}, source, "Real Capital 2027", "community", link))
 
 
     def test_direct_published_contacts_are_in_brief_metadata(self):

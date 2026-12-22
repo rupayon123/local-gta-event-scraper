@@ -3,7 +3,7 @@ import { durations, eventDuration } from './calendar-duration.js';
 import { matchesCampus, populateCampuses, matchesRegion } from './campus.js';
 import { focusControls } from './focus-controls.js';
 import { FOCUS_LABELS, eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity } from './event-focus.js';
-import { contactPanel, copyEvent, dateKey, eventPlace, safeWebUrl, savedIds, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
+import { contactPanel, copyEvent, dateKey, eventPlace, safeWebUrl, loadSaved, savedIds, savedLinkResolver, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
@@ -28,6 +28,7 @@ const monthsRoot = el('calendar-months');
 const monthSelect = el('calendar-month');
 const region = el('calendar-region');
 const opportunityOnly = el('calendar-opportunities');
+const savedOnly = el('calendar-saved');
 const filterPanel = el('calendar-filter-panel');
 const filterForm = el('calendar-filter-form');
 const filterSummary = filterPanel.querySelector('summary');
@@ -72,6 +73,10 @@ daySize.value = String(defaultSize);
 const dayButtons = new Map();
 
 let events = [];
+let byId = new Map();
+let resolveSaved = savedLinkResolver();
+let savedUnavailable = false;
+let savedTotal = 0;
 let months = [firstMonth];
 let dayIndex = new Map();
 let focusDay = today;
@@ -162,15 +167,46 @@ function leadAmount() {
   return Math.max(0, Math.min(maximum, Math.trunc(lead.valueAsNumber || 0)));
 }
 
+function calendarEntries() {
+  if (!savedOnly.checked) return events;
+  // Keep private selections in this browser, using current dates when available.
+  let snapshots;
+  try {
+    snapshots = loadSaved();
+    savedUnavailable = false;
+  } catch {
+    savedUnavailable = true;
+    return [];
+  }
+  const rows = new Map();
+  for (const snapshot of snapshots) {
+    const local = !byId.has(snapshot.id);
+    const entry = local ? readEvent(resolveSaved(snapshot)) : byId.get(snapshot.id);
+    if (entry && entry.last >= today) rows.set(snapshot.id, local ? { ...entry, local: true } : entry);
+  }
+  return Array.from(rows.values());
+}
+
 function rebuildIndex() {
   dayIndex = new Map();
+  const entries = calendarEntries();
+  savedTotal = savedOnly.checked ? entries.length : 0;
+  const horizon = entries.reduce((day, entry) => entry.last > day ? entry.last : day, today);
+  const range = monthRange(horizon);
+  if (range.at(-1) !== months.at(-1) || !monthSelect.options.length) {
+    const active = monthSelect.value;
+    months = range;
+    monthSelect.replaceChildren(...months.map((month) => new Option('', month)));
+    updateMonthLabels();
+    setActiveMonth(months.includes(active) ? active : firstMonth);
+  }
   const [first, last] = calendarWindow();
   const planningDays = leadAmount() * (leadUnit.value === 'weeks' ? 7 : 1);
   const earliest = planningDays ? dateShift(today, planningDays) : '';
   const terms = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
   const types = selectedOpportunityTypes(opportunityType);
   const focus = interests.selected();
-  const selected = events.filter((entry) => {
+  const selected = entries.filter((entry) => {
     const { event, eventCategory, verifiedAccess, verifiedSeasonal, searchText } = entry;
     const admission = event.price === 'free' || event.price === 'paid' ? event.price : 'unknown';
     return entry.last >= first && entry.first <= last && (!earliest || entry.first >= earliest)
@@ -366,7 +402,7 @@ function render() {
     moveFocus(first);
   }
   interests.showCount(count, jumpToMatch);
-  firstMatch.hidden = filterTray.hidden || !first || first.startsWith(firstMonth);
+  firstMatch.hidden = savedOnly.checked || filterTray.hidden || !first || first.startsWith(firstMonth);
   if (!firstMatch.hidden) {
     firstMatch.textContent = `First match · ${rangeLabel.format(utcDate(first))} ↓`;
     firstMatch.onclick = jumpToMatch;
@@ -375,8 +411,22 @@ function render() {
   status.textContent = count
     ? `${count.toLocaleString('en-CA')} ${count === 1 ? singular : plural} across ${monthCount} ${monthCount === 1 ? 'month' : 'months'}`
     : filterTray.hidden ? 'No upcoming events are listed.' : 'No events match these filters.';
+  if (savedOnly.checked) {
+    if (savedUnavailable) status.textContent = 'Saved events aren’t available in this browser.';
+    else if (!savedTotal) status.textContent = 'No upcoming saved events. Turn off Saved to browse all events.';
+    else if (!count) status.textContent = 'No saved events match your other filters.';
+    else status.textContent = status.textContent.replace(' ', ' saved ');
+  }
   dayButtons.clear();
   monthsRoot.replaceChildren(...months.map(makeMonth));
+  // Lead with the first month containing a match on the saved calendar.
+  // Earlier months remain reachable through Today, Back and the month picker.
+  if (savedOnly.checked && first) {
+    const start = first.slice(0, 7);
+    for (const section of monthsRoot.children) section.hidden = section.id.slice(6) < start;
+    setActiveMonth(start);
+    setRovingDate(first);
+  }
   el('calendar-span-help').hidden = !monthsRoot.querySelector('.calendar-span');
 }
 
@@ -388,6 +438,9 @@ function updateMonthLabels() {
 }
 
 function setActiveMonth(month) {
+  for (const section of monthsRoot.children) {
+    if (section.hidden && section.id.slice(6) >= month) section.hidden = false;
+  }
   monthSelect.value = month;
   const index = months.indexOf(month);
   previous.disabled = index <= 0;
@@ -420,8 +473,9 @@ function trackMonth() {
   const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const margin = parseFloat(getComputedStyle(monthsRoot.firstElementChild).scrollMarginTop) || 0;
   const threshold = Math.max(tools.getBoundingClientRect().bottom + 16, inset + margin + 1);
-  let active = months[0];
+  let active = monthsRoot.querySelector(".calendar-month-section:not([hidden])").id.slice(6);
   for (const section of monthsRoot.children) {
+    if (section.hidden) continue;
     if (section.getBoundingClientRect().top > threshold) break;
     active = section.id.slice(6);
   }
@@ -466,7 +520,9 @@ function addEventActions(item, event, saved) {
   setSaved(save, saved.has(event.id));
   save.addEventListener('click', () => {
     try {
-      setSaved(save, toggleSaved(event));
+      const added = toggleSaved(event);
+      setSaved(save, added);
+      if (savedOnly.checked && !added) refreshSavedView();
       feedback.textContent = '';
     } catch {
       feedback.textContent = 'The saved list is unavailable in this browser.';
@@ -484,7 +540,7 @@ function addEventActions(item, event, saved) {
   item.append(actions, feedback);
 }
 
-function makeDetail({ event, first, last }, saved) {
+function makeDetail({ event, first, last, local }, saved) {
   const item = node('li');
   const title = node('h3');
   const url = safeWebUrl(event.url) || safeWebUrl(event.opportunity?.actionUrl);
@@ -496,6 +552,7 @@ function makeDetail({ event, first, last }, saved) {
     title.append(link);
   } else title.textContent = event.title;
   item.append(title, eventTypeBadge(event));
+  if (local) item.append(node('p', '', 'Saved copy. Check dates with the organizer.'));
   const duration = eventDuration(first, last);
   if (duration) {
     const badge = node('span', 'calendar-multi-day', `${duration.days} days`);
@@ -565,6 +622,7 @@ function openEntries(button, heading, entries) {
 
 function filterParams() {
   const params = new URLSearchParams();
+  if (savedOnly.checked) params.set('saved', '1');
   interests.write(params);
   if (query.value.trim()) params.set('q', query.value.trim());
   for (const field of selects) {
@@ -605,6 +663,7 @@ function updateFilterShortcut() {
 function filterLabel(key, value) {
   if (key === 'focus') return FOCUS_LABELS.get(value);
   if (key === 'type') return Array.from(opportunityType.options).find(option => option.value === value).label;
+  if (key === 'saved') return 'Saved only';
   if (key === 'opportunities') return 'Opportunities only';
   if (key === 'q') return `“${value}”`;
   if (key === 'lead') {
@@ -669,13 +728,14 @@ function syncFilters({ write = false } = {}) {
   const params = filterParams();
   if (write) {
     const url = new URL(location.href);
-    for (const key of ['q', 'region', 'date', 'category', 'type', 'focus', 'price', 'campus', 'accessibility', 'seasonal', 'social', 'opportunities', 'lead', 'unit']) {
+    for (const key of ['saved', 'q', 'region', 'date', 'category', 'type', 'focus', 'price', 'campus', 'accessibility', 'seasonal', 'social', 'opportunities', 'lead', 'unit']) {
       url.searchParams.delete(key);
     }
     for (const [key, value] of params) url.searchParams.append(key, value);
     if (url.href !== location.href) history.replaceState(null, '', url);
   }
   syncActiveFilters(params);
+  params.delete('saved');
   params.delete('opportunities');
   if (!opportunityOnly.checked) params.set('mode', 'calendar');
   for (const link of [alertLink, exploreLink]) {
@@ -686,6 +746,7 @@ function syncFilters({ write = false } = {}) {
 }
 
 function readFilters(params) {
+  savedOnly.checked = params.get('saved') === '1';
   interests.restore(params);
   query.value = (params.get('q') || '').slice(0, query.maxLength);
   for (const field of selects) {
@@ -710,7 +771,7 @@ function applyFilters() {
   const target = month < first.slice(0, 7) || month > last.slice(0, 7) ? first.slice(0, 7) : month;
   syncFilters({ write: true });
   render();
-  if (target !== firstMonth || target !== month) jump(target);
+  if (!savedOnly.checked && (target !== firstMonth || target !== month)) jump(target);
 }
 
 async function load() {
@@ -722,15 +783,13 @@ async function load() {
     const data = await response.json();
     if (!Array.isArray(data.events)) throw new Error('Calendar data unavailable');
     events = data.events.map(readEvent).filter((entry) => entry && entry.last >= `${firstMonth}-01`);
-    const last = events.reduce((day, entry) => entry.last > day ? entry.last : day, today);
-    months = monthRange(last);
-    monthSelect.replaceChildren(...months.map((month) => new Option('', month)));
-    updateMonthLabels();
+    byId = new Map(events.map((entry) => [entry.event.id, entry]));
+    resolveSaved = savedLinkResolver(data.linkUpdates);
     tools.hidden = false;
     filterPanel.hidden = false;
     syncFilters();
     render();
-    setActiveMonth(firstMonth);
+    if (!savedOnly.checked) setActiveMonth(firstMonth);
   } catch {
     status.textContent = 'The calendar couldn’t load. Please try again.';
     retry.hidden = false;
@@ -749,8 +808,29 @@ monthsRoot.addEventListener('keydown', (event) => {
   moveFocus(dateShift(button.dataset.date, offsets[event.key]));
 });
 dialog.addEventListener('close', () => dialogOrigin?.focus({ preventScroll: true }));
+function refreshSavedView() {
+  if (tools.hidden || !savedOnly.checked) return;
+  const day = dialogOrigin?.dataset.date || focusDay;
+  render();
+  if (!dialog.open) return;
+  dialogOrigin = dayButtons.get(day) || savedOnly;
+  const saved = savedIds();
+  dialogEntries = dialogEntries.filter(entry => saved.has(entry.event.id));
+  if (!dialogEntries.length) {
+    dialog.close();
+    return;
+  }
+  renderDayPage(Number(dayPage.value));
+  dayList.querySelector('.save-event')?.focus({ preventScroll: true });
+}
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) refreshSavedView();
+});
 window.addEventListener('storage', (event) => {
-  if (!dialog.open || (event.key !== null && event.key !== savedStorageKey)) return;
+  if (event.key !== null && event.key !== savedStorageKey) return;
+  if (savedOnly.checked) return refreshSavedView();
+  if (!dialog.open) return;
   const saved = savedIds();
   for (const button of dayList.querySelectorAll('.save-event')) {
     setSaved(button, saved.has(button.dataset.eventId));
@@ -776,6 +856,7 @@ monthSelect.addEventListener('change', () => jump(monthSelect.value));
 compactMonth.addEventListener('change', updateMonthLabels);
 region.addEventListener('change', applyFilters);
 opportunityOnly.addEventListener('change', applyFilters);
+savedOnly.addEventListener('change', applyFilters);
 query.addEventListener('input', () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(applyFilters, 150);
@@ -793,6 +874,7 @@ filterForm.addEventListener('submit', (event) => {
 });
 clear.addEventListener('click', () => {
   filterForm.reset();
+  savedOnly.checked = false;
   region.selectedIndex = 0;
   opportunityOnly.checked = false;
   setLeadLimit();

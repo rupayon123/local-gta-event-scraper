@@ -11,8 +11,8 @@ export const FOCUS_LABELS = new Map([
   ['teachers', 'Teachers'],
   ['students', 'Post-secondary students'],
   ['first-responders', 'First responders'],
-  ['doctors', 'Doctors'],
-  ['nurses', 'Nurses'],
+  ['healthcare', 'Doctors & nurses'],
+  ['finance', 'Finance & money'],
   ['winter-holidays', 'Winter holidays'],
   ['halloween', 'Halloween'],
   ['religion', 'Religious events'],
@@ -27,11 +27,24 @@ export const FOCUS_LABELS = new Map([
   ['seasonal', 'Seasonal'],
 ]);
 
+// Previously issued links used a separate checkbox for each profession.
+export function focusChoice(key) {
+  return key === 'doctors' || key === 'nurses' ? 'healthcare' : key;
+}
+
 export function matchesFocus(event, focus = []) {
-  return !focus.length || focus.some((key) => key === 'winter-holidays'
-    ? event.winterHoliday === true
-    : audiences.has(key) ? Array.isArray(event.audiences) && event.audiences.includes(audiences.get(key))
-    : FOCUS_LABELS.has(key) && Array.isArray(event.interests) && event.interests.includes(key));
+  if (!focus.length) return true;
+  const groups = Array.isArray(event.audiences) ? event.audiences : [];
+  const interests = Array.isArray(event.interests) ? event.interests : [];
+  return focus.some((key) => {
+    if (key === 'winter-holidays') return event.winterHoliday === true;
+    if (key === 'healthcare') {
+      return groups.some((group) => focusChoice(group) === key)
+        || interests.some((interest) => focusChoice(interest) === key);
+    }
+    if (audiences.has(key)) return groups.includes(audiences.get(key));
+    return FOCUS_LABELS.has(key) && interests.includes(key);
+  });
 }
 
 export function eventFocusLabels(event) {

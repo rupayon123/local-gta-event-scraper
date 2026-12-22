@@ -40,8 +40,7 @@ jobs:
     # Use a second standard hosted environment for the first recovery pass.
     # This is a hosted runner and requires no self-hosted machine or credentials.
     runs-on: >-
-      ${{ (github.event.schedule == '37 12 * * *' || inputs.recovery ||
-          (github.event_name == 'push' && endsWith(github.event.head_commit.message, '[retry-missed]')))
+      ${{ (github.event.schedule == '37 12 * * *' || inputs.recovery || github.event_name == 'push')
           && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
@@ -87,6 +86,13 @@ jobs:
           else
             python scripts/refresh.py
           fi
+          if [ "$RETRY_MISSED" = "true" ]; then
+            python scripts/link_health.py --budget 0
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            python scripts/link_health.py --budget 320 --seconds 40
+          else
+            python scripts/link_health.py
+          fi
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -103,7 +109,7 @@ jobs:
 
       - name: Commit the refreshed snapshot
         run: |
-          git add -- site/data/events.json site/data/digest-events.json site/data/digest-events-weekly.json site/data/digest-events-monthly.json
+          git add -- checks/links.json site/data/events.json site/data/digest-events.json site/data/digest-events-weekly.json site/data/digest-events-monthly.json
           if git diff --cached --quiet; then
             exit 0
           fi

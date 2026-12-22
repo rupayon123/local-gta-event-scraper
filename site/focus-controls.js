@@ -1,4 +1,4 @@
-import { FOCUS_LABELS } from './event-focus.js';
+import { FOCUS_LABELS, focusChoice } from './event-focus.js';
 
 const icons = {
   'orientation': 'M5 21V4m0 1q4-3 8 0t7 0v10q-3 3-7 0t-8 0',
@@ -15,8 +15,8 @@ const icons = {
   'teachers': 'M4 14V4h16v12h-7M8 4V2m6 7h3m-3 3h3M2 21v-2c0-2 1.5-3 4-3h2c2 0 3-1 4-3M10 11a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   'students': 'M2 9 12 4l10 5-10 5L2 9Zm4 2.2V17q6 5 12 0v-5.8M22 9v7',
   'first-responders': 'M12 2q4 3 9 4v5c0 5-4 9-9 11-5-2-9-6-9-11V6q5-1 9-4Zm0 6v7m-3.5-3.5h7',
-  'doctors': 'M6 3H4v5a5 5 0 0 0 10 0V3h-2M9 13v2.5a5 5 0 0 0 10 0V13m2.5-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
-  'nurses': 'M12 21 4 13C-2 6 7 0 12 7c5-7 14-1 8 6l-8 8ZM4 12h5l1.5-3 3 6 1.5-3h4',
+  'healthcare': 'M6 3H4v5a5 5 0 0 0 10 0V3h-2M9 13v2.5a5 5 0 0 0 10 0V13m2.5-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  'finance': 'M12 2v20M17 6h-7a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7',
   'winter-holidays': 'M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10.6l4-1-1-4m10 12.8-1-4 4-1M4 13.4l4 1-1 4M17 5.6l-1 4 4 1',
 };
 
@@ -80,7 +80,7 @@ export function focusControls(root) {
       button.onclick = onJump;
     },
     restore(params) {
-      const requested = new Set(params.getAll('focus'));
+      const requested = new Set(params.getAll('focus').map(focusChoice));
       for (const input of choices) input.checked = requested.has(input.value);
       sync();
       more.open = selected().some((key) => !choicesVisible(key));

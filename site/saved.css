@@ -1,6 +1,7 @@
 .saved-page { max-width: 1080px; min-height: 65vh; padding-block: clamp(1.75rem, 4vw, 3.5rem) 3rem; }
 .saved-intro { margin-bottom: clamp(1.2rem, 3vw, 2rem); }
-.saved-intro h1 { margin-bottom: .7rem; font-size: clamp(2.45rem, 6vw, 4.6rem); }
+.saved-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1rem; margin-bottom: .7rem; }
+.saved-intro h1 { margin-bottom: 0; font-size: clamp(2.45rem, 6vw, 4.6rem); }
 .saved-intro p { max-width: 39rem; margin-bottom: 0; color: var(--soft-ink); font-size: clamp(1rem, 2vw, 1.12rem); }
 .saved-toolbar {
   padding: clamp(.9rem, 2.4vw, 1.4rem);

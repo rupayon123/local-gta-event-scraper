@@ -43,6 +43,46 @@ export function safeWebUrl(value) {
   }
 }
 
+// Some saved records predate a corrected listing or outlive its calendar ID.
+// Resolve exact URLs only. Matching by title could switch dates or organizers.
+export function savedLinkResolver(updates) {
+  const corrections = new Map([
+    ['https://heritagetrust.on.ca/ewg/calendar/cinderella', 'https://www.heritagetrust.on.ca/ewg/calendar/cinderella'],
+  ]);
+  for (const [old, replacement] of Object.entries(updates || {})) {
+    const key = safeWebUrl(old).split('#')[0];
+    if (key) corrections.set(key, safeWebUrl(replacement));
+  }
+  function resolve(value) {
+    let url = safeWebUrl(value);
+    const seen = new Set();
+    while (url) {
+      const key = url.split('#')[0];
+      if (!corrections.has(key)) return url;
+      if (seen.has(key)) return '';
+      seen.add(key);
+      url = corrections.get(key);
+      if (url.split('#')[0] === key) return url;
+    }
+    return '';
+  }
+  return (snapshot, current) => {
+    const event = current?.id === snapshot.id ? current : snapshot;
+    const row = {
+      ...event,
+      url: resolve(event.url),
+      sourceUrl: resolve(event.sourceUrl),
+      discoveryUrl: resolve(event.discoveryUrl),
+      contacts: publicContacts(event).map(contact => ({ ...contact, url: resolve(contact.url) }))
+        .filter(contact => contact.url || contact.email || contact.phone),
+    };
+    if (event.opportunity) {
+      row.opportunity = { ...event.opportunity, actionUrl: resolve(event.opportunity.actionUrl) };
+    }
+    return row;
+  };
+}
+
 export function validEmail(value) {
   return typeof value === 'string' && value.length <= 254 && /^[\w.!#$%&'*+\/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)+$/i.test(value);
 }
@@ -226,6 +266,13 @@ function writeSaved(events) {
   else localStorage.removeItem(savedStorageKey);
 }
 
+// Retain the corrections for later offline exports without reordering the list.
+export function refreshSavedCopies(resolve) {
+  const previous = loadSaved();
+  const updated = previous.map(item => tidySnapshot(resolve(item)) || item);
+  if (JSON.stringify(previous) !== JSON.stringify(updated)) writeSaved(updated);
+}
+
 export function toggleSaved(event) {
   const snapshot = tidySnapshot(event);
   if (!snapshot) throw new Error('The event is missing a title, date or ID.');
@@ -308,7 +355,7 @@ export function formatEventBrief(event, now = new Date()) {
     opportunity?.actionUrl && `Organizer action link${opportunity.label ? ` (${opportunity.label})` : ''}: ${opportunity.actionUrl}`,
     'Public contacts:',
     ...contactLines.map((contact, index) => `- ${contactLabel(index, contactLines.length)} · ${contact}`),
-    !contactLines.length && '- No public contact listed. Check the event website.',
+    !contactLines.length && (row.url ? '- No public contact listed. Check the event website.' : '- No public contact listed.'),
     contactLines.length === 1 && '- No backup contact listed.',
     opportunity?.status === 'organizer-invites' && 'Confirm current availability and eligibility before applying.',
   ].filter(Boolean).join('\n');

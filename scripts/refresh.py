@@ -16,6 +16,7 @@ from event_dedup import deduplicate
 from event_sources import CAMPUS_PARTNERS, fetch_source
 from participation import label_actions
 from published_contacts import apply_directory
+from verified_performances import correct_performances
 
 TORONTO = ZoneInfo("America/Toronto")
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,7 +105,7 @@ WINTER_DATED = re.compile(
 )
 INTERESTS = (
     "halloween", "religion", "technology", "accessibility", "pets", "culture", "light-shows",
-    "markets", "conventions", "seasonal", "orientation",
+    "markets", "conventions", "seasonal", "orientation", "finance",
 )
 FAITH_FESTIVAL = re.compile(
     r"\b(?:durga ?puj[ao]|durgotsav|(?:saraswati|kali|lakshmi|ganesh|durga maa) (?:puj[ao]|pooja)|"
@@ -139,6 +140,19 @@ ACCESS_TOPIC = re.compile(
     r"visual impairments?|blindness|guide dogs?|dog guides?|wheelchair (?:sports?|basketball))\b"
 )
 TOPIC_PATTERNS = {
+    # Use financial phrases for ambiguous terms such as credit, capital and banks.
+    "finance": (
+        r"finances?|financing|financial(?! district)|money|fin ?tech|banking|bank accounts?|credit unions?|"
+        r"budgets?|budgeting|savings|saving (?:for|and investing)|cost saving|cost of living|"
+        r"tax(?:es|ation)?|income (?:benefits?|support|planning)|cash flow|debt|loans?|mortgages?|"
+        r"credit (?:scores?|reports?|cards?|history|ratings?|counselling)|build(?:ing)? (?:your )?credit|"
+        r"investing(?! in (?:yourself|people|our community))|investors?|investments?|stock markets?|"
+        r"capital markets?|venture capital|real capital (?:forum|conference|20[0-9]{2})|angel (?:funding|networks?)|"
+        r"(?:startup|business|seed) funding|raising capital|wealth (?:management|building|planning)|"
+        r"(?:re)?insurance|estate planning|retirement (?:planning|income|savings)|retiring with a plan|"
+        r"pensions?|canada pension plan|old age security|cpp information|osap|rrsps?|resps?|tfsas?|fhsas?|"
+        r"financially secure|litteratie financiere|gestion de l argent|epargne|impots?|placements financiers"
+    ),
     "halloween": r"halloween|tr(?:ick|unk) or treat|pumpkin ?fest(?:ival)?|pumpkin parade|haunted (?:trail|walk|forest|house)",
     "pets": r"(?:pets?|dogs?|cats?|reptiles?|animals?) (?:adoption|shows?|expo|festival|convention|fair|training|rescue|assisted)|"
             r"therapy dogs?|dog guides?|guide dogs?|pawsitively pets|pet care|pet friendly (?:market|festival)|veterinary conference",
@@ -146,7 +160,7 @@ TOPIC_PATTERNS = {
                r"kwanzaa|pow ?wow|caribana|(?:latin|caribbean|south asian|indigenous|italian|greek|filipino) festival",
     "light-shows": r"lights? (?:shows?|festivals?|displays?|trails?|experience)|(?:fantasy|festival|cavalcade) of lights|"
                    r"(?:holiday|winter|christmas) lights|winterlit|tree lighting|(?:drive|walk) (?:through|thru) lights?",
-    "markets": r"(?<!job )(?<!housing )(?<!stock )(?<!labour )(?<!financial )markets?(?! (?:research|trends|analysis))|"
+    "markets": r"(?<!job )(?<!housing )(?<!stock )(?<!capital )(?<!labour )(?<!financial )markets?(?! (?:research|trends|analysis))|"
                r"bazaars?|craft fairs?|vendor fairs?",
     "conventions": r"conventions?(?! cent(?:re|er))|expos?|trade shows?|comic ?con|comicon|auto ?show|"
                    r"(?:home|boat|sportsmen s|motorcycle|powersport) (?:super)?show|conference and exhibition",
@@ -288,6 +302,14 @@ def event_opportunity(raw, source, title, category, link):
             suggested = "tech-accessibility"
         elif FAITH_FESTIVAL.search(name) or FAITH_GATHERING.search(name):
             suggested = "cultural-festivals"
+    # A finance workshop or tax clinic is a calendar listing. A conference
+    # can be a lead to review, without implying that exhibitor space is open.
+    if (not suggested and not is_program and not at_library
+            and TOPIC_PATTERNS["finance"].search(name)
+            and (re.search(r"\b(?:conferences?|summits?|conventions?|expos?|trade shows?)\b", name)
+                 or (source.get("id") == "metro-toronto-convention-centre"
+                     and re.fullmatch(r"real capital 20[0-9]{2}", name)))):
+        suggested = "public-expos"
     for kind, label, pattern in OPPORTUNITY_RULES:
         if suggested == kind or re.search(rf"\b(?:{pattern})\b", title, re.I):
             return {
@@ -637,6 +659,7 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
         print("Recovery did not reach any additional calendars. Keeping the original publication time.")
         return previous
     unique = deduplicate(chosen.values(), normalized)
+    unique = correct_performances(unique, today)
     events = sorted(unique, key=lambda event: (event["start"], event["region"], event["title"].casefold()))
     if directory is not None:
         apply_directory(events, directory, public_contacts)

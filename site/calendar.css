@@ -414,3 +414,44 @@
 @media (max-width: 390px) {
   .calendar-filter-hint { display: none; }
 }
+
+/* Keep the two quick filters reachable while scrolling the months. */
+.calendar-saved-toggle { position: relative; gap: .28rem; }
+.calendar-saved-toggle #calendar-saved {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.calendar-filters .calendar-toggle:has(:checked) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.calendar-saved-toggle:has(:checked) svg { fill: currentColor; }
+.calendar-toggle:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 540px) {
+  .calendar-filters { flex-wrap: nowrap; width: 100%; gap: .25rem; }
+  .calendar-filters .calendar-toggle { position: relative; padding-inline: .55rem; }
+  .calendar-filters .calendar-select { flex: 1; padding-inline-start: .5rem; }
+  .calendar-only { display: none; }
+  #calendar-opportunities { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+}
+@media (max-width: 425px) {
+  .calendar-filters .calendar-toggle { font-size: .8rem; }
+  .calendar-filters:has(#calendar-filter-shortcut:not([hidden])) .calendar-saved-toggle svg { display: none; }
+}
+@media (max-width: 380px) {
+  .calendar-filters { gap: .16rem; }
+  .calendar-filters .calendar-select { padding-inline-start: .25rem; }
+  .calendar-filters .calendar-toggle { padding-inline: .32rem; font-size: .77rem; }
+  #calendar-filter-shortcut { min-width: 44px; padding-inline: .25rem; }
+}
+
+@media (max-width: 340px) {
+  .calendar-tools { margin-inline: -.45rem; }
+  .calendar-filters .calendar-toggle { padding-inline: .24rem; }
+  #calendar-filter-shortcut { padding-inline: .18rem; }
+}

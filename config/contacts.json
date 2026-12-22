@@ -2641,6 +2641,15 @@
         "url": "https://www.waterworksfoodhall.com/contact"
       }
     ],
+    "38216efe64632b31571c7630": [
+      {
+        "email": "jeatoncentre@joeyrestaurants.com",
+        "name": "JOEY Eaton Centre",
+        "phone": "647-352-5639",
+        "role": "Venue inquiries",
+        "url": "https://joeyrestaurants.com/location/joey-eaton-centre"
+      }
+    ],
     "3925213034ca6c0bf729d83d": [
       {
         "email": "bookings@rivolitoronto.com",
@@ -3111,6 +3120,22 @@
         "phone": "",
         "role": "Fair office contact form",
         "url": "https://www.miltonfair.com/contact/"
+      }
+    ],
+    "4b466a9e0bbf509eeb7436c5": [
+      {
+        "email": "CRC@cmgmarketing.com",
+        "name": "Canadian Reinsurance Conference",
+        "phone": "",
+        "role": "Organizer inquiries",
+        "url": "https://www.crconline.ca/faqs.php"
+      },
+      {
+        "email": "",
+        "name": "Laura Gutsch",
+        "phone": "1-866-272-2519",
+        "role": "Event manager at CMG Marketing",
+        "url": "https://www.crconline.ca/executive.php"
       }
     ],
     "4cd9e7c621acd57179315aea": [
@@ -4169,7 +4194,7 @@
         "name": "Township of Uxbridge",
         "phone": "905-852-9181 x233",
         "role": "Facility bookings for Elgin Park",
-        "url": "https://www.uxbridge.ca/en/explore-and-play/resources/S2026-Community-Guide---Accessible-Version-002.pdf#page=15"
+        "url": "https://www.uxbridge.ca/public/download/files/333801#page=15"
       }
     ],
     "7cfdbc52cff5d36bd8fa5906": [
@@ -4341,6 +4366,15 @@
         "phone": "647-494-4540",
         "role": "Concert and back room bookings",
         "url": "https://www.rivolitoronto.com/contactrivoli"
+      }
+    ],
+    "834563378f9d2f4a4d4b6c59": [
+      {
+        "email": "admin@hedgeconference.ca",
+        "name": "hEDGE Financial Services Conference",
+        "phone": "",
+        "role": "Sponsorship and organizer inquiries",
+        "url": "https://www.hedgeconference.ca/contact-us.html"
       }
     ],
     "84116bed26a44e5f2d8022d9": [
@@ -5184,6 +5218,29 @@
         "phone": "",
         "role": "Venue bookings",
         "url": "https://www.parlayto.ca/private-events"
+      }
+    ],
+    "a802188dc518ad7020740159": [
+      {
+        "email": "exhibitor@mortgageconference.ca",
+        "name": "National Mortgage Conference",
+        "phone": "",
+        "role": "Exhibitor registration · Mortgage Professionals Canada members only",
+        "url": "https://cdn.mortgageconference.ca/exhibitors"
+      },
+      {
+        "email": "events@mpc.ca",
+        "name": "Mortgage Professionals Canada",
+        "phone": "416-385-2333",
+        "role": "Events team",
+        "url": "https://www.mortgageproscan.ca/about-us/contact"
+      },
+      {
+        "email": "registrations@mortgageconference.ca",
+        "name": "Mortgage Professionals Canada",
+        "phone": "416-385-2333 x2410",
+        "role": "Conference registration",
+        "url": "https://www.mortgageproscan.ca/about-us/contact"
       }
     ],
     "a8264d3fbf84ba5aa0bcae72": [
@@ -6213,6 +6270,20 @@
         "phone": "",
         "role": "Co-host inquiries",
         "url": "https://www.highlinebeta.com/contact-us"
+      },
+      {
+        "email": "myles.harrison@mlto.ca",
+        "name": "Myles Harrison",
+        "phone": "",
+        "role": "Machine Learning Toronto inquiries",
+        "url": "https://mlto.ca/contact/"
+      },
+      {
+        "email": "mario.gibney@mlto.ca",
+        "name": "Mario Gibney",
+        "phone": "",
+        "role": "Machine Learning Toronto inquiries",
+        "url": "https://mlto.ca/contact/"
       }
     ],
     "ddb2d94345a959a2d9dc54f7": [
@@ -6503,6 +6574,22 @@
         "phone": "905-723-8762",
         "role": "Venue rental office",
         "url": "https://stgeorgethegreatmartyr.com/About_Us_1445277.html"
+      }
+    ],
+    "ed59a69c9e0ee6fe5b37df86": [
+      {
+        "email": "SponsorREForums@informa.com",
+        "name": "Frank Scalisi",
+        "phone": "",
+        "role": "RealCapital sponsorship, exhibitions and meeting opportunities",
+        "url": "https://informaconnect.com/realcapital-conference/contact/"
+      },
+      {
+        "email": "REForums@informa.com",
+        "name": "Maria Encarnacion",
+        "phone": "",
+        "role": "RealCapital conference inquiries",
+        "url": "https://informaconnect.com/realcapital-conference/contact/"
       }
     ],
     "edaf47d08ed3f85744410ce1": [

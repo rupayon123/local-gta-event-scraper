@@ -1,5 +1,5 @@
-// The desktop list has three columns and the tablet list has two.
-export const pageSizes = [6, 12, 18, 36, 72];
+// Share the same choices across Explore and the calendar day view.
+export const pageSizes = [6, 12, 18, 36, 72, 100, 150, 200];
 export const defaultSize = 18;
 
 export function readPaging(params) {

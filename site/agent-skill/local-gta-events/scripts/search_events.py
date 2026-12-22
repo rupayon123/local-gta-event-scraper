@@ -25,12 +25,13 @@ FOCUS_AUDIENCES = {
     "teachers": "teachers",
     "students": "post-secondary students",
     "first-responders": "first responders",
+    "healthcare": "healthcare",
     "nurses": "nurses",
     "doctors": "doctors",
 }
 FOCUS_INTERESTS = (
     "halloween", "religion", "technology", "accessibility", "pets",
-    "culture", "light-shows", "markets", "conventions", "seasonal", "orientation",
+    "culture", "light-shows", "markets", "conventions", "seasonal", "orientation", "finance",
 )
 OPPORTUNITY_TYPES = {
     "cultural-festivals": "Cultural and religious festivals",
@@ -209,6 +210,8 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
     focus = set(filters.focus or ())
     actions = set(filters.action or ())
     wanted_audiences = {FOCUS_AUDIENCES[key] for key in focus if key in FOCUS_AUDIENCES}
+    if "healthcare" in focus:
+        wanted_audiences.update(("doctors", "nurses"))
     matches = []
     for event in payload["events"]:
         if not isinstance(event, dict):
@@ -284,6 +287,8 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
             if winter_holiday:
                 text.append("winter holidays")
             text.extend(tag.replace("-", " ") for tag in interests)
+            if "finance" in interests:
+                text.append("money")
             if opportunity:
                 text.extend((OPPORTUNITY_TYPES[opportunity["type"]], opportunity["label"], opportunity["detail"]))
                 text.extend(opportunity["actions"])
@@ -367,6 +372,7 @@ def arguments():
     parser.add_argument("--category", choices=CATEGORIES)
     parser.add_argument("--focus", action="append", choices=(*FOCUS_AUDIENCES, "winter-holidays", *FOCUS_INTERESTS),
                         help="match any selected audience or topic (repeatable). Students means post-secondary. "
+                             "Healthcare covers doctors and nurses. Finance covers money and investing. "
                              "Orientation covers Frosh and welcome week. "
                              "Accessibility covers disability and assistive technology events.")
     parser.add_argument("--type", action="append", choices=tuple(OPPORTUNITY_TYPES),
