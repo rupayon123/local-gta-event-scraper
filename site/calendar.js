@@ -1,4 +1,5 @@
 import { dateKey, safeWebUrl, scheduleLabel } from './event-tools.js';
+import { eventTypeBadge } from './event-type-icons.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
 const dayMs = 86400000;
@@ -366,8 +367,8 @@ function makeDetail({ event, first, last }) {
     link.rel = 'noopener noreferrer';
     title.append(link);
   } else title.textContent = event.title;
-  item.append(title);
-  if (first !== last) item.append(node('span', 'calendar-multi-day', 'Multi-day'));
+  item.append(title, eventTypeBadge(event));
+  if (first !== last) item.append(' ', node('span', 'calendar-multi-day', 'Multi-day'));
   item.append(node('p', '', scheduleLabel(event)));
   const place = [event.venue, event.municipality].filter(Boolean).join(' · ') || event.region;
   if (place) item.append(node('p', '', place));

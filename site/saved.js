@@ -2,6 +2,7 @@ import {
   copyEvent, copyText, dateKey, formatSavedBrief, leadTimeLabel, loadSaved, removeSaved, safeWebUrl, savedStorageKey,
   scheduleLabel, validEmail,
 } from './event-tools.js';
+import { eventTypeBadge } from './event-type-icons.js';
 
 const $ = (selector) => document.querySelector(selector);
 const list = $('#saved-events');
@@ -53,7 +54,7 @@ function renderCard(event, index) {
     link.href = url;
     heading.append(link);
   } else heading.textContent = event.title;
-  detail.append(heading, element('p', null, scheduleLabel(event)));
+  detail.append(heading, eventTypeBadge(event), element('p', null, scheduleLabel(event)));
 
   const location = [...new Set([event.venue, event.municipality, event.region].filter(Boolean))].join(' · ');
   if (location) detail.append(element('p', null, location));

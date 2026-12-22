@@ -1,0 +1,45 @@
+span.event-type-badge {
+  --event-badge-background: #edf1f5;
+  --event-badge-ink: #34475b;
+  display: inline-flex;
+  align-items: center;
+  gap: .26rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: .17rem .48rem .17rem .38rem;
+  border-radius: 1rem;
+  background: var(--event-badge-background);
+  color: var(--event-badge-ink);
+  font-size: .72rem;
+  font-weight: 690;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.event-type-badge svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.event-type-badge[data-tone="violet"] { --event-badge-background: #f1e9fd; --event-badge-ink: #5e3396; }
+.event-type-badge[data-tone="blue"] { --event-badge-background: #e5f0ff; --event-badge-ink: #214e91; }
+.event-type-badge[data-tone="rose"] { --event-badge-background: #fbe8eb; --event-badge-ink: #952e46; }
+.event-type-badge[data-tone="amber"] { --event-badge-background: #fff0ce; --event-badge-ink: #775015; }
+.event-type-badge[data-tone="teal"] { --event-badge-background: #e0f3f1; --event-badge-ink: #1b625f; }
+.event-type-badge[data-tone="orange"] { --event-badge-background: #feeade; --event-badge-ink: #8d3b1c; }
+.event-type-badge[data-tone="pink"] { --event-badge-background: #fbe7f6; --event-badge-ink: #8a2e76; }
+.event-type-badge[data-tone="green"] { --event-badge-background: #e5f3df; --event-badge-ink: #36642a; }
+
+@media (forced-colors: active) {
+  span.event-type-badge {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}

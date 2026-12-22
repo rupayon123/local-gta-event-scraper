@@ -1,5 +1,6 @@
 import { copyEvent, leadTimeLabel, publicContacts, savedIds, savedStorageKey, toggleSaved } from './event-tools.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
+import { eventTypeBadge } from './event-type-icons.js';
 
 const $ = (selector) => document.querySelector(selector);
 const form = $('#filters');
@@ -321,8 +322,9 @@ function renderEvent(event, today, saved) {
   if (ongoing) card.querySelector('.date-tile').classList.add('end-date');
   setText(card, '.month', tileMonth.format(date).replace('.', ''));
   setText(card, '.day', String(date.getUTCDate()));
-  const match = Array.from(category.options).find(({ value }) => value === event.category);
-  setText(card, '.category', calendarMode.checked ? match?.textContent || event.category : event.opportunity?.typeLabel);
+  const type = eventTypeBadge(event);
+  type.classList.add('category');
+  card.querySelector('.category').replaceWith(type);
   const priceTag = setText(card, '.price-tag', admissionLabels[event.price]);
   priceTag.classList.toggle('is-free', event.price === 'free');
 

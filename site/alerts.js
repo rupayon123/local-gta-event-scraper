@@ -1,4 +1,5 @@
 import { dateKey, formatEventBrief, safeWebUrl } from './event-tools.js';
+import { eventTypeBadge } from './event-type-icons.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
 const form = document.querySelector('#subscription-form');
@@ -9,6 +10,7 @@ const cadence = fields.namedItem('cadence');
 const lead = fields.namedItem('lead');
 const leadUnit = fields.namedItem('unit');
 const category = fields.namedItem('category');
+const query = fields.namedItem('q');
 const opportunityType = fields.namedItem('type');
 const syncOpportunityTypes = enhanceOpportunityTypes(opportunityType);
 const submit = document.querySelector('#subscribe-button');
@@ -25,13 +27,12 @@ const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
 const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
 const typeLabels = new Map([...opportunityType.options].map((option) => [option.value, option.textContent.trim()]));
 const opportunityStatuses = new Set(['organizer-invites', 'review', 'drive-through-visit']);
-let previewFeed;
 let previewVersion = 0;
 
-const cadenceDescription = {
-  daily: 'On days with new matches.',
-  weekly: 'On Mondays when there are new matches, Toronto time.',
-  monthly: 'On the first of the month when there are new matches, Toronto time.',
+const schedules = {
+  daily: 'Daily',
+  weekly: 'Weekly on Mondays',
+  monthly: 'Monthly on the first day',
 };
 
 function selectMode() {
@@ -48,10 +49,6 @@ function updateLeadLimit() {
   if (lead.valueAsNumber > Number(lead.max)) lead.value = lead.max;
 }
 
-function updateCadenceHelp() {
-  document.querySelector('#cadence-help').textContent = cadenceDescription[cadence.value];
-}
-
 function prefillFilters() {
   const params = new URLSearchParams(window.location.search);
   for (const name of ['region', 'date', 'category', 'price', 'unit', 'cadence']) {
@@ -61,7 +58,7 @@ function prefillFilters() {
   }
   const requestedTypes = new Set(params.getAll('type'));
   for (const option of opportunityType.options) option.selected = requestedTypes.has(option.value);
-  fields.namedItem('q').value = (params.get('q') || '').slice(0, fields.namedItem('q').maxLength);
+  query.value = (params.get('q') || '').slice(0, query.maxLength);
   if (params.get('mode') === 'calendar') fields.namedItem('mode').value = 'calendar';
   for (const name of ['accessibility', 'seasonal']) {
     fields.namedItem(name).checked = params.get(name) === '1';
@@ -70,7 +67,6 @@ function prefillFilters() {
   if (Number.isFinite(startingLead)) lead.value = String(Math.max(0, Math.trunc(startingLead)));
   selectMode();
   updateLeadLimit();
-  updateCadenceHelp();
 }
 
 function report(message, state = '') {
@@ -97,7 +93,7 @@ async function checkAvailability() {
   privacy.hidden = !available;
   retry.hidden = available;
   retry.disabled = false;
-  report(available ? 'Confirm your email to start receiving alerts.' : 'Email signup is temporarily unavailable.');
+  report(available ? 'Your settings take effect after you confirm by email.' : 'Email signup is temporarily unavailable. You can still preview an email.');
   if (available && wasFocused && (document.activeElement === retry || document.activeElement === document.body)) {
     email.focus();
   }
@@ -106,7 +102,7 @@ async function checkAvailability() {
 function selectedFilters() {
   const region = fields.namedItem('region').value;
   return {
-    query: fields.namedItem('q').value.trim(),
+    query: query.value.trim(),
     regions: region ? [region] : [],
     categories: !category.disabled && category.value ? [category.value] : [],
     mode: fields.namedItem('mode').value,
@@ -208,20 +204,34 @@ function previewMatches(events, filters, now) {
   });
 }
 
-function previewSettings(filters) {
-  const selections = [filters.mode === 'calendar' ? 'All events' : 'Opportunities'];
-  for (const name of ['region', 'date', 'category', 'price', 'cadence']) {
-    const field = fields.namedItem(name);
-    if (!field.disabled && (field.selectedIndex > 0 || name === 'cadence' || name === 'date')) {
-      selections.push(field.selectedOptions[0].textContent.trim());
-    }
+function describeSettings(filters) {
+  const mode = filters.mode === 'calendar' ? 'All events' : 'Opportunities';
+  const eventType = filters.mode === 'calendar' ? category.selectedOptions[0].label
+    : filters.opportunityTypes.map((type) => typeLabels.get(type)).join(', ') || 'All types';
+  const area = fields.namedItem('region').selectedOptions[0].label;
+  const dates = fields.namedItem('date').selectedOptions[0].label;
+  const admission = fields.namedItem('price').selectedOptions[0].label;
+  const refinements = [
+    filters.query && 'Keywords “' + filters.query + '”',
+    filters.price !== 'all' && admission,
+    filters.accessibility && 'Accessibility details',
+    filters.seasonal && 'Seasonal events only',
+    filters.minLeadDays > 0 && 'At least ' + filters.minLeadDays + (filters.minLeadDays === 1 ? ' day' : ' days') + ' to plan',
+  ].filter(Boolean).join(' · ');
+  return {
+    events: mode + ' · ' + eventType,
+    window: area + ' · ' + dates,
+    filters: refinements,
+    schedule: schedules[filters.cadence],
+  };
+}
+
+function renderSelectedSettings() {
+  const settings = describeSettings(selectedFilters());
+  for (const [key, value] of Object.entries(settings)) {
+    document.querySelector('#review-' + key).textContent = value;
   }
-  if (filters.opportunityTypes.length) selections.push(filters.opportunityTypes.map((type) => typeLabels.get(type)).join(', '));
-  if (filters.query) selections.push('“' + filters.query + '”');
-  if (filters.accessibility) selections.push('Accessibility details');
-  if (filters.seasonal) selections.push('Seasonal events only');
-  if (filters.minLeadDays) selections.push(`At least ${filters.minLeadDays} days to plan`);
-  return selections.join(' · ');
+  document.querySelector('#review-narrowing').hidden = !settings.filters;
 }
 
 function previewEvent(event, now) {
@@ -236,7 +246,7 @@ function previewEvent(event, now) {
   const body = document.createElement('p');
   body.textContent = brief.slice(brief.indexOf('\n') + 1);
   heading.append(link);
-  article.append(heading, body);
+  article.append(heading, eventTypeBadge(event), body);
   return article;
 }
 
@@ -246,21 +256,18 @@ async function openPreview() {
   const filters = selectedFilters();
   const settings = document.createElement('p');
   settings.className = 'preview-filters';
-  settings.textContent = previewSettings(filters);
+  settings.textContent = Object.values(describeSettings(filters)).filter(Boolean).join(' · ');
   previewContent.replaceChildren(settings);
   previewStatus.textContent = 'Loading current matches…';
   preview.showModal();
   try {
-    previewFeed ??= fetch('data/events.json', { cache: 'no-cache' }).then(async (response) => {
-      if (!response.ok) throw new Error('Event listings are unavailable.');
-      const data = await response.json();
-      if (!Array.isArray(data?.events)) throw new Error('Event listings are unavailable.');
-      return data.events;
-    });
-    const events = await previewFeed;
+    const response = await fetch('data/events.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Event listings are unavailable.');
+    const data = await response.json();
+    if (!Array.isArray(data?.events)) throw new Error('Event listings are unavailable.');
     if (!preview.open || version !== previewVersion) return;
     const now = new Date();
-    const matches = previewMatches(events, filters, now);
+    const matches = previewMatches(data.events, filters, now);
     if (!matches.length) {
       previewStatus.textContent = 'No current events match these filters. Try a wider date range or fewer filters.';
       return;
@@ -272,7 +279,6 @@ async function openPreview() {
     previewStatus.textContent = `Showing ${samples.length} of ${matches.length.toLocaleString('en-CA')} current matches.`;
     previewContent.replaceChildren(subject, settings, ...samples);
   } catch {
-    previewFeed = null;
     if (preview.open && version === previewVersion) {
       previewStatus.textContent = 'Could not load event listings. Close this preview and try again.';
     }
@@ -280,10 +286,15 @@ async function openPreview() {
 }
 
 prefillFilters();
+renderSelectedSettings();
+form.addEventListener('input', (event) => {
+  if (event.target === query || event.target === lead) renderSelectedSettings();
+});
 form.addEventListener('change', (event) => {
+  if (!event.target.name || event.target === email) return;
   if (event.target.name === 'mode') selectMode();
   if (event.target === leadUnit) updateLeadLimit();
-  if (event.target === cadence) updateCadenceHelp();
+  renderSelectedSettings();
 });
 form.addEventListener('submit', subscribe);
 retry.addEventListener('click', checkAvailability);

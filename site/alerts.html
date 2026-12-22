@@ -7,6 +7,7 @@
   <meta name="description" content="Choose which GTA events to hear about and get new matches by email.">
   <title>Email alerts | Local GTA Event Scraper</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="event-type-icons.css">
   <link rel="stylesheet" href="alerts.css">
   <script type="module" src="alerts.js"></script>
 </head>
@@ -31,12 +32,12 @@
   <main id="alerts-main" class="shell alerts-page" tabindex="-1">
     <header class="alert-heading">
       <h1>Email alerts</h1>
-      <p>Choose what you’re looking for. We’ll email you when new GTA listings match.</p>
+      <p>Set up or change the emails you get for new GTA event matches.</p>
     </header>
 
     <form id="subscription-form" class="alert-form" method="post" action="/api/subscriptions">
       <section class="alert-panel" aria-labelledby="alert-matches">
-        <h2 id="alert-matches">What to send</h2>
+        <h2 id="alert-matches">Event filters</h2>
         <fieldset class="segmented alert-modes">
           <legend class="sr-only">Listings to match</legend>
           <label><input type="radio" name="mode" id="mode-opportunities" value="opportunities" checked><span>Opportunities</span></label>
@@ -59,7 +60,7 @@
             </select>
           </label>
           <label class="alert-field">
-            <span>When</span>
+            <span>Event dates</span>
             <select id="date-range" name="date">
               <option value="all">Any date</option>
               <option value="today">Today</option>
@@ -116,7 +117,7 @@
                 <option value="weeks">Weeks</option>
               </select>
             </div>
-            <p id="lead-help" class="alert-help">Set to zero for any planning time.</p>
+            <p id="lead-help" class="alert-help">Only include events starting at least this far ahead. Use 0 for any notice.</p>
           </div>
         </div>
         <div class="alert-toggles">
@@ -126,39 +127,59 @@
       </section>
 
       <section class="alert-panel alert-delivery" aria-labelledby="alert-delivery">
-        <h2 id="alert-delivery">Delivery</h2>
+        <h2 id="alert-delivery">Delivery and confirmation</h2>
         <div class="alert-field">
-          <label for="subscribe-cadence">How often</label>
+          <label for="subscribe-cadence">Email frequency</label>
           <select id="subscribe-cadence" name="cadence" aria-describedby="cadence-help">
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
             <option value="monthly">Monthly</option>
           </select>
-          <p id="cadence-help" class="alert-help">On days with new matches.</p>
+          <p id="cadence-help" class="alert-help">Emails go out only when new listings match. Delivery follows Toronto time.</p>
         </div>
+        <section class="alert-review" aria-labelledby="alert-review-title">
+          <h3 id="alert-review-title">Selected settings</h3>
+          <dl id="alert-settings">
+            <div><dt>Events</dt><dd id="review-events">Opportunities · All types</dd></div>
+            <div><dt>Where and when</dt><dd id="review-window">All GTA · Any date</dd></div>
+            <div id="review-narrowing" hidden><dt>Other filters</dt><dd id="review-filters"></dd></div>
+            <div><dt>Schedule</dt><dd id="review-schedule">Daily</dd></div>
+          </dl>
+        </section>
         <label class="alert-field">
           <span>Email address</span>
           <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" aria-describedby="subscription-status" required disabled>
         </label>
         <div class="alert-actions">
           <button id="subscribe-button" class="primary-button" type="submit" disabled>Send confirmation link</button>
-          <button id="test-email-update" class="secondary-button" type="button">Test email update</button>
+          <button id="test-email-update" class="secondary-button" type="button">Preview email</button>
         </div>
         <p id="subscription-status" class="alert-help" role="status">Checking email alert availability…</p>
         <button id="subscription-retry" class="text-button" type="button" hidden>Retry availability check</button>
         <noscript><p class="alert-help">Enable JavaScript to sign up for email alerts.</p></noscript>
-        <div class="alert-delivery-notes">
-          <p>To change your alerts, submit the same address and confirm again. Every update includes an unsubscribe link.</p>
-          <a id="subscription-privacy" href="/api/subscriptions/privacy" hidden>Email alert privacy</a>
-        </div>
       </section>
     </form>
+
+    <section class="alert-management" aria-labelledby="manage-alerts-title">
+      <h2 id="manage-alerts-title">Manage existing alerts</h2>
+      <dl>
+        <div>
+          <dt>Change your settings</dt>
+          <dd>Choose your new filters or schedule above. Enter the same email address and confirm the new link to apply your changes.</dd>
+        </div>
+        <div>
+          <dt>Stop alerts</dt>
+          <dd>Open any alert email, choose <strong>Unsubscribe</strong>, and confirm on the page that opens.</dd>
+        </div>
+      </dl>
+      <a id="subscription-privacy" class="text-button" href="/api/subscriptions/privacy" hidden>Email alert privacy</a>
+    </section>
     <dialog id="alert-preview" class="alert-preview" aria-labelledby="preview-title" aria-describedby="preview-description">
       <div class="preview-head">
-        <h2 id="preview-title">Test email update</h2>
+        <h2 id="preview-title">Email preview</h2>
         <form method="dialog"><button class="secondary-button" autofocus>Close</button></form>
       </div>
-      <p id="preview-description">This preview uses current matches and sends no email. Real updates include newly listed matches.</p>
+      <p id="preview-description">See a sample based on current listings. Previewing sends no email. Actual alerts include newly listed matches.</p>
       <p id="preview-status" class="alert-help" role="status"></p>
       <div id="preview-content"></div>
     </dialog>
