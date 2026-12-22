@@ -355,10 +355,20 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .welcome-actions a { min-height: 49px; padding-inline: 1.13rem; }
 .welcome-actions .secondary-button { border-color: #d9d9d9; background: #f4f4f4; }
 .welcome-actions .secondary-button:hover { border-color: #b0b0b0; background: #eee; }
+@property --manga-ring-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 305deg;
+}
+
 .welcome-art {
+  --manga-ring: conic-gradient(from var(--manga-ring-angle, 305deg),
+    #21834f, #49b36f 17%, #ff70a9 32%, #ff8bb8 46%, #fa233e 63%, #f62836 82%, #21834f);
   /* The supplied JPEG has a 7px right gutter and a 28px bottom gutter. */
   --manga-crop-width: 1104;
   --manga-crop-height: 1388;
+  position: relative;
+  isolation: isolate;
   justify-self: center;
   width: min(100%, 37rem, max(22rem, calc((100svh - 8.75rem) * var(--manga-crop-width) / var(--manga-crop-height))));
   min-width: 0;
@@ -366,15 +376,12 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 }
 
 .welcome-art-button {
-  position: relative;
-  isolation: isolate;
   display: block;
   width: 100%;
   padding: .26rem;
   border: clamp(5px, .5vw, 7px) solid transparent;
   border-radius: .84rem;
-  background: linear-gradient(#fff, #fff) padding-box,
-    conic-gradient(from 305deg, #327556, #78b886 22%, #f677a8 39%, #bf385c 57%, #efb951 76%, #327556) border-box;
+  background: linear-gradient(#fff, #fff) padding-box, var(--manga-ring) border-box;
   touch-action: manipulation;
 }
 
@@ -387,16 +394,16 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
   filter: brightness(.98);
 }
 
-.welcome-art-button::before {
+.welcome-art::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  border-radius: inherit;
-  box-shadow: -4px -2px 15px rgb(57 141 92 / .36),
-    4px 3px 16px rgb(229 90 141 / .33);
+  border-radius: .84rem;
+  background: var(--manga-ring);
+  filter: blur(10px);
+  opacity: .45;
   pointer-events: none;
-  opacity: .65;
 }
 
 .welcome-panel {
@@ -412,17 +419,17 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 }
 
 @media (forced-colors: active) {
-  .welcome-art-button { border-color: CanvasText; }
-  .welcome-art-button::before { box-shadow: none; }
+  .welcome-art-button { border-color: CanvasText; background: Canvas; }
+  .welcome-art::before { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .welcome-art-button::before {
-    animation: manga-border-glow 5s ease-in-out infinite alternate;
+  .welcome-art {
+    animation: manga-ring-flow 11s linear infinite;
   }
 
-  @keyframes manga-border-glow {
-    to { opacity: 1; }
+  @keyframes manga-ring-flow {
+    to { --manga-ring-angle: 665deg; }
   }
 
   .welcome-actions .primary-button span { transition: transform .18s ease; }
