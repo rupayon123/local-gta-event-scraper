@@ -13,7 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 FEED = "https://local-gta-event-scraper.pages.dev/data/events.json"
-MAX_FEED_BYTES = 32 * 1024 * 1024
+MAX_FEED_BYTES = 64 * 1024 * 1024
 GTA = ("toronto", "durham", "york", "peel", "halton")
 REGIONS = (*GTA, "gta", "waterloo", "hamilton", "guelph")
 CATEGORIES = (

@@ -28,3 +28,18 @@ class DigestPagesTests(unittest.TestCase):
                 small = json.loads((root / f"digest-opportunities{suffix}.json").read_text())
                 self.assertEqual(small["updatedAt"], full["updatedAt"])
                 self.assertEqual(small["events"], [full["events"][0], full["events"][-1]])
+
+    def test_office_download_uses_full_feed_independent_of_alert_cadences(self):
+        script = Path(__file__).resolve().parents[1] / "hosting/pages/prepare-samples.py"
+        write = runpy.run_path(str(script))["write_opportunities"]
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = {"id": "city", "name": "Public calendar"}
+            event = {"id": "1", "sourceId": "city", "opportunity": {"type": "public-expos"},
+                     "contacts": [{"name": "Bookings"}, {"name": "General inquiries"}]}
+            data = {"updatedAt": "2027-01-02T12:00:00Z", "events": [event, {"id": "2"}],
+                    "sources": [{"id": "other"}, source]}
+            write(data, root)
+            selected = json.loads((root / "opportunities.json").read_text())
+            self.assertEqual(selected, {"updatedAt": data["updatedAt"], "events": [event], "sources": [source]})
+            self.assertEqual(len(data["events"]), 2)

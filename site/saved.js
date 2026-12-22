@@ -2,6 +2,7 @@ import {
   copyEvent, copyText, dateKey, formatSavedBrief, leadTimeLabel, loadSaved, removeSaved, safeWebUrl, savedStorageKey,
   refreshSavedCopies, savedLinkResolver, scheduleLabel, validEmail,
 } from './event-tools.js';
+import { copySelection } from './copilot.js';
 import { eventTypeBadge } from './event-type-icons.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -102,7 +103,7 @@ function updateSelection() {
   exportButton.querySelector('span').textContent = exporting ? 'Preparing…'
     : count ? 'Export ' + count + (count === 1 ? ' event' : ' events') : 'Export';
   exportButton.disabled = !count || exporting;
-  for (const control of [$('#saved-copy-all'), $('#saved-download'), emailForm.querySelector('button')]) {
+  for (const control of [$('#saved-copy-all'), $('#saved-download'), $('#copilot-saved'), emailForm.querySelector('button')]) {
     control.disabled = !count;
   }
 }
@@ -313,6 +314,21 @@ $('#saved-copy-all').addEventListener('click', async () => {
     report('Selected briefs copied.');
   } catch {
     report('The browser couldn’t copy the list. Download the briefs as a text file instead.', true);
+  }
+});
+
+$('#copilot-saved').addEventListener('click', async () => {
+  const selected = selectedEntries();
+  if (!selected.length) return;
+  try {
+    report(await copySelection(selected, download));
+    const link = element('a', null, 'Open Copilot Chat ↗');
+    link.href = 'https://copilot.cloud.microsoft/';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    feedback.append(' ', link);
+  } catch {
+    report('Couldn’t prepare the selection. Export it as Excel and attach the file in Copilot Chat.', true);
   }
 });
 

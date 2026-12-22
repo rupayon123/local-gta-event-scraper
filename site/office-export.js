@@ -8,11 +8,11 @@ const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
 const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const relationsNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
-const eventColumns = [
+export const eventColumns = contactFields => [
   ['Order', 10, 'number'], ['Event', 41, 'title'], ['Start date', 18, 'date'], ['Last date', 18, 'date'],
   ['Schedule (Toronto time)', 36], ['Region', 16], ['Municipality', 21], ['Venue', 40], ['School', 33],
-  ['Event website', 38, 'link'], ['Organizer or source', 32], ['Primary contact', 30], ['Email', 36], ['Phone', 23],
-  ['Contacts', 13, 'number'], ['Participation', 29], ['Status', 32], ['Next step', 32], ['Participation details', 56],
+  ['Event website', 38, 'link'], ['Organizer or source', 32], ...contactFields,
+  ['Participation', 29], ['Status', 32], ['Next step', 32], ['Participation details', 56],
   ['Application or inquiry', 38, 'link'], ['Category', 24], ['Event format', 28], ['Interests', 35],
   ['Admission', 19], ['Accessibility', 32], ['Season', 24], ['Description', 58], ['Source website', 38, 'link'],
   ['Platform', 18], ['Announcement', 38, 'link'],
@@ -38,17 +38,16 @@ function serial(day) {
   return day ? (Date.parse(day + 'T00:00:00Z') - Date.UTC(1899, 11, 30)) / 86400000 : null;
 }
 
-function eventRow(event, order, contacts) {
+export function eventRow(event, order, contactFields) {
   const start = serial(dateKey(event.localStartDay || event.start));
   let end = serial(dateKey(event.localEndDay || event.end));
   if (!event.localEndDay && end && /^\d{4}-\d{2}-\d{2}$/.test(event.end)) end--;
   const opportunity = event.opportunity;
-  const first = contacts[0];
   const actions = opportunity?.actions?.map(key => ACTIONS.get(key)).filter(Boolean).join(', ');
   return [
     order, event.title, start, end && end >= start ? end : start, scheduleLabel(event),
     event.region, event.municipality, event.venue, event.campus, safeWebUrl(event.url),
-    event.sourceName || event.source, first?.name || first?.role, first?.email, first?.phone, contacts.length,
+    event.sourceName || event.source, ...contactFields,
     actions, statusLabels.get(opportunity?.status), opportunity?.label, opportunity?.detail,
     safeWebUrl(opportunity?.actionUrl), event.category, EVENT_FORMATS.get(opportunity?.type),
     eventFocusLabels(event).join(', '), event.price === 'free' ? 'Free' : event.price === 'paid' ? 'Paid' : 'Unlisted',
@@ -99,7 +98,7 @@ function styles() {
   </styleSheet>`;
 }
 
-function worksheet(columns, entries) {
+function worksheet({columns, entries, tableName}, sheetId) {
   const rels = [], links = [];
   const range = 'A1:' + columnName(columns.length) + (entries.length + 1);
   const widths = columns.map(([, width], i) => `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`);
@@ -130,6 +129,17 @@ function worksheet(columns, entries) {
   }
   const header = row(columns.map(([title]) => title), 1);
   const rows = entries.map((values, i) => row(values, i + 2));
+  const filter = `<autoFilter ref="${range}"/>`;
+  let table = '', tableParts = '';
+  if (tableName) {
+    const id = rels.push({type: 'table', target: `../tables/table${sheetId}.xml`});
+    const fields = columns.map(([name], i) => `<tableColumn id="${i + 1}" name="${xml(name)}"/>`);
+    table = `<table xmlns="${ns}" id="${sheetId}" name="${xml(tableName)}" displayName="${xml(tableName)}" ref="${range}" totalsRowShown="0">
+      ${filter}<tableColumns count="${fields.length}">${fields.join('')}</tableColumns>
+      <tableStyleInfo name="TableStyleMedium1" showRowStripes="1" showColumnStripes="0"/>
+    </table>`;
+    tableParts = `<tableParts count="1"><tablePart r:id="rId${id}"/></tableParts>`;
+  }
   const body = `<worksheet xmlns="${ns}" xmlns:r="${relationsNS}">
     <dimension ref="${range}"/>
     <sheetViews><sheetView workbookViewId="0" showGridLines="0">
@@ -137,39 +147,51 @@ function worksheet(columns, entries) {
       <selection pane="bottomRight" activeCell="C2" sqref="C2"/>
     </sheetView></sheetViews>
     <cols>${widths.join('')}</cols><sheetData>${header}${rows.join('')}</sheetData>
-    <autoFilter ref="${range}"/>${links.length ? '<hyperlinks>' + links.join('') + '</hyperlinks>' : ''}
+    ${table ? '' : filter}${links.length ? '<hyperlinks>' + links.join('') + '</hyperlinks>' : ''}${tableParts}
   </worksheet>`;
-  return {body, rels};
+  return {body, rels, table};
 }
 
 export function excelFile(events) {
   const entries = [], contacts = [];
   events.forEach((event, index) => {
     const people = publicContacts(event);
-    entries.push(eventRow(event, index + 1, people));
+    const first = people[0];
+    entries.push(eventRow(event, index + 1, [first?.name || first?.role, first?.email, first?.phone, people.length]));
     people.forEach((person, i) => contacts.push([
       index + 1, event.title, i ? 'Alternate ' + i : 'Primary', person.name,
       person.role, person.email, person.phone, person.url, safeWebUrl(event.url),
     ]));
   });
+  const columns = eventColumns([['Primary contact', 30], ['Email', 36], ['Phone', 23], ['Contacts', 13, 'number']]);
+  return excelWorkbook([{name: 'Events', columns, entries}, {name: 'Contacts', columns: contactColumns, entries: contacts}]);
+}
+
+export function excelWorkbook(sheets) {
+  const tabs = sheets.map(({name}, i) => `<sheet name="${xml(name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`);
   const parts = {
     'xl/workbook.xml': `<workbook xmlns="${ns}" xmlns:r="${relationsNS}">
       <bookViews><workbookView activeTab="0"/></bookViews>
-      <sheets><sheet name="Events" sheetId="1" r:id="rId1"/><sheet name="Contacts" sheetId="2" r:id="rId2"/></sheets>
+      <sheets>${tabs.join('')}</sheets>
     </workbook>`,
     'xl/styles.xml': styles(),
     'xl/_rels/workbook.xml.rels': relationships([
-      {type: 'worksheet', target: 'worksheets/sheet1.xml'},
-      {type: 'worksheet', target: 'worksheets/sheet2.xml'},
+      ...sheets.map((_, i) => ({type: 'worksheet', target: `worksheets/sheet${i + 1}.xml`})),
       {type: 'styles', target: 'styles.xml'},
     ]),
   };
   const types = {'xl/workbook.xml': mime + '.sheet.main+xml', 'xl/styles.xml': mime + '.styles+xml'};
-  [worksheet(eventColumns, entries), worksheet(contactColumns, contacts)].forEach(({body, rels}, i) => {
+  sheets.forEach((sheet, i) => {
+    const {body, rels, table} = worksheet(sheet, i + 1);
     const name = 'sheet' + (i + 1) + '.xml';
     parts['xl/worksheets/' + name] = body;
     types['xl/worksheets/' + name] = mime + '.worksheet+xml';
     if (rels.length) parts['xl/worksheets/_rels/' + name + '.rels'] = relationships(rels);
+    if (table) {
+      const path = `xl/tables/table${i + 1}.xml`;
+      parts[path] = table;
+      types[path] = mime + '.table+xml';
+    }
   });
   return officeFile(mime + '.sheet', parts, types, 'xl/workbook.xml');
 }

@@ -137,7 +137,8 @@
 @media (max-width: 475px) {
   .saved-item { padding: .5rem .8rem .8rem; }
   .saved-item-actions { justify-content: space-between; }
-  .saved-share-actions { justify-content: space-evenly; }
+  .saved-share-actions { justify-content: space-evenly; gap: .15rem .55rem; }
+  .saved-share-actions #copilot-saved { justify-content: center; flex-basis: 100%; }
   .saved-email input { flex-basis: 100%; }
   .saved-email button { width: 100%; }
   .saved-selection { width: 100%; justify-content: space-between; }

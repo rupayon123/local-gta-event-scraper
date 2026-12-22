@@ -10,6 +10,7 @@
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="how-to.css">
+  <script type="module" src="how-to.js"></script>
   <link rel="stylesheet" href="theme.css">
 </head>
 <body class="how-to-page">
@@ -47,7 +48,7 @@
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-5-5 5 5 5-5"/></svg>
       </a>
       <a class="how-to-overview-skill" href="#ai-agent">
-        Use with an AI agent
+        Copilot &amp; AI agents
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-5-5 5 5 5-5"/></svg>
       </a>
     </nav>
@@ -104,9 +105,33 @@
       </section>
 
       <section id="ai-agent" class="how-to-path how-to-skill" aria-labelledby="skill-heading" tabindex="-1">
-        <header>
-          <h2 id="skill-heading">Use with an AI agent</h2>
-          <p>Find GTA events by region, date, or event type without leaving your agent. Get event links and published organizer contacts so you can shortlist opportunities or draft outreach.</p>
+        <h2 id="skill-heading">Copilot &amp; AI agents</h2>
+        <section class="copilot-guide" aria-labelledby="copilot-heading">
+          <h3 id="copilot-heading">Microsoft 365 Copilot</h3>
+          <p>Turn upcoming opportunities into a shortlist and an Outlook draft. No installation needed.</p>
+          <div class="copilot-actions">
+            <button id="copilot-download" class="primary-button" type="button">Download Excel
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+            </button>
+            <button id="copilot-copy" class="secondary-button" type="button">Copy prompt</button>
+          </div>
+          <p id="copilot-status" role="status"></p>
+          <details>
+            <summary>Review or edit the prompt</summary>
+            <textarea id="copilot-prompt" rows="8" aria-label="Outreach prompt"></textarea>
+          </details>
+          <ol>
+            <li>Download the latest opportunities and copy the prompt.</li>
+            <li>Open <a href="https://copilot.cloud.microsoft/" target="_blank" rel="noopener noreferrer">Copilot Chat ↗</a> with your work account. Use <strong>+</strong> to <a href="https://support.microsoft.com/en-us/microsoft-365-copilot/add-content-to-microsoft-365-copilot-chat-prompts" target="_blank" rel="noopener noreferrer">attach the Excel file</a>, then paste the prompt.</li>
+            <li>Add your goals, region and planning window. Review the suggested contacts and email before sending.</li>
+          </ol>
+          <h4>Prefer a few events?</h4>
+          <p>In <a href="saved.html">Saved</a>, select events and choose <strong>Copy for Copilot</strong>. On mobile, expand <strong>Copy, email or use Copilot</strong> first. Paste a small list directly into chat or attach the Excel file for a longer list.</p>
+          <p class="copilot-note">Follow your workplace’s sharing rules. This site never uploads your files to Microsoft or sends drafts.</p>
+        </section>
+        <section class="agent-install" aria-labelledby="agent-heading">
+          <h3 id="agent-heading">Agent Skill</h3>
+          <p>Search by region, date and event type from Codex, Claude Code, Cursor, Grok or Google Antigravity.</p>
           <div class="how-to-skill-download">
             <a class="primary-button" href="downloads/local-gta-events.zip" download>
               Download the Agent Skill
@@ -114,34 +139,34 @@
             </a>
             <p>ZIP file · Requires Python 3.9+ and internet access</p>
           </div>
-        </header>
-        <ol class="how-to-skill-steps">
-          <li>
-            <h3>Install the skill</h3>
-            <p>Unzip the download and move the whole <code>local-gta-events</code> folder into the location for your agent. <code>~</code> means your home folder. Create the folders if they’re missing.</p>
-            <dl class="how-to-skill-paths">
-              <div>
-                <dt><a href="https://learn.chatgpt.com/docs/build-skills">Codex</a>, <a href="https://antigravity.google/docs/skills/">Google Antigravity App and CLI</a>, <a href="https://docs.grok.com/build/agents-window/skills">Grok Build and Cursor</a></dt>
-                <dd><code>~/.agents/skills/</code></dd>
-              </div>
-              <div>
-                <dt><a href="https://code.claude.com/docs/en/skills">Claude Code</a></dt>
-                <dd><code>~/.claude/skills/</code></dd>
-              </div>
-              <div>
-                <dt><a href="https://antigravity.google/docs/skills/">Google Antigravity IDE</a></dt>
-                <dd><code>~/.gemini/config/skills/</code></dd>
-              </div>
-            </dl>
-          </li>
-          <li>
-            <h3>Ask for events</h3>
-            <p>Start a new local agent session and name the skill in your request.</p>
-            <blockquote class="how-to-skill-example">
-              <p>Use local-gta-events to find exhibitor opportunities in Toronto and York over the next four weeks. Include dates, organizer contacts, and application links where available.</p>
-            </blockquote>
-          </li>
-        </ol>
+          <ol class="how-to-skill-steps">
+            <li>
+              <h4>Install the skill</h4>
+              <p>Unzip the download and move the whole <code>local-gta-events</code> folder into the location for your agent. <code>~</code> means your home folder. Create the folders if they’re missing.</p>
+              <dl class="how-to-skill-paths">
+                <div>
+                  <dt><a href="https://learn.chatgpt.com/docs/build-skills">Codex</a>, <a href="https://antigravity.google/docs/skills/">Google Antigravity App and CLI</a>, <a href="https://docs.grok.com/build/agents-window/skills">Grok Build and Cursor</a></dt>
+                  <dd><code>~/.agents/skills/</code></dd>
+                </div>
+                <div>
+                  <dt><a href="https://code.claude.com/docs/en/skills">Claude Code</a></dt>
+                  <dd><code>~/.claude/skills/</code></dd>
+                </div>
+                <div>
+                  <dt><a href="https://antigravity.google/docs/skills/">Google Antigravity IDE</a></dt>
+                  <dd><code>~/.gemini/config/skills/</code></dd>
+                </div>
+              </dl>
+            </li>
+            <li>
+              <h4>Ask for events</h4>
+              <p>Start a new local agent session and name the skill in your request.</p>
+              <blockquote class="how-to-skill-example">
+                <p>Use local-gta-events to find exhibitor opportunities in Toronto and York over the next four weeks. Include dates, organizer contacts, and application links where available.</p>
+              </blockquote>
+            </li>
+          </ol>
+        </section>
       </section>
     </div>
 

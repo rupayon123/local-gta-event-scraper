@@ -27,7 +27,19 @@ def write_opportunity_digests(root):
             json.dump(feed, output, ensure_ascii=False, separators=(",", ":"))
 
 
+def write_opportunities(public_feed, root):
+    # Keep the Office download independent of the full calendar and digest windows.
+    selected = [event for event in public_feed["events"] if event.get("opportunity")]
+    source_ids = {event.get("sourceId") or event.get("source") for event in selected}
+    sources = [source for source in public_feed.get("sources", []) if source["id"] in source_ids]
+    with (root / "opportunities.json").open("w", encoding="utf-8") as output:
+        json.dump({"updatedAt": public_feed["updatedAt"], "events": selected, "sources": sources},
+                  output, ensure_ascii=False, separators=(",", ":"))
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent / "public" / "data"
-    write_samples(json.loads((root / "events.json").read_text(encoding="utf-8")), root / "by-id")
+    public_feed = json.loads((root / "events.json").read_text(encoding="utf-8"))
+    write_samples(public_feed, root / "by-id")
+    write_opportunities(public_feed, root)
     write_opportunity_digests(root)

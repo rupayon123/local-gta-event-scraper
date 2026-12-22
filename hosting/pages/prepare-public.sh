@@ -19,3 +19,4 @@ mkdir -p "$public_dir/downloads"
 )
 
 python3 "$pages_dir/prepare-samples.py"
+python3 "$pages_dir/large-feeds.py"
