@@ -6,6 +6,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -545,6 +546,15 @@ def checked_today(details, today):
 
 def collect_with_backup(source, today, until, earlier, last_check):
     """Use an alternative published calendar only if it returns usable data."""
+    if os.environ.get("GTA_REGIONAL_READER") == "1":
+        from regional_calendar import REGIONAL_IDS
+        if source["id"] in REGIONAL_IDS:
+            regional, events, issue = collect(dict(source, _regional=True), today, until)
+            if not issue and events:
+                print(f"{source['id']}: verified {len(events)} listings on the regional reader.")
+                regional["reader"] = "regional"
+                return regional, events, None
+            print(f"{source['id']}: {issue or 'No regional records'}. Checking the publisher directly.")
     original, rows, error = collect(dict(source), today, until)
     if not error:
         return original, rows, None
@@ -632,6 +642,8 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
                                lastSuccessAt=source.get("checkedAt", timestamp))
             if not reuse(source):
                 details["eventCount"] = len(rows)
+                if source.get("reader") and not error:
+                    details["reader"] = source["reader"]
                 if source.get("backup"):
                     details["backup"] = source["backup"]
             status.append(details)

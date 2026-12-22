@@ -597,7 +597,7 @@ def _with_query(url, values):
     return urlunsplit(parts._replace(query=urlencode(query)))
 
 
-def _tribe_rows(source, window_start, window_end):
+def _tribe_rows(source, window_start, window_end, load=None):
     base = source["url"]
     for page in range(1, MAX_PAGES + 1):
         request_url = _with_query(
@@ -608,7 +608,7 @@ def _tribe_rows(source, window_start, window_end):
                 "page": page,
             },
         )
-        body, resolved = _load(request_url)
+        body, resolved = (load or _load)(request_url)
         data = json.loads(body)
         if not isinstance(data, dict) or not isinstance(data.get("events"), list):
             raise SourceError("Publisher returned an unexpected events API response")
@@ -863,7 +863,10 @@ def fetch_source(source, window_start, window_end):
     """Fetch a configured source for a half-open Toronto window of date objects."""
     kind = source["kind"]
     base = source["url"]
-    if kind in {"tribe", "tribe-json"}:
+    if source.get("_regional"):
+        from regional_calendar import regional_rows
+        rows = regional_rows(source, window_start, window_end, _load)
+    elif kind in {"tribe", "tribe-json"}:
         rows = _tribe_rows(source, window_start, window_end)
     elif kind == "jsonld":
         rows = _jsonld_rows(source)

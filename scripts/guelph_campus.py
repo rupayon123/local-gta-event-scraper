@@ -63,16 +63,19 @@ def _union_calendar(url, start, end, load):
         # The association's calendar also publishes a date-range JSON feed.
         # Both paths use the same title, local time and venue for stable saved IDs.
         body, _ = load(f'https://csaonline.ca/wp-json/csa/v1/events?from={start}&to={end}')
-        sessions = json.loads(body)
-        if not isinstance(sessions, list) or not sessions:
-            raise SourceError('No verifiable dates on the backup CSA calendar')
-        rows = []
-        for item in sessions:
-            if not isinstance(item, dict) or not all(item.get(key) for key in ('day', 'title', 'url')):
-                raise SourceError('Invalid CSA calendar response')
-            rows.extend(_union_session(item['day'], item['title'], urljoin(url, item['url']),
-                                       item.get('where'), item.get('time'), item.get('host') == 'CSA Clubs'))
-        return rows
+        return union_sessions(json.loads(body), url)
+
+
+def union_sessions(sessions, url):
+    if not isinstance(sessions, list) or not sessions:
+        raise SourceError('No verifiable dates on the backup CSA calendar')
+    rows = []
+    for item in sessions:
+        if not isinstance(item, dict) or not all(item.get(key) for key in ('day', 'title', 'url')):
+            raise SourceError('Invalid CSA calendar response')
+        rows.extend(_union_session(item['day'], item['title'], urljoin(url, item['url']),
+                                   item.get('where'), item.get('time'), item.get('host') == 'CSA Clubs'))
+    return rows
 
 
 def _fairs(source, html, url):

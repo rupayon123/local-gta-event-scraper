@@ -560,7 +560,13 @@ function renderResults() {
   }
 }
 
-function renderSources(sources) {
+function renderSources(sources, timestamp) {
+  const calendars = sources.filter(source => source.status !== 'listed');
+  const updated = calendars.filter(source => source.status === 'ok').length;
+  const day = new Date(timestamp);
+  const stamp = Number.isFinite(day.getTime()) ? ' on ' + freshnessDate.format(day) : '';
+  $('#source-coverage').textContent = updated + ' of ' + calendars.length + ' calendars updated' + stamp
+    + ' · ' + (sources.length - calendars.length) + ' organizer pages';
   const sourceList = $('#source-list');
   $('#source-count').textContent = '(' + number.format(sources.length) + ')';
   sourceList.replaceChildren();
@@ -578,6 +584,9 @@ function renderSources(sources) {
     const status = document.createElement('span');
     const details = [source.municipality || source.region];
     if (Number.isInteger(source.eventCount)) details.push(number.format(source.eventCount) + (source.eventCount === 1 ? ' event' : ' events'));
+    if (source.status === 'ok' && Number.isFinite(Date.parse(source.lastSuccessAt))) {
+      details.push('Checked ' + freshnessDate.format(new Date(source.lastSuccessAt)));
+    }
     if (source.backup) details.push('Checked via ' + source.backup);
     if (source.status === 'stale') {
       const checked = new Date(source.lastSuccessAt);
@@ -666,7 +675,7 @@ async function loadEvents() {
     }
     feed = data;
     renderFreshness(data);
-    renderSources(data.sources);
+    renderSources(data.sources, data.updatedAt || data.generatedAt);
     renderResults();
     // Clamp stale or malformed page links after the feed is available.
     const url = new URL(window.location.href);

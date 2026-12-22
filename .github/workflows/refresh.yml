@@ -6,6 +6,8 @@ on:
     # Independent recovery runs only contact publishers that still need today's check.
     - cron: '37 12 * * *'
     - cron: '41 13 * * *'
+    # Afternoon safety net after long morning outages. Healthy calendars are skipped.
+    - cron: '41 20 * * *'
   workflow_dispatch:
     inputs:
       recovery:
@@ -18,6 +20,7 @@ on:
       - '.github/workflows/refresh.yml'
       - 'config/**'
       - 'hosting/pages/**'
+      - 'hosting/regional/**'
       - 'scripts/**'
       - 'site/**'
       - '!site/data/*.json'
@@ -31,8 +34,8 @@ permissions: {}
 
 concurrency:
   group: gta-event-refresh
-  # A queued recovery must never prevent the next scheduled refresh.
-  cancel-in-progress: true
+  # Allow an active publication to finish before the next recovery reads its snapshot.
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -40,7 +43,7 @@ jobs:
     # Use a second standard hosted environment for the first recovery pass.
     # This is a hosted runner and requires no self-hosted machine or credentials.
     runs-on: >-
-      ${{ (github.event.schedule == '37 12 * * *' || inputs.recovery || github.event_name == 'push')
+      ${{ (github.event.schedule == '37 12 * * *' || inputs.recovery)
           && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
@@ -76,6 +79,7 @@ jobs:
 
       - name: Refresh event data
         env:
+          GTA_REGIONAL_READER: '1'
           RETRY_MISSED: >-
             ${{ (github.event_name == 'schedule' && github.event.schedule != '23 10 * * *') ||
                 inputs.recovery == true ||
@@ -93,6 +97,12 @@ jobs:
           else
             python scripts/link_health.py
           fi
+          # A transient publisher failure gets a second chance before publication.
+          if [ "$RETRY_MISSED" != "true" ] && ! python scripts/check_publication.py --require-all; then
+            python scripts/refresh.py --retry-missed
+            python scripts/link_health.py --budget 0
+          fi
+          python scripts/check_publication.py
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -129,3 +139,8 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN"
           bash prepare-public.sh
           npx --yes wrangler@4.177.0 pages deploy ./public --branch main --project-name local-gta-event-scraper
+
+      - name: Verify the published calendar against the hosted snapshot
+        if: vars.PUBLISH_CLOUDFLARE_PAGES == 'true'
+        run: |
+          python scripts/check_publication.py --public --require-all

@@ -1,0 +1,9 @@
+name = "local-gta-calendar-reader"
+main = "index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["global_fetch_strictly_public"]
+workers_dev = false
+preview_urls = false
+
+[placement]
+region = "gcp:northamerica-northeast2"

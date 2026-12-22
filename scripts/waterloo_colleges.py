@@ -106,18 +106,23 @@ def _month(html, base):
             continue
         time_label, title, venue = [clean_text(field, 200) for field in fields]
         link = re.search(r'href="([^"]+\.php)"', fields[1], re.I)
-        city = _city(venue)
-        # Mixed "various campuses" schedules require a private student login.
-        if not city or not link:
-            continue
-        start, end = _times(day, time_label)
-        contacts = []
-        if title.lower() == 'discover night':
-            contacts.append(dict(name='Conestoga Tours', role='Discover Night inquiries',
-                                 email='tours@conestogac.on.ca',
-                                 url='https://www.conestogac.on.ca/visit-us/open-house-events#discover-night'))
-        yield dict(title=title, start=start, end=end, venue=venue, municipality=city, contacts=contacts,
-                   url=urljoin(base, link[1]), audiences=STUDENTS if 'orientation' in title.lower() else [])
+        if link:
+            yield from college_event(day, time_label, title, venue, urljoin(base, link[1]))
+
+
+def college_event(day, time_label, title, venue, url):
+    city = _city(venue)
+    # Mixed "various campuses" schedules require a private student login.
+    if not city:
+        return
+    start, end = _times(day, time_label)
+    contacts = []
+    if title.lower() == 'discover night':
+        contacts.append(dict(name='Conestoga Tours', role='Discover Night inquiries',
+                             email='tours@conestogac.on.ca',
+                             url='https://www.conestogac.on.ca/visit-us/open-house-events#discover-night'))
+    yield dict(title=title, start=start, end=end, venue=venue, municipality=city, contacts=contacts,
+               url=url, audiences=STUDENTS if 'orientation' in title.lower() else [])
 
 
 def _college_page(url, load):
