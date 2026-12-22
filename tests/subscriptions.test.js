@@ -167,7 +167,7 @@ test('availability, confirmation, scanner-safe GET, sign-up cooldown and one-cli
   const {env, sqlite} = environment(t);
   const mail = mockResend(t);
   const available = await handleSubscriptionRequest(new Request(endpoint), env);
-  assert.deepEqual(await available.json(), {enabled: true});
+  assert.deepEqual(await available.json(), {enabled: true, capacity: {limit: 65, remaining: 65, full: false}});
   const unavailable = await handleSubscriptionRequest(new Request(endpoint), {...env, MAIL_FROM: ''});
   assert.deepEqual(await unavailable.json(), {enabled: false});
   const alias = await handleSubscriptionRequest(new Request('https://alias.example.net/api/subscriptions'), env);
@@ -692,7 +692,7 @@ test('allows exact public site origin, filters opportunities, and preserves Page
   t.mock.method(Date, 'now', () => now);
 
   const get = await handleSubscriptionRequest(new Request(endpoint, {headers: {Origin: publicOrigin}}), env);
-  assert.deepEqual(await get.json(), {enabled: true});
+  assert.deepEqual(await get.json(), {enabled: true, capacity: {limit: 65, remaining: 65, full: false}});
   assert.equal(get.headers.get('Access-Control-Allow-Origin'), publicOrigin);
   const preflight = (caller) => handleSubscriptionRequest(new Request(endpoint, {
     method: 'OPTIONS', headers: {
@@ -762,7 +762,7 @@ test('Brevo uses the generic sender and delivers an event brief with Toronto lea
   const runAt = Date.parse('2026-12-22T02:00:00Z');
   t.mock.method(Date, 'now', () => runAt);
   const availability = await handleSubscriptionRequest(new Request(endpoint), env);
-  assert.deepEqual(await availability.json(), {enabled: true});
+  assert.deepEqual(await availability.json(), {enabled: true, capacity: {limit: 65, remaining: 65, full: false}});
   const registered = await signup(env, {dateRange: 'week', minLeadDays: 3, opportunityType: 'holiday-markets'});
   assert.equal(registered.status, 202);
   assert.deepEqual(sent[0].sender, {name: 'Local GTA Event Scraper', email: 'project-alerts@example.net'});
@@ -851,4 +851,55 @@ test('participation choices narrow a topic and social filter across alerts indep
   assert.deepEqual(params.getAll('type'), ['exhibit', 'sponsor']);
   assert.equal(params.get('social'), '1');
   assert.equal(params.get('focus'), 'accessibility');
+});
+
+test('last spot is atomic, pending links can retry and existing settings still work at capacity', async (t) => {
+  const {env, sqlite} = environment(t);
+  const outbound = mockResend(t);
+  const add = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  for (let i = 0; i < 64; i++) add.run(crypto.randomUUID(), `sub${i}@example.net`, '{}', Date.now());
+  const query = async () => {
+    const response = await handleSubscriptionRequest(new Request(endpoint), env);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    return response.json();
+  };
+  const signupAs = async (email) => {
+    const pending = [];
+    const response = await worker.fetch(new Request(endpoint, {
+      method: 'POST', headers: {'Content-Type': 'application/json', Origin: origin, 'CF-Connecting-IP': '192.0.2.1'},
+      body: JSON.stringify({email, filters: {cadence: 'weekly'}}),
+    }), env, {waitUntil: job => pending.push(job)});
+    assert.equal(response.status, 202);
+    await Promise.all(pending);
+    return response.json();
+  };
+  const confirm = i => buttonPost(`${endpoint}/confirm`, outbound[i].data.text.match(/confirm\?token=([a-f0-9]+)/)[1], env);
+  await signupAs('first@example.net');
+  await signupAs('second@example.net');
+  assert.deepEqual((await query()).capacity, {limit: 65, remaining: 1, full: false});
+  assert.equal((await confirm(0)).status, 200);
+  assert.deepEqual(await query(), {enabled: true, capacity: {limit: 65, remaining: 0, full: true}});
+  const blocked = await confirm(1);
+  assert.equal(blocked.status, 429);
+  assert.match(await blocked.text(), /how-to#ai-agent/);
+  const fullResponse = await signupAs('third@example.net');
+  assert.equal(outbound.length, 2);
+  assert.deepEqual(await signupAs('sub0@example.net'), fullResponse);
+  assert.equal(outbound.length, 3);
+  assert.equal((await confirm(2)).status, 200);
+  const settings = sqlite.prepare('SELECT filters_json FROM subscriptions WHERE email=?').get('sub0@example.net');
+  assert.equal(JSON.parse(settings.filters_json).cadence, 'weekly');
+  sqlite.prepare('DELETE FROM subscriptions WHERE email=?').run('sub1@example.net');
+  assert.equal((await query()).capacity.remaining, 1);
+  assert.equal((await confirm(1)).status, 200);
+  assert.equal((await confirm(1)).status, 400);
+  assert.equal((await query()).capacity.remaining, 0);
+});
+
+test('availability cannot advertise free spots when the database is down', async (t) => {
+  const {env} = environment(t);
+  env.SUBSCRIPTIONS.prepare = () => { throw new Error('database offline'); };
+  const availability = await handleSubscriptionRequest(new Request(endpoint), env);
+  assert.equal(availability.status, 503);
+  assert.deepEqual(await availability.json(), {enabled: false, capacity: null});
 });

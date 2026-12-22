@@ -136,7 +136,7 @@ def _load(url, json_data=None, *, allowed_hosts=None):
                 raise SourceError(f"Publisher returned HTTP {exc.code}") from exc
         except (OSError, URLError) as exc:
             if attempt + 1 == attempts:
-                raise SourceError("Publisher request failed") from exc
+                raise SourceError(f"Publisher request failed ({type(getattr(exc, 'reason', exc)).__name__})") from exc
         time.sleep(1)
 
 
@@ -870,6 +870,9 @@ def fetch_source(source, window_start, window_end):
     elif kind == "guelph-campus":
         from guelph_campus import guelph_rows
         rows = guelph_rows(source, window_start, window_end, _load)
+    elif kind in {"terra-cotta-mygta", "halton-monthly"}:
+        from conservation_backup import conservation_rows
+        rows = conservation_rows(source, window_start, window_end, _load)
     elif kind == "halton-calendar":
         from halton_calendar import halton_rows
         rows = halton_rows(source, window_start, window_end, _load)

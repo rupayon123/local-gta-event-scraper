@@ -92,7 +92,7 @@ The hosted site caps active subscriptions at 65. It reserves up to 25 confirmati
 
    For Brevo, use `MAIL_PROVIDER = "brevo"` with a verified sender and `BREVO_API_KEY`. For Resend, use `MAIL_PROVIDER = "resend"`, set `MAIL_FROM` to the verified sender, and store `RESEND_API_KEY` instead.
 
-5. Verify `GET /api/subscriptions` returns `{"enabled":true}` on the configured Worker. Use an inbox you control to confirm, receive a matching digest, and unsubscribe. The Worker starts at 14:43 UTC. Three additional hourly invocations finish batches or retry incomplete sends, using the same delivery keys. Each invocation sends up to 24 AgentMail digests. Keep the public fetch compatibility flag enabled so the Worker can read the Pages snapshots. Subscriber details stay in D1 and never enter public event data.
+5. Verify `GET /api/subscriptions` returns `enabled: true` and the live aggregate `capacity` (limit, remaining and full) on the configured Worker. Use an inbox you control to confirm, receive a matching digest, and unsubscribe. The Worker starts at 14:43 UTC. Three additional hourly invocations finish batches or retry incomplete sends, using the same delivery keys. Each invocation sends up to 24 AgentMail digests. Keep the public fetch compatibility flag enabled so the Worker can read the Pages snapshots. Subscriber details stay in D1 and never enter public event data.
 
 
 ## Public contacts

@@ -545,25 +545,29 @@ def checked_today(details, today):
 
 def collect_with_backup(source, today, until, earlier, last_check):
     """Use an alternative published calendar only if it returns usable data."""
-    original, rows, error = collect(source, today, until)
+    original, rows, error = collect(dict(source), today, until)
     if not error:
         return original, rows, None
+    alternatives = []
     if source["id"] == "credit-valley-terra-cotta":
-        alternate = dict(source, kind="jsonld", name="Terra Cotta Conservation Area · In The Hills",
-                         url="https://www.inthehills.ca/venue/terra-cotta-conservation-area/",
-                         pageUrl="https://www.inthehills.ca/venue/terra-cotta-conservation-area/",
-                         backup="In The Hills venue calendar")
+        venue = "https://www.inthehills.ca/venue/terra-cotta-conservation-area/"
+        alternatives.append(dict(source, kind="jsonld", name="Terra Cotta Conservation Area · In The Hills",
+                                 url=venue, pageUrl=venue, backup="In The Hills venue calendar"))
+        alternatives.append(dict(source, kind="terra-cotta-mygta", _previous=earlier,
+                                 backup="myGTA · Terra Cotta listings"))
+    elif source["id"] == "conservation-halton":
+        alternatives.append(dict(source, kind="halton-monthly", backup="Conservation Halton monthly calendar"))
     elif source["id"] == "halton-region":
-        alternate = dict(source, kind="halton-calendar", url="https://www.halton.ca/googlesitemap.xml",
-                         _previous=earlier, _previousAt=last_check.get("lastSuccessAt"),
-                         backup="Halton Region event pages")
-    else:
-        return original, rows, error
-    alternate, events, second_error = collect(alternate, today, until)
-    if second_error or not events:
-        return original, rows, f"{error}. Alternate feed: {second_error or 'no verifiable events'}"
-    print(f"{source['id']}: {error}. Recovered {len(events)} listings via {alternate['backup']}.")
-    return alternate, events, None
+        alternatives.append(dict(source, kind="halton-calendar", url="https://www.halton.ca/googlesitemap.xml",
+                                 _previous=earlier, _previousAt=last_check.get("lastSuccessAt"),
+                                 backup="Halton Region event pages"))
+    for alternate in alternatives:
+        verified, events, second_error = collect(alternate, today, until)
+        if not second_error and events:
+            print(f"{source['id']}: {error}. Recovered {len(events)} listings via {alternate['backup']}.")
+            return verified, events, None
+        error += f". {alternate['backup']}: {second_error or 'no verifiable events'}"
+    return original, rows, error
 
 
 def refresh(registry, output, digest_output, now, window_days, retry_missed=False, directory=None):
@@ -634,7 +638,7 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
             for event in rows:
                 key = event_key(event)
                 prior = old_ids.get(event["id"]) or old_keys.get(key)
-                if prior and source["id"] in {"credit-valley-terra-cotta", "halton-region"} and prior["sourceId"] == source["id"]:
+                if prior and source["id"] in {"credit-valley-terra-cotta", "halton-region", "conservation-halton", "uog-csa"} and prior["sourceId"] == source["id"]:
                     event["id"] = prior["id"]
                 event["discoveredAt"] = prior.get("discoveredAt") if prior else could_be_new
                 winner = chosen.get(key)

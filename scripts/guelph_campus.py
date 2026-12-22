@@ -129,7 +129,13 @@ def guelph_rows(source, window_start, window_end, load):
     if source['id'] == 'uog-events':
         return _campus(source, window_start, window_end)
     if source['id'] == 'uog-csa':
-        return _union_calendar(source['url'], window_start, window_end, load)
+        try:
+            return _union_calendar(source['url'], window_start, window_end, load)
+        except (SourceError, ValueError):
+            from guelph_groups import csa_backup_rows
+            rows = csa_backup_rows(window_start, window_end, load)
+            source['backup'] = 'University of Guelph GryphLife · CSA and Clubs Office'
+            return rows
     body, url = load(source['url'])
     html = body.decode('utf-8', errors='replace')
     return _fairs(source, html, url)

@@ -36,6 +36,22 @@ def _event_dates(start, end, all_day):
     return start, end
 
 
+def _region_contacts(item):
+    """Use only the published contact field on the regional event."""
+    email = item.get("contactEmail")
+    if not isinstance(email, str):
+        return []
+    email = email.strip()
+    if not re.fullmatch(r"[\w.+-]+@halton\.ca", email, re.I | re.ASCII):
+        return []
+    name = {
+        "accesshalton@halton.ca": "Access Halton",
+        "clerks@halton.ca": "Halton Regional Clerk",
+        "smallbusiness@halton.ca": "Halton Region Small Business Centre",
+    }.get(email.casefold(), "Halton Region")
+    return [{"name": name, "role": "Event contact", "email": email, "url": item.get("pageURL")}]
+
+
 def _region_row(item):
     start, end = _event_dates(item.get("startDate"), item.get("endDate"), item.get("eventAllDay"))
     return {
@@ -50,6 +66,7 @@ def _region_row(item):
         "description": item.get("summary"),
         "price": _listed_price(item.get("price")),
         "status": item.get("status"),
+        "contacts": _region_contacts(item),
     }
 
 

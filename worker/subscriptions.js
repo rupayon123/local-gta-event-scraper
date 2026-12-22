@@ -309,7 +309,13 @@ function senderFooter(env) {
   return `${BRAND}\n${publicSiteUrl(env)?.href || ''}${env.MAIL_CONTACT ? `\n${env.MAIL_CONTACT}` : ''}`;
 }
 
-async function requestSubscription(request, env, isTest) {
+async function alertCapacity(db) {
+  const {active} = await db.prepare('SELECT count(*) AS active FROM subscriptions').first();
+  const remaining = Math.max(0, MAX_SUBSCRIBERS - active);
+  return {limit: MAX_SUBSCRIBERS, remaining, full: remaining === 0};
+}
+
+async function requestSubscription(request, env, isTest, ctx) {
   if (!emailAlertsEnabled(env)) return json({error: 'Email alerts are currently unavailable.'}, 503);
   const origin = getSiteOrigin(env);
   if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
@@ -345,13 +351,30 @@ async function requestSubscription(request, env, isTest) {
   const db = env.SUBSCRIPTIONS;
   const now = Date.now();
   const hour = Math.floor(now / HOUR);
-  const utcDay = Math.floor(now / DAY);
   // The keyed, hourly bucket avoids storing IP addresses and expires after each window.
   const ip = request.headers.get('CF-Connecting-IP') || 'missing';
   const ipBucket = await sign(await signingKey(env), `rate/${hour}/${ip}`);
   if (!await consumeQuota(db, ipBucket, 4, (hour + 1) * HOUR)) return accepted();
   const addressBucket = await sign(await signingKey(env), `address/${hour}/${email}`);
   if (!await consumeQuota(db, addressBucket, 1, (hour + 1) * HOUR)) return accepted();
+  // Pending links reserve no spot. The atomic check at confirmation remains authoritative.
+  if ((await alertCapacity(db)).full) {
+    // The response and its timing must not reveal whether this address is subscribed.
+    const update = async () => {
+      if (await db.prepare('SELECT 1 FROM subscriptions WHERE email = ?').bind(email).first()) {
+        await sendConfirmation(env, origin, email, filters, now, accepted);
+      }
+    };
+    if (ctx?.waitUntil) ctx.waitUntil(update().catch(() => console.warn('Preference update unavailable')));
+    else await update();
+    return accepted();
+  }
+  return sendConfirmation(env, origin, email, filters, now, accepted);
+}
+
+async function sendConfirmation(env, origin, email, filters, now, accepted) {
+  const db = env.SUBSCRIPTIONS;
+  const utcDay = Math.floor(now / DAY);
   if (!await consumeQuota(db, `confirm/${utcDay}`, MAX_CONFIRMATIONS, (utcDay + 1) * DAY)) {
     return json({error: 'Today’s confirmation email limit has been reached. Try again tomorrow.'}, 429);
   }
@@ -505,9 +528,11 @@ async function confirmSubscription(request, env, token) {
   const pending = await db.prepare('SELECT 1 FROM pending_subscriptions WHERE token_hash = ? AND expires_at > ?')
     .bind(tokenHash, now).first();
   if (pending) {
-    return page(env, 'Email alerts are at capacity', 'You can still browse upcoming events and try confirming again later.', {
-      status: 429,
-    });
+    const guide = new URL('how-to#ai-agent', publicSiteUrl(env));
+    return page(env, 'The email list is full',
+      `All ${MAX_SUBSCRIBERS} free spots are taken. You can retry this link within 24 hours of requesting it. `
+      + `In the meantime, <a href="${escapeHtml(guide.href)}">use the AI agent guide</a> to find matching events without subscribing.`,
+      {status: 429});
   }
   return invalidLink(env);
 }
@@ -529,7 +554,7 @@ async function unsubscribe(request, env, token, oneClick) {
   return page(env, 'You’re unsubscribed', 'Your event alerts have stopped. You can subscribe again on the event site.');
 }
 
-async function handleSignup(request, url, env) {
+async function handleSignup(request, url, env, ctx) {
   const isTest = url.pathname === `${ROOT}/test`;
   const workerOrigin = getSiteOrigin(env);
   const caller = request.headers.get('Origin');
@@ -554,11 +579,16 @@ async function handleSignup(request, url, env) {
 
   let response;
   if (request.method === 'GET' && !isTest) {
-    response = json({enabled: canonical && (!caller || allowedOrigin) && emailAlertsEnabled(env)});
+    const enabled = canonical && (!caller || allowedOrigin) && emailAlertsEnabled(env);
+    try {
+      response = json(enabled ? {enabled, capacity: await alertCapacity(env.SUBSCRIPTIONS)} : {enabled});
+    } catch {
+      response = json({enabled: false, capacity: null}, 503);
+    }
   } else if (request.method === 'POST') {
     if (!allowedOrigin) return json({error: 'Open the event site to subscribe.'}, 403);
     try {
-      response = await requestSubscription(request, env, isTest);
+      response = await requestSubscription(request, env, isTest, ctx);
     } catch (error) {
       // Classify the error without logging any user input, credentials or URLs.
       const issue = ['Event listings are unavailable.', 'Event listings need refreshing.'].includes(error.message)
@@ -574,10 +604,10 @@ async function handleSignup(request, url, env) {
   return response;
 }
 
-export async function handleSubscriptionRequest(request, env) {
+export async function handleSubscriptionRequest(request, env, ctx) {
   const url = new URL(request.url);
   if (url.pathname !== ROOT && !url.pathname.startsWith(`${ROOT}/`)) return null;
-  if (url.pathname === ROOT || url.pathname === `${ROOT}/test`) return handleSignup(request, url, env);
+  if (url.pathname === ROOT || url.pathname === `${ROOT}/test`) return handleSignup(request, url, env, ctx);
   if (url.pathname === `${ROOT}/privacy` && request.method === 'GET') {
     const provider = mailProvider(env) === 'agentmail' ? 'AgentMail' : mailProvider(env) === 'brevo' ? 'Brevo' : 'Resend';
     return page(env, 'Email alert privacy', `We use your email address and event filters to deliver the alerts you confirm. ${provider} delivers the messages. Unsubscribe in any update to remove your subscription.`);

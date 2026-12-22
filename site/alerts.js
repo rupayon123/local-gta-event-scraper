@@ -21,6 +21,9 @@ const opportunityType = fields.namedItem('type');
 const syncOpportunityTypes = enhanceOpportunityTypes(opportunityType);
 const submit = document.querySelector('#subscribe-button');
 const status = document.querySelector('#subscription-status');
+const capacityCount = document.querySelector('#capacity-count');
+const capacityHelp = document.querySelector('#capacity-help span');
+const alternatives = document.querySelector('#alert-alternatives');
 const retry = document.querySelector('#subscription-retry');
 const privacy = document.querySelector('#subscription-privacy');
 const sendTest = document.querySelector('#send-test-email');
@@ -82,27 +85,50 @@ function report(message, state = '') {
   status.dataset.state = state;
 }
 
+function showCapacity(capacity) {
+  const { limit, remaining } = capacity ?? {};
+  if (!Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(remaining)
+      || remaining < 0 || remaining > limit) return;
+  const full = capacity.full === true || remaining === 0;
+  capacityCount.parentElement.dataset.full = String(full);
+  capacityCount.textContent = full ? `List full · ${limit} subscribers`
+    : `${remaining} of ${limit} spots open`;
+  document.querySelector('#alert-intro').hidden = full;
+  alternatives.hidden = !full;
+  document.querySelector('#subscribe-label').textContent = full ? 'Subscribed email address' : 'Email address';
+  submit.textContent = full ? 'Send update link' : 'Send confirmation link';
+  capacityHelp.textContent = full
+    ? 'The list is full. Existing subscribers can still change settings and send tests.'
+    : `We limit alerts to ${limit} confirmed subscribers to keep delivery free.`;
+}
+
+async function readAvailability() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6500);
+  try {
+    const response = await fetch(endpoint, {cache: 'no-store', redirect: 'error', signal: controller.signal});
+    const result = response.ok && await response.json();
+    if (result?.enabled === true || result?.available === true) {
+      showCapacity(result.capacity);
+      return true;
+    }
+  } catch {
+    // A failed background refresh must leave confirmation feedback intact.
+  } finally {
+    clearTimeout(timeout);
+  }
+  return false;
+}
+
 async function checkAvailability() {
   const wasFocused = document.activeElement === retry;
   retry.disabled = true;
   report('Checking email alert availability…');
-  let available = false;
+  let available = await readAvailability();
   // Only retry the read-only health check, never a subscription or test send.
-  for (let attempt = 0; attempt < 2 && !available; attempt++) {
-    if (attempt) await new Promise((resolve) => setTimeout(resolve, 650));
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6500);
-    try {
-      const response = await fetch(endpoint, {cache: 'no-store', redirect: 'error', signal: controller.signal});
-      if (response.ok) {
-        const result = await response.json();
-        available = result?.enabled === true || result?.available === true;
-      }
-    } catch {
-      // The form stays disabled until the service responds with availability.
-    } finally {
-      clearTimeout(timeout);
-    }
+  if (!available) {
+    await new Promise((resolve) => setTimeout(resolve, 650));
+    available = await readAvailability();
   }
   email.disabled = !available;
   submit.disabled = sendTest.disabled = !available;
@@ -165,6 +191,7 @@ async function subscribe(event) {
       redirect: 'error',
     });
     const result = await response.json().catch(() => null);
+    if (!test) void readAvailability();
     if (response.ok && result?.ok === true) {
       if (!test) email.value = '';
       report(result.message || (test ? 'Test requested for a confirmed address.' : 'Check your inbox for a link to confirm your email.'), 'success');
@@ -348,4 +375,7 @@ sendTest.addEventListener('click', subscribe);
 retry.addEventListener('click', checkAvailability);
 previewButton.addEventListener('click', openPreview);
 preview.addEventListener('close', () => previewButton.focus({ preventScroll: true }));
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) checkAvailability();
+});
 checkAvailability();

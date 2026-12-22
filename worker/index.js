@@ -41,8 +41,8 @@ async function fetchDigest(env, filename, scheduledTime) {
 }
 
 export default {
-  async fetch(request, env) {
-    const response = await handleSubscriptionRequest(request, env);
+  async fetch(request, env, ctx) {
+    const response = await handleSubscriptionRequest(request, env, ctx);
     return response ?? env.ASSETS.fetch(request);
   },
 

@@ -131,7 +131,7 @@ def _college_page(url, load):
         try:
             return load(urljoin(url, 'index.php'))
         except SourceError as retry:
-            reason = type(retry.__cause__).__name__ if retry.__cause__ else str(retry)
+            reason = type(getattr(retry.__cause__, 'reason', retry.__cause__)).__name__ if retry.__cause__ else str(retry)
             raise SourceError(f'Conestoga calendar {urlsplit(url).path} unavailable ({reason})') from retry
 
 
