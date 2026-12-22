@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta
 import json
 import re
+from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit
 
 from event_sources import clean_text, SourceError, TORONTO
@@ -119,6 +120,21 @@ def _month(html, base):
                    url=urljoin(base, link[1]), audiences=STUDENTS if 'orientation' in title.lower() else [])
 
 
+def _college_page(url, load):
+    # The event index and each archive publish the same HTML at index.php.
+    # Retry transport failures only, without retrying HTTP refusals.
+    try:
+        return load(url)
+    except SourceError as exc:
+        if not isinstance(exc.__cause__, OSError) or isinstance(exc.__cause__, HTTPError):
+            raise
+        try:
+            return load(urljoin(url, 'index.php'))
+        except SourceError as retry:
+            reason = type(retry.__cause__).__name__ if retry.__cause__ else str(retry)
+            raise SourceError(f'Conestoga calendar {urlsplit(url).path} unavailable ({reason})') from retry
+
+
 def _college(body, base, start, end, load):
     links = set(re.findall(r'href="(https://blogs1\.conestogac\.on\.ca/events/\d{4}/\d\d/)"',
                            body.decode('utf-8', 'replace')))
@@ -128,7 +144,7 @@ def _college(body, base, start, end, load):
     while month < end:
         url = f"{base.rstrip('/')}/{month:%Y/%m}/"
         if url in links:
-            page, resolved = load(url)
+            page, resolved = _college_page(url, load)
             yield from _month(page.decode('utf-8', 'replace'), resolved)
         month = (month + timedelta(days=32)).replace(day=1)
 
@@ -168,12 +184,14 @@ def _student_union(body, base):
 
 
 def waterloo_college_rows(source, window_start, window_end, load):
+    if source['url'] == 'https://blogs1.conestogac.on.ca/events/':
+        body, _ = _college_page(source['url'], load)
+        yield from _college(body, source['url'], window_start, window_end, load)
+        return
     body, base = load(source['url'])
     host = urlsplit(base).hostname
     if host == 'events.wlu.ca':
         yield from _laurier(body)
-    elif host == 'blogs1.conestogac.on.ca':
-        yield from _college(body, base, window_start, window_end, load)
     elif host == 'www.conestogastudents.com':
         yield from _student_union(body, base)
     else:

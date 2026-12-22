@@ -58,6 +58,24 @@ class RecoveryTests(unittest.TestCase):
                 refresh(sources, out, digest, NOW + timedelta(days=1), 90, retry_missed=True)
                 self.assertEqual(calls.call_count, 3)
 
+    def test_retry_without_any_new_success_preserves_publication_time(self):
+        sources = [dict(SRC, id=name) for name in ("working", "unreachable")]
+        with TemporaryDirectory() as folder:
+            out = Path(folder) / "public.json"
+            digest = Path(folder) / "digest.json"
+
+            def partial(source, *_):
+                if source["id"] == "unreachable":
+                    raise OSError("temporary failure")
+                return [ROW]
+
+            with patch("refresh.fetch_source", side_effect=partial):
+                first = refresh(sources, out, digest, NOW, 90)
+                snapshots = {p: p.read_bytes() for p in Path(folder).glob("*.json")}
+                retry = refresh(sources, out, digest, NOW + timedelta(hours=2), 90, retry_missed=True)
+                self.assertEqual(first, retry)
+                self.assertEqual(snapshots, {p: p.read_bytes() for p in Path(folder).glob("*.json")})
+
     def test_last_success_uses_toronto_date(self):
         tag = dict(lastSuccessAt="2027-01-08T03:00:00+00:00", status="ok")
         self.assertFalse(checked_today(tag, NOW.date()))

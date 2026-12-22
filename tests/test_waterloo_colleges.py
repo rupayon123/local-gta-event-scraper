@@ -72,3 +72,26 @@ class WaterlooCollegeTests(unittest.TestCase):
         self.assertEqual(row['municipality'], 'Milton')
         self.assertEqual(row['start'].hour, 11)
         self.assertEqual(row['end'].hour, 12)
+
+    def test_conestoga_recovers_index_and_month_on_transport_failure(self):
+        base = 'https://blogs1.conestogac.on.ca/events/'
+        month = base + '2027/01/'
+        pages = {base+'index.php': f'<a href="{month}">January</a>',
+                 month+'index.php': '<tr><th>January 5, 2027</th></tr><tr><td>9:30 a.m.</td>'
+                     '<td><a href="session.php">Information Session</a></td><td>Kitchener</td></tr>'}
+        def load(url):
+            if url.endswith('/'):
+                raise SourceError('Publisher request failed') from TimeoutError()
+            return pages[url].encode(), url
+        row, = waterloo_college_rows({'url': base}, date(2027, 1, 1), date(2027, 2, 1), load)
+        self.assertEqual(row['url'], month+'session.php')
+        self.assertEqual(row['start'].isoformat(), '2027-01-05T09:30:00-05:00')
+
+    def test_conestoga_keeps_previous_data_on_month_failure(self):
+        base = 'https://blogs1.conestogac.on.ca/events/'
+        def load(url):
+            if url == base:
+                return f'<a href="{base}2027/01/">January</a>'.encode(), url
+            raise SourceError('Publisher request failed') from TimeoutError()
+        with self.assertRaisesRegex(SourceError, '2027/01/ unavailable .*TimeoutError'):
+            list(waterloo_college_rows({'url': base}, date(2027, 1, 1), date(2027, 2, 1), load))

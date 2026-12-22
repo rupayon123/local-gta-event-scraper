@@ -1,5 +1,6 @@
 """Public U of G, employer and Central Student Association calendars."""
 from datetime import date, datetime, timedelta
+import json
 import re
 from urllib.parse import urljoin, urlsplit
 
@@ -23,6 +24,23 @@ def _campus(source, start, end):
         yield row
 
 
+def _union_session(day, title, url, venue, clock, clubs):
+    venue = clean_text(venue, 160)
+    if not re.search(r'\b(?:Guelph|University Cent(?:re|er)|Gryphon|the Bullring)\b', venue, re.I):
+        return
+    row = dict(title=clean_text(title, 160), url=url, venue=venue, start=date.fromisoformat(day))
+    times = re.findall(r'\b(\d{1,2})(?::(\d\d))?\s*([AP])M\b', clean_text(clock, 90), re.I)
+    for key, (hour, minute, ap) in zip(('start', 'end'), times):
+        hours = int(hour) % 12 + (12 if ap.lower() == 'p' else 0)
+        row[key] = datetime.fromisoformat(day).replace(hour=hours, minute=int(minute or 0), tzinfo=TORONTO)
+    if row.get('end') and row['end'] < row['start']:
+        row['end'] += timedelta(days=1)
+    if clubs:
+        row['contacts'] = [dict(name='CSA Clubs', role='Club inquiries', email='csaclubs@uoguelph.ca',
+                                url='https://csaonline.ca/services/csa-clubs/')]
+    yield row
+
+
 def _union(html, url):
     cards = re.findall(r'<li\b[^>]*class="csa-ev-item"[^>]*data-day="(\d{4}-\d\d-\d\d)"[^>]*>(.*?)</li>', html, re.S)
     if not cards and 'Nothing coming up' not in html:
@@ -33,20 +51,28 @@ def _union(html, url):
         clock = re.search(r'class="csa-ev-time">(.*?)</span>', card, re.S)
         if not link or not location:
             continue
-        venue = clean_text(location[1], 160)
-        if not re.search(r'\b(?:Guelph|University Cent(?:re|er)|Gryphon|the Bullring)\b', venue, re.I):
-            continue
-        row = dict(title=clean_text(link[2], 160), url=urljoin(url, link[1]), venue=venue, start=date.fromisoformat(day))
-        times = re.findall(r'\b(\d{1,2})(?::(\d\d))?\s*([AP])M\b', clean_text(clock[1], 90) if clock else '', re.I)
-        for key, (hour, minute, ap) in zip(('start', 'end'), times):
-            hours = int(hour) % 12 + (12 if ap.lower() == 'p' else 0)
-            row[key] = datetime.fromisoformat(day).replace(hour=hours, minute=int(minute or 0), tzinfo=TORONTO)
-        if row.get('end') and row['end'] < row['start']:
-            row['end'] += timedelta(days=1)
-        if 'CSA Clubs' in card:
-            row['contacts'] = [dict(name='CSA Clubs', role='Club inquiries', email='csaclubs@uoguelph.ca',
-                                    url='https://csaonline.ca/services/csa-clubs/')]
-        yield row
+        yield from _union_session(day, link[2], urljoin(url, link[1]), location[1],
+                                  clock[1] if clock else '', 'CSA Clubs' in card)
+
+
+def _union_calendar(url, start, end, load):
+    try:
+        body, resolved = load(url)
+        return list(_union(body.decode('utf-8', errors='replace'), resolved))
+    except (SourceError, ValueError):
+        # The association's calendar also publishes a date-range JSON feed.
+        # Both paths use the same title, local time and venue for stable saved IDs.
+        body, _ = load(f'https://csaonline.ca/wp-json/csa/v1/events?from={start}&to={end}')
+        sessions = json.loads(body)
+        if not isinstance(sessions, list) or not sessions:
+            raise SourceError('No verifiable dates on the backup CSA calendar')
+        rows = []
+        for item in sessions:
+            if not isinstance(item, dict) or not all(item.get(key) for key in ('day', 'title', 'url')):
+                raise SourceError('Invalid CSA calendar response')
+            rows.extend(_union_session(item['day'], item['title'], urljoin(url, item['url']),
+                                       item.get('where'), item.get('time'), item.get('host') == 'CSA Clubs'))
+        return rows
 
 
 def _fairs(source, html, url):
@@ -89,8 +115,8 @@ def _fairs(source, html, url):
 def guelph_rows(source, window_start, window_end, load):
     if source['id'] == 'uog-events':
         return _campus(source, window_start, window_end)
+    if source['id'] == 'uog-csa':
+        return _union_calendar(source['url'], window_start, window_end, load)
     body, url = load(source['url'])
     html = body.decode('utf-8', errors='replace')
-    if source['id'] == 'uog-csa':
-        return _union(html, url)
     return _fairs(source, html, url)

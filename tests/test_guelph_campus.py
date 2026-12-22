@@ -1,4 +1,5 @@
 from datetime import date
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -6,6 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from guelph_campus import guelph_rows
+from event_sources import SourceError
 
 
 class GuelphCalendarTests(unittest.TestCase):
@@ -43,6 +45,27 @@ class GuelphCalendarTests(unittest.TestCase):
         self.assertEqual(rows[0]["start"].isoformat(), '2027-01-13T11:30:00-05:00')
         self.assertEqual(rows[1]['start'], date(2027, 1, 14))
         self.assertEqual(rows[0]['opportunity']['actionUrl'], 'https://www.uoguelph.ca/job-fair')
+
+    def test_club_calendar_api_retains_dates_contact_and_venue_after_archive_failure(self):
+        source = dict(id='uog-csa', url='https://csaonline.ca/events/')
+        event = dict(title='Clubs Days', url='/events/clubs-days/', where='University Center Courtyard',
+                     time='10 AM – 4 PM', day='2027-01-18', host='CSA Clubs', id=7301)
+        def load(url):
+            if url == source['url']:
+                raise SourceError('Publisher returned HTTP 403')
+            self.assertEqual(url, 'https://csaonline.ca/wp-json/csa/v1/events?from=2026-12-22&to=2027-12-22')
+            return json.dumps([event, dict(event, where='Virtual')]).encode(), url
+        row, = guelph_rows(source, date(2026, 12, 22), date(2027, 12, 22), load)
+        self.assertEqual(row['venue'], event['where'])
+        self.assertEqual(row['url'], 'https://csaonline.ca/events/clubs-days/')
+        self.assertEqual(row['start'].isoformat(), '2027-01-18T10:00:00-05:00')
+        self.assertEqual(row['end'].hour, 16)
+        self.assertEqual(row['contacts'][0]['email'], 'csaclubs@uoguelph.ca')
+        self.assertNotIn('externalId', row)
+
+    def test_failed_club_archive_and_empty_feed_do_not_overwrite_last_success(self):
+        with self.assertRaises(SourceError):
+            self.rows('uog-csa', '[]')
 
     def test_main_calendar_rejects_offsite_online_and_missing_city(self):
         programs = [

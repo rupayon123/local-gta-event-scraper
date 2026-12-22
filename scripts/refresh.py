@@ -566,6 +566,7 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
     if calendars and all(reuse(s) for s in calendars):
         print("All calendars already checked successfully today. No work required.")
         return previous
+    refreshed = 0
     chosen = {}
     status = []
     with ThreadPoolExecutor(max_workers=8) as executor:
@@ -591,6 +592,8 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
                 if "lastSuccessAt" in old:
                     details["lastSuccessAt"] = old["lastSuccessAt"]
             else:
+                if source.get("kind") != "curated":
+                    refreshed += 1
                 details.update(status="listed" if source.get("kind") == "curated" else "ok",
                                lastSuccessAt=source.get("checkedAt", timestamp))
             if not reuse(source):
@@ -622,6 +625,9 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
                     chosen[key] = winner
     if not any(source["status"] == "ok" and not source["id"].startswith("lead-") for source in status):
         raise RuntimeError("Every source failed. The last public snapshot is retained.")
+    if retry_missed and not refreshed:
+        print("Recovery did not reach any additional calendars. Keeping the original publication time.")
+        return previous
     unique = deduplicate(chosen.values(), normalized)
     events = sorted(unique, key=lambda event: (event["start"], event["region"], event["title"].casefold()))
     event_counts = {region: sum(event["region"] == region for event in events) for region in REGIONS}

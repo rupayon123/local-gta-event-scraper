@@ -1,4 +1,4 @@
-import { eventFocusLabels } from './event-focus.js';
+import { ACTIONS, eventFocusLabels } from './event-focus.js';
 
 export const savedStorageKey = 'gta-events:saved:v1';
 
@@ -72,6 +72,7 @@ function normalOpportunity(value) {
   return {
     type: value.type,
     status: value.status,
+    actions: Array.isArray(value.actions) ? [...new Set(value.actions.filter(key => ACTIONS.has(key)))] : [],
     label: oneLine(value.actionText || value.label, 160),
     detail: oneLine(value.detail, 800),
     actionUrl: safeWebUrl(value.actionUrl),
@@ -231,6 +232,7 @@ export function formatEventBrief(event, now = new Date()) {
     row.discoveryUrl && row.discoveryUrl !== row.url && row.discoveryUrl !== row.sourceUrl
       && `Public announcement (${row.discoveryPlatform}): ${row.discoveryUrl}`,
     opportunity && `Opportunity: ${opportunityTypes[opportunity.type]} — ${opportunityStatus[opportunity.status]}`,
+    opportunity?.actions.length && 'Participation: ' + opportunity.actions.map(key => ACTIONS.get(key)).join(', '),
     opportunity?.detail && `Participation details: ${opportunity.detail}`,
     opportunity?.actionUrl && `Organizer action link${opportunity.label ? ` (${opportunity.label})` : ''}: ${opportunity.actionUrl}`,
     'Public contacts:',

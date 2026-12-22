@@ -7,6 +7,11 @@ on:
     - cron: '37 12 * * *'
     - cron: '41 13 * * *'
   workflow_dispatch:
+    inputs:
+      recovery:
+        description: Check only calendars still missing a successful refresh today
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -31,7 +36,12 @@ concurrency:
 jobs:
   refresh:
     if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
-    runs-on: ubuntu-latest
+    # Use a second standard hosted environment for the first recovery pass.
+    # This is a hosted runner and requires no self-hosted machine or credentials.
+    runs-on: >-
+      ${{ (github.event.schedule == '37 12 * * *' || inputs.recovery ||
+          (github.event_name == 'push' && endsWith(github.event.head_commit.message, '[retry-missed]')))
+          && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: write
@@ -66,13 +76,29 @@ jobs:
 
       - name: Refresh event data
         env:
-          RETRY_MISSED: ${{ github.event_name == 'schedule' && github.event.schedule != '23 10 * * *' }}
+          RETRY_MISSED: >-
+            ${{ (github.event_name == 'schedule' && github.event.schedule != '23 10 * * *') ||
+                inputs.recovery == true ||
+                (github.event_name == 'push' && endsWith(github.event.head_commit.message, '[retry-missed]')) }}
         run: |
           if [ "$RETRY_MISSED" = "true" ]; then
             python scripts/refresh.py --retry-missed
           else
             python scripts/refresh.py
           fi
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          snapshot = json.loads(Path('site/data/events.json').read_text())
+          sources = [row for row in snapshot['sources'] if row['status'] != 'listed']
+          missed = [s for s in sources if s['status'] != 'ok']
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
+              print(f"### {len(sources)-len(missed)} of {len(sources)} calendars current", file=report)
+              for row in missed:
+                  print(f"- {row['id']} · last success {row.get('lastSuccessAt', 'never')}", file=report)
+          if missed:
+              print(f"::warning::{len(missed)} calendars could not refresh. See the run summary for their last successful checks.")
+          PY
 
       - name: Commit the refreshed snapshot
         run: |
