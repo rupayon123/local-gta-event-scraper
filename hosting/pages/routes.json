@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/subscriptions", "/api/subscriptions/*"],
+  "include": ["/api/subscriptions", "/api/subscriptions/*", "/api/calendars/*"],
   "exclude": []
 }
