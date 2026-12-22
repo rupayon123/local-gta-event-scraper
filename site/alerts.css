@@ -42,7 +42,15 @@
 .alert-capacity svg { flex: none; }
 .alert-capacity[data-full="true"] { background: var(--ink); color: var(--paper); }
 .alert-links { margin-top: .85rem; }
-#capacity-help a { color: var(--ink); font-weight: 600; }
+#capacity-help a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 600;
+}
 
 @media (max-width: 420px) {
   .alert-links { display: grid; justify-items: stretch; }
