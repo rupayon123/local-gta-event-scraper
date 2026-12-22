@@ -8,7 +8,22 @@ const MAX_CONFIRMATIONS = 25;
 const MAX_EVENT_LINES = 8;
 const REGIONS = new Set(['Toronto', 'Durham', 'York', 'Peel', 'Halton']);
 const PRICES = new Set(['all', 'free', 'paid', 'unknown']);
-const DATE_RANGES = new Set(['all', 'today', 'weekend', 'week', 'month']);
+const DATE_RANGES = new Map([
+  ['all', {label: 'Any date'}],
+  ['today', {label: 'Today', daysAhead: 0}],
+  ['weekend', {label: 'This weekend'}],
+  ['week', {label: 'Next 7 days', daysAhead: 6}],
+  ['two-weeks', {label: 'Next 2 weeks', daysAhead: 13}],
+  ['four-weeks', {label: 'Next 4 weeks', daysAhead: 27}],
+  ['month', {label: 'Next 30 days', daysAhead: 29}],
+]);
+const CADENCES = new Map([
+  ['daily', {label: 'Daily', lookbackDays: 4}],
+  ['weekly', {label: 'Weekly (Mondays)', lookbackDays: 10}],
+  ['monthly', {label: 'Monthly (1st of the month)', lookbackDays: 35}],
+]);
+// Keep receipts slightly longer than the longest discovery snapshot.
+const DIGEST_RECEIPT_RETENTION = (CADENCES.get('monthly').lookbackDays + 2) * DAY;
 const MODES = new Set(['calendar', 'opportunities']);
 const OPPORTUNITY_TYPES = new Map([
   ['cultural-festivals', 'Cultural & religious festivals'],
@@ -98,10 +113,11 @@ export function normalizeFilters(filters) {
     throw new TypeError('Choose valid filters and try again.');
   }
   const {query = '', price = 'all', dateRange = 'all', accessibility = false, seasonal = false,
-    mode = 'opportunities', opportunityType = '', minLeadDays = 0} = filters;
+    mode = 'opportunities', opportunityType = '', minLeadDays = 0, cadence = 'daily'} = filters;
   if (typeof query !== 'string' || query.length > 150 || !PRICES.has(price) || !DATE_RANGES.has(dateRange)
       || typeof accessibility !== 'boolean' || typeof seasonal !== 'boolean' || !MODES.has(mode)
       || (opportunityType !== '' && !OPPORTUNITY_TYPES.has(opportunityType))
+      || !CADENCES.has(cadence)
       || !Number.isInteger(minLeadDays) || minLeadDays < 0 || minLeadDays > 365) {
     throw new TypeError('Choose valid filters and try again.');
   }
@@ -110,13 +126,12 @@ export function normalizeFilters(filters) {
     regions: normalizedList(filters.regions, (value) => REGIONS.has(value), REGIONS.size),
     categories: normalizedList(filters.categories, (value) => typeof value === 'string'
       && value.length <= 50 && !/[\u0000-\u001f\u007f]/.test(value), 20),
-    price, dateRange, accessibility, seasonal, mode, minLeadDays,
+    price, dateRange, accessibility, seasonal, mode, minLeadDays, cadence,
     opportunityType: mode === 'opportunities' ? opportunityType : '',
   };
 }
 
 function filtersText(filters) {
-  const dates = {today: 'Today', weekend: 'This weekend', week: 'Next 7 days', month: 'Next 30 days'};
   const categories = filters.categories.map((category) => category.replaceAll('-', ' '));
   const view = filters.mode === 'opportunities'
     ? OPPORTUNITY_TYPES.get(filters.opportunityType) || 'All community opportunities' : 'Full event calendar';
@@ -126,10 +141,11 @@ function filtersText(filters) {
     categories.join(', ') || 'All event types',
     filters.query && `Search: ${filters.query}`,
     filters.price !== 'all' && `Admission: ${filters.price}`,
-    filters.dateRange !== 'all' && dates[filters.dateRange],
+    filters.dateRange !== 'all' && DATE_RANGES.get(filters.dateRange)?.label,
     filters.minLeadDays > 0 && `At least ${filters.minLeadDays} ${filters.minLeadDays === 1 ? 'day' : 'days'} before the event`,
     filters.accessibility && 'Organizer mentions accessibility',
     filters.seasonal && 'Seasonal events only',
+    (CADENCES.get(filters.cadence) || CADENCES.get('daily')).label,
   ].filter(Boolean).join(' · ');
 }
 
@@ -332,7 +348,7 @@ async function requestSubscription(request, env) {
     from: env.MAIL_FROM,
     to: [email],
     subject: `Confirm your GTA event alerts | ${BRAND}`,
-    text: `Confirm to receive an email on days when newly listed GTA events match your filters.\n\n`
+    text: `Confirm to receive newly listed GTA events that match your filters on your chosen schedule.\n\n`
       + `${filtersText(filters)}\n\nConfirm your filters:\n${confirmUrl}\n\n`
       + `This link expires in 24 hours. If you didn’t request these alerts, you can ignore this message.\n\n`
       + senderFooter(env),
@@ -380,7 +396,7 @@ async function confirmSubscription(request, env, token) {
     `).bind(tokenHash, now),
   ]);
   if (activated.results?.length && removed.meta.changes) {
-    return page(env, 'Your alerts are active', 'You’ll receive an email on days when newly listed events match your filters.');
+    return page(env, 'Your alerts are active', 'You’ll receive newly listed events that match your filters on your chosen schedule.');
   }
   const pending = await db.prepare('SELECT 1 FROM pending_subscriptions WHERE token_hash = ? AND expires_at > ?')
     .bind(tokenHash, now).first();
@@ -510,8 +526,24 @@ function dateWindow(range, today) {
     const saturday = addDays(today, 6 - weekday);
     return [saturday, addDays(saturday, 1)];
   }
-  const duration = {today: 0, week: 6, month: 29}[range];
+  const duration = DATE_RANGES.get(range)?.daysAhead;
   return [today, duration === undefined ? '9999-12-31' : addDays(today, duration)];
+}
+
+function subscribersDue(rows, today, now) {
+  // The date string is already in Toronto time. Treat it as a calendar day.
+  const monday = new Date(today).getUTCDay() === 1;
+  const firstOfMonth = today.endsWith('-01');
+  const due = [];
+  for (const row of rows) {
+    const filters = JSON.parse(row.filters_json);
+    const cadence = CADENCES.has(filters.cadence) ? filters.cadence : 'daily';
+    if ((cadence === 'weekly' && !monday) || (cadence === 'monthly' && !firstOfMonth)) continue;
+    due.push({
+      ...row, filters, discoveryFloor: now - CADENCES.get(cadence).lookbackDays * DAY,
+    });
+  }
+  return due;
 }
 
 function safeEventUrl(value) {
@@ -534,7 +566,8 @@ function featureNames(value) {
 }
 
 function prepareCandidates(events, now, today, activeSubscribers) {
-  const oldestConfirmation = Math.min(...activeSubscribers.map(({confirmed_at: time}) => time));
+  const oldestDiscovery = Math.min(...activeSubscribers.map(({confirmed_at, discoveryFloor}) =>
+    Math.max(confirmed_at, discoveryFloor)));
   const opportunitiesOnly = activeSubscribers.every(({filters}) => filters.mode === 'opportunities');
   const needsSearch = activeSubscribers.some(({filters}) => Boolean(filters.query));
   const candidates = [];
@@ -544,7 +577,7 @@ function prepareCandidates(events, now, today, activeSubscribers) {
     if (opportunitiesOnly && !opportunity) continue;
     const found = Date.parse(event.discoveredAt);
     if (!event.id || !event.title || !Number.isFinite(found) || found > now
-        || found < now - 4 * DAY || found <= oldestConfirmation) continue;
+        || found < oldestDiscovery) continue;
     const firstDay = event.localStartDay || dayFor(event.start);
     if (!firstDay) continue;
     let lastDay = event.localEndDay || dayFor(event.end) || firstDay;
@@ -575,7 +608,8 @@ function matchingNewEvents(candidates, subscription, seen, today) {
   const leadDay = filters.minLeadDays > 0 ? addDays(today, filters.minLeadDays) : '';
   return candidates.filter((candidate) => {
     const {event, opportunity} = candidate;
-    return candidate.found > subscription.confirmed_at && !seen?.has(event.id)
+    return candidate.found > subscription.confirmed_at && candidate.found >= subscription.discoveryFloor
+      && !seen?.has(event.id)
       && candidate.firstDay <= through && candidate.lastDay >= from
       && (!leadDay || candidate.firstDay >= leadDay)
       && (!opportunitiesOnly || (opportunity && (!filters.opportunityType
@@ -714,23 +748,22 @@ export async function sendDailyDigests(env, snapshot) {
       || Date.parse(snapshot.updatedAt) < now - 36 * HOUR) {
     return {status: 'stale', sent: 0};
   }
-  const day = new Date(now).toISOString().slice(0, 10);
   const today = torontoDay.format(now);
+  const day = today;
   const [previous, active] = await db.batch([
     db.prepare('SELECT * FROM digest_batches WHERE day = ?').bind(day),
     db.prepare('SELECT id, email, filters_json, confirmed_at FROM subscriptions ORDER BY id'),
     db.prepare('DELETE FROM pending_subscriptions WHERE expires_at <= ?').bind(now),
     db.prepare('DELETE FROM subscription_rate_limits WHERE expires_at <= ?').bind(now),
-    db.prepare('DELETE FROM digest_event_receipts WHERE queued_at < ?').bind(now - 7 * DAY),
+    db.prepare('DELETE FROM digest_event_receipts WHERE queued_at < ?').bind(now - DIGEST_RECEIPT_RETENTION),
     db.prepare('DELETE FROM digest_batches WHERE created_at < ?').bind(now - 2 * DAY),
   ]);
   let batch = previous.results[0];
   if (batch?.completed_at) return {status: 'already_sent', sent: 0};
   if (!active.results.length) return {status: 'empty', sent: 0};
   if (!batch) {
-    const activeSubscribers = active.results.map((subscriber) => ({
-      ...subscriber, filters: JSON.parse(subscriber.filters_json),
-    }));
+    const activeSubscribers = subscribersDue(active.results, today, now);
+    if (!activeSubscribers.length) return {status: 'empty', sent: 0};
     const candidates = prepareCandidates(snapshot.events, now, today, activeSubscribers);
     if (!candidates.length) return {status: 'empty', sent: 0};
     const receipts = await db.prepare('SELECT subscription_id, event_ids_json FROM digest_event_receipts').all();

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://local-gta-event-scraper.pages.dev/">
+  <title>Local GTA Event Scraper</title>
+  <script>
+    const match = location.pathname.match(/\/(explore|calendar|saved|how-to)(?:\.html)?\/?$/);
+    const destination = new URL(match ? match[1] : '/', 'https://local-gta-event-scraper.pages.dev/');
+    destination.search = location.search;
+    destination.hash = location.hash;
+    location.replace(destination);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=https://local-gta-event-scraper.pages.dev/"></noscript>
+</head>
+<body>
+  <a href="https://local-gta-event-scraper.pages.dev/">Continue to Local GTA Event Scraper</a>
+</body>
+</html>

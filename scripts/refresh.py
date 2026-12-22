@@ -275,6 +275,22 @@ def write_file(path, data):
     temporary.replace(path)
 
 
+def write_digest_snapshots(path, events, now):
+    timestamp = now.isoformat(timespec="seconds")
+    fields = ("id", "title", "start", "end", "allDay", "localStartDay", "localEndDay", "region",
+              "municipality", "venue", "url", "source", "sourceUrl", "category", "price", "description",
+              "accessibility", "seasonal", "opportunity", "contacts", "discoveredAt")
+    candidates = [
+        {key: event[key] for key in fields if key in event}
+        for event in events if event.get("discoveredAt")
+    ]
+    for suffix, days in (("", 4), ("-weekly", 10), ("-monthly", 35)):
+        cutoff = (now - timedelta(days=days)).isoformat(timespec="seconds")
+        eligible = [event for event in candidates if event["discoveredAt"] >= cutoff]
+        output = path.with_name(f"{path.stem}{suffix}{path.suffix}")
+        write_file(output, {"updatedAt": timestamp, "events": eligible})
+
+
 def collect(source, today, until):
     try:
         is_curated = source.get("kind") == "curated"
@@ -338,16 +354,7 @@ def refresh(registry, output, digest_output, now, window_days):
                      "regions": event_counts, "timeZone": "America/Toronto"},
     }
 
-    oldest_discovery = (now - timedelta(days=3)).isoformat(timespec="seconds")
-    digest_fields = ("id", "title", "start", "end", "allDay", "localStartDay", "localEndDay", "region",
-                     "municipality", "venue", "url", "source", "sourceUrl", "category", "price", "description",
-                     "accessibility", "seasonal", "opportunity", "contacts", "discoveredAt")
-    candidates = [
-        {key: event[key] for key in digest_fields if key in event}
-        for event in events
-        if event["discoveredAt"] and event["discoveredAt"] >= oldest_discovery
-    ]
-    write_file(digest_output, {"updatedAt": timestamp, "events": candidates})
+    write_digest_snapshots(digest_output, events, now)
     write_file(output, envelope)
     return envelope
 

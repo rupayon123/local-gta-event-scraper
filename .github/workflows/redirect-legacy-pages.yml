@@ -1,0 +1,39 @@
+name: Redirect legacy site address
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/redirect-legacy-pages.yml'
+      - 'hosting/legacy/**'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: gta-legacy-site
+  cancel-in-progress: false
+
+jobs:
+  redirect:
+    if: vars.PUBLISH_GITHUB_PAGES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+    steps:
+      - name: Check out redirect files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Preserve direct links
+        run: cp hosting/legacy/index.html hosting/legacy/404.html
+      - name: Upload old-address redirect
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: hosting/legacy
+      - name: Deploy old-address redirect
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

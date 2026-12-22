@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
-import {handleSubscriptionRequest, sendDailyDigests} from '../worker/subscriptions.js';
+import {handleSubscriptionRequest, normalizeFilters, sendDailyDigests} from '../worker/subscriptions.js';
 
 const origin = 'https://gta-events.example.net';
 const endpoint = `${origin}/api/subscriptions`;
@@ -119,6 +119,7 @@ test('availability, confirmation, scanner-safe GET, sign-up cooldown and one-cli
   const row = sqlite.prepare('SELECT * FROM subscriptions').get();
   assert.equal(row.email, inbox);
   assert.equal(JSON.parse(row.filters_json).seasonal, true);
+  assert.equal(JSON.parse(row.filters_json).cadence, 'daily');
   assert.deepEqual(JSON.parse(row.filters_json).regions, [north, 'York']);
 
   const start = new Date(Date.now() + 2 * 86400000).toISOString();
@@ -140,6 +141,77 @@ test('availability, confirmation, scanner-safe GET, sign-up cooldown and one-cli
   const removed = await handleSubscriptionRequest(new Request(unsubscribe, {method: 'POST', body: mailForm}), env);
   assert.equal(removed.status, 204);
   assert.equal(sqlite.prepare('SELECT count(*) AS count FROM subscriptions').get().count, 0);
+});
+
+test('frequency and date windows follow Toronto calendar days and retain older matching discoveries', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  let runAt = Date.parse('2026-12-28T02:00:00Z'); // Sunday evening in Toronto.
+  t.mock.method(Date, 'now', () => runAt);
+  const insert = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  for (const [email, region, dateRange, cadence] of [
+    ['daily@example.net', 'Durham', 'two-weeks', 'daily'],
+    ['weekly@example.net', 'Toronto', 'two-weeks', 'weekly'],
+    ['monthly@example.net', 'Peel', 'four-weeks', 'monthly'],
+  ]) {
+    const filters = normalizeFilters({mode: 'calendar', regions: [region], dateRange, cadence, minLeadDays: 4});
+    if (cadence === 'daily') delete filters.cadence; // Subscribers saved before frequency existed.
+    insert.run(crypto.randomUUID(), email, JSON.stringify(filters), Date.parse('2026-12-01T15:00:00Z'));
+  }
+
+  const events = [
+    ['daily', 'Last day in the daily two-week window', 'Durham', '2027-01-09', '2026-12-26T15:00:00Z'],
+    ['daily-too-soon', 'Too little advance notice', 'Durham', '2026-12-29', '2026-12-26T15:00:00Z'],
+    ['weekly', 'Last day in the weekly two-week window', 'Toronto', '2027-01-10', '2026-12-20T15:00:00Z'],
+    ['weekly-too-late', 'Outside the two-week window', 'Toronto', '2027-01-11', '2026-12-20T15:00:00Z'],
+    ['monthly', 'Last day in the monthly four-week window', 'Peel', '2027-01-28', '2026-12-05T15:00:00Z'],
+    ['monthly-too-late', 'Outside the four-week window', 'Peel', '2027-01-29', '2026-12-05T15:00:00Z'],
+  ].map(([id, title, region, start, discoveredAt]) => ({
+    id, title, region, start, discoveredAt, allDay: true, url: 'https://events.example.net/calendar',
+  }));
+  const run = () => sendDailyDigests(env, {updatedAt: new Date(runAt).toISOString(), events});
+
+  assert.deepEqual(await run(), {status: 'sent', sent: 1});
+  assert.deepEqual(mail[0].data[0].to, ['daily@example.net']);
+  assert.match(mail[0].data[0].text, /Last day in the daily two-week window/);
+  assert.doesNotMatch(mail[0].data[0].text, /Too little advance notice/);
+
+  runAt = Date.parse('2026-12-28T15:00:00Z'); // Monday morning in Toronto.
+  assert.deepEqual(await run(), {status: 'sent', sent: 1});
+  assert.deepEqual(mail[1].data[0].to, ['weekly@example.net']);
+  assert.match(mail[1].data[0].text, /Weekly \(Mondays\)/);
+  assert.match(mail[1].data[0].text, /Last day in the weekly two-week window/);
+  assert.match(mail[1].data[0].text, /date=two-weeks/);
+  assert.doesNotMatch(mail[1].data[0].text, /Outside the two-week window/);
+  assert.deepEqual(await run(), {status: 'already_sent', sent: 0});
+
+  runAt = Date.parse('2027-01-01T02:00:00Z'); // Still December 31 in Toronto.
+  assert.deepEqual(await run(), {status: 'empty', sent: 0});
+  runAt = Date.parse('2027-01-01T15:00:00Z');
+  assert.deepEqual(await run(), {status: 'sent', sent: 1});
+  assert.deepEqual(mail[2].data[0].to, ['monthly@example.net']);
+  assert.match(mail[2].data[0].text, /Monthly \(1st of the month\)/);
+  assert.match(mail[2].data[0].text, /Last day in the monthly four-week window/);
+  assert.match(mail[2].data[0].text, /date=four-weeks/);
+  assert.doesNotMatch(mail[2].data[0].text, /Outside the four-week window/);
+  assert.equal(mail.length, 3);
+});
+
+test('monthly receipts outlast the discovery window to exclude a previously delivered future event', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  let runAt = Date.parse('2027-01-01T15:00:00Z');
+  t.mock.method(Date, 'now', () => runAt);
+  const filters = normalizeFilters({mode: 'calendar', cadence: 'monthly'});
+  sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)').run(crypto.randomUUID(), inbox,
+    JSON.stringify(filters), Date.parse('2026-12-01T15:00:00Z'));
+  const events = [{id: 'future-event', title: 'February market', start: '2027-02-18',
+    discoveredAt: '2026-12-31T16:00:00Z', allDay: true, url: 'https://events.example.net/market'}];
+  const run = () => sendDailyDigests(env, {updatedAt: new Date(runAt).toISOString(), events});
+  assert.deepEqual(await run(), {status: 'sent', sent: 1});
+  runAt = Date.parse('2027-02-01T15:00:00Z');
+  assert.deepEqual(await run(), {status: 'empty', sent: 0});
+  assert.equal(mail.length, 1);
 });
 
 test('digest uses filters and consent time, survives retries, and suppresses old or repeated events', async (t) => {
@@ -191,6 +263,7 @@ test('invalid or cross-origin signup requests do not send email', async (t) => {
   assert.equal((await signup(env, {minLeadDays: -1})).status, 400);
   assert.equal((await signup(env, {minLeadDays: 366})).status, 400);
   assert.equal((await signup(env, {minLeadDays: '2'})).status, 400);
+  assert.equal((await signup(env, {cadence: 'hourly'})).status, 400);
   const crossSite = await handleSubscriptionRequest(new Request(endpoint, {
     method: 'POST',
     headers: {'Content-Type': 'application/json', Origin: 'https://other.example.net'},

@@ -32,6 +32,7 @@ const subscriptionForm = $('#subscription-form');
 const subscriptionPrivacy = $('#subscription-privacy');
 const subscriptionStatus = $('#subscription-status');
 const subscriptionEmail = $('#subscribe-email');
+const subscriptionCadence = $('#subscribe-cadence');
 const subscriptionButton = $('#subscribe-button');
 const timezone = 'America/Toronto';
 const dayMs = 86400000;
@@ -46,6 +47,12 @@ const displayTime = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, hour:
 const number = new Intl.NumberFormat('en-CA');
 const admissionLabels = { free: 'Free', paid: 'Paid', unknown: 'Price unlisted' };
 const fields = [region, dateRange, category, opportunityType, price];
+const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
+const cadenceDescriptions = {
+  daily: 'Daily updates',
+  weekly: 'Weekly on Mondays',
+  monthly: 'Monthly on the first day',
+};
 const opportunityTypes = new Map([...opportunityType.options].map((option) => [option.value, option.textContent]));
 const opportunityStatuses = {
   'organizer-invites': { label: 'Organizer invites participation', action: 'See participation details' },
@@ -214,9 +221,8 @@ function activeFilters() {
 }
 
 function getDateWindow(today, range) {
-  if (range === 'today') return [today, today];
-  if (range === 'week') return [today, shiftDate(today, 6)];
-  if (range === 'month') return [today, shiftDate(today, 29)];
+  const offset = dateOffsets[range];
+  if (Number.isInteger(offset)) return [today, shiftDate(today, offset)];
   if (range === 'weekend') {
     const weekday = dateFromKey(today).getUTCDay();
     if (weekday === 0) return [today, today];
@@ -456,7 +462,9 @@ function updateSubscriptionSummary() {
   const selected = [calendarMode.checked ? 'All events' : 'Outreach opportunities'];
   if (query.value.trim()) selected.push('“' + query.value.trim() + '”');
   for (const field of fields) {
-    if (!field.disabled && field.selectedIndex > 0) selected.push(field.options[field.selectedIndex].textContent.trim());
+    if (!field.disabled && (field === dateRange || field.selectedIndex > 0)) {
+      selected.push(field.selectedOptions[0].textContent.trim());
+    }
   }
   if (accessibility.checked) selected.push('Accessibility details');
   if (seasonal.checked) selected.push('Seasonal events');
@@ -465,6 +473,7 @@ function updateSubscriptionSummary() {
     const unit = lead === 1 ? leadUnit.value.slice(0, -1) : leadUnit.value;
     selected.push('At least ' + number.format(lead) + ' ' + unit + ' ahead');
   }
+  selected.push(cadenceDescriptions[subscriptionCadence.value]);
   summary.textContent = selected.join(' · ');
 }
 
@@ -630,6 +639,7 @@ async function subscribe(event) {
           regions: region.value ? [region.value] : [],
           categories: !category.disabled && category.value ? [category.value] : [],
           mode: calendarMode.checked ? 'calendar' : 'opportunities',
+          cadence: subscriptionCadence.value,
           opportunityType: opportunityType.disabled ? '' : opportunityType.value,
           price: price.value,
           accessibility: accessibility.checked,
@@ -723,6 +733,7 @@ window.addEventListener('storage', (event) => {
   }
 });
 subscriptionForm.addEventListener('submit', subscribe);
+subscriptionCadence.addEventListener('change', updateSubscriptionSummary);
 stateFromUrl();
 updateSubscriptionSummary();
 loadEvents();

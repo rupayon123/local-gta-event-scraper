@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from refresh import event_opportunity, event_record, refresh  # noqa: E402
+from refresh import event_opportunity, event_record, refresh, write_digest_snapshots  # noqa: E402
 
 
 class RefreshTests(unittest.TestCase):
@@ -54,6 +54,25 @@ class RefreshTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "Every source failed"):
                     refresh(registry, output, digest, now + timedelta(days=2), 90)
             self.assertEqual(output.read_bytes(), before)
+
+    def test_digest_archives_preserve_the_right_age_for_each_frequency(self):
+        now = datetime(2027, 2, 1, 14, 43, tzinfo=timezone.utc)
+        events = [
+            {"id": str(days), "discoveredAt": (now - timedelta(days=days)).isoformat()}
+            for days in (4, 5, 10, 11, 35, 36)
+        ] + [{"id": "baseline", "discoveredAt": None}]
+
+        with TemporaryDirectory() as directory:
+            digest = Path(directory) / "digest-events.json"
+            write_digest_snapshots(digest, events, now)
+            for suffix, expected in (
+                ("", ["4"]), ("-weekly", ["4", "5", "10"]),
+                ("-monthly", ["4", "5", "10", "11", "35"]),
+            ):
+                with self.subTest(suffix=suffix):
+                    path = digest.with_name(f"digest-events{suffix}.json")
+                    stored = json.loads(path.read_text())
+                    self.assertEqual([event["id"] for event in stored["events"]], expected)
 
     def test_dedup_preserves_discovery_after_provider_changes(self):
         registry = [

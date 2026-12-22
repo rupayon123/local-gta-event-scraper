@@ -68,6 +68,8 @@
               <option value="today">Today</option>
               <option value="weekend">This weekend</option>
               <option value="week">Next 7 days</option>
+              <option value="two-weeks">Next 2 weeks</option>
+              <option value="four-weeks">Next 4 weeks</option>
               <option value="month">Next 30 days</option>
             </select>
           </label>
@@ -156,15 +158,25 @@
     <section id="email-alerts" class="alerts shell" aria-labelledby="alert-title">
       <div>
         <h2 id="alert-title">Get new matches in your inbox.</h2>
-        <p>Choose your filters above and confirm your email to receive new matches. Unsubscribe any time.</p>
+        <p>Choose your filters and how often you want updates. Confirm your email to start receiving new matches. Unsubscribe any time.</p>
       </div>
       <form id="subscription-form">
-        <p class="filter-summary"><strong>Included in your alert</strong> <span id="filter-summary">All outreach opportunities across the GTA</span></p>
-        <label for="subscribe-email">Email address</label>
+        <p class="filter-summary"><strong>Alert preferences</strong> <span id="filter-summary">Outreach opportunities · Any date · Daily updates</span></p>
         <div class="subscribe-controls">
-          <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required disabled>
-          <button id="subscribe-button" type="submit" disabled>Get alerts <span aria-hidden="true">↗</span></button>
+          <label>
+            <span>Email address</span>
+            <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required disabled>
+          </label>
+          <label>
+            <span>How often</span>
+            <select id="subscribe-cadence" name="cadence">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </label>
         </div>
+        <button id="subscribe-button" class="primary-button" type="submit" disabled>Get alerts <span aria-hidden="true">↗</span></button>
         <p id="subscription-status" role="status" aria-live="polite">Checking email alert availability…</p>
         <a id="subscription-privacy" href="/api/subscriptions/privacy" hidden>Email alert privacy</a>
       </form>

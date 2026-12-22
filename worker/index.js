@@ -1,5 +1,20 @@
 import { emailAlertsEnabled, handleSubscriptionRequest, sendDailyDigests } from "./subscriptions.js";
 
+const torontoSchedule = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Toronto",
+  weekday: "short",
+  day: "numeric",
+});
+
+export function digestSnapshotFile(scheduledTime) {
+  const parts = torontoSchedule.formatToParts(scheduledTime);
+  const firstOfMonth = parts.some(({ type, value }) => type === "day" && value === "1");
+  const monday = parts.some(({ type, value }) => type === "weekday" && value === "Mon");
+  return firstOfMonth ? "digest-events-monthly.json"
+    : monday ? "digest-events-weekly.json"
+    : "digest-events.json";
+}
+
 export default {
   async fetch(request, env) {
     const response = await handleSubscriptionRequest(request, env);
@@ -8,6 +23,7 @@ export default {
 
   async scheduled(controller, env) {
     if (!emailAlertsEnabled(env)) return;
+    const path = `data/${digestSnapshotFile(controller.scheduledTime)}`;
     let response;
     if (env.PUBLIC_SITE_URL) {
       const site = new URL(env.PUBLIC_SITE_URL);
@@ -15,9 +31,9 @@ export default {
         throw new Error("PUBLIC_SITE_URL must be an HTTPS site.");
       }
       if (!site.pathname.endsWith("/")) site.pathname += "/";
-      response = await fetch(new URL("data/digest-events.json", site), { redirect: "error" });
+      response = await fetch(new URL(path, site), { redirect: "error" });
     } else {
-      response = await env.ASSETS.fetch("https://assets.local/data/digest-events.json");
+      response = await env.ASSETS.fetch(`https://assets.local/${path}`);
     }
     if (!response.ok) throw new Error("The event digest snapshot is missing.");
     const snapshot = await response.json();

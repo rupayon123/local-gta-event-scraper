@@ -43,7 +43,7 @@ h1 { margin-block-end: 1.2rem; font-size: clamp(3.35rem, 5.65vw, 5.76rem); line-
 .filters { display: grid; gap: .8rem; padding: 1.1rem 1.2rem .8rem; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: .25rem; }
 .main-filters { display: grid; grid-template-columns: minmax(0, 2.1fr) repeat(3, minmax(0, 1fr)); gap: .7rem; }
 .main-filters label { display: grid; min-width: 0; gap: .35rem; font-size: .77rem; font-weight: 750; }
-.main-filters input, .main-filters select, .subscribe-controls input { display: block; width: 100%; min-height: 2.8rem; padding: .55rem .7rem; border: 1px solid var(--field); border-radius: .25rem; background: white; color: var(--ink); font-size: .92rem; font-weight: 450; }
+.main-filters input, .main-filters select, .subscribe-controls input, .subscribe-controls select { display: block; width: 100%; min-height: 2.8rem; padding: .55rem .7rem; border: 1px solid var(--field); border-radius: .25rem; background: white; color: var(--ink); font-size: .92rem; font-weight: 450; }
 .input-wrap { position: relative; display: block; }
 .input-wrap svg { position: absolute; left: .66rem; top: 50%; transform: translateY(-50%); width: 1.1rem; color: var(--soft-ink); pointer-events: none; }
 .input-wrap input { padding-inline-start: 2.15rem; }
@@ -102,12 +102,11 @@ h2 { font-size: clamp(1.9rem, 3.6vw, 2.85rem); line-height: 1.06; letter-spacing
 #subscription-form { align-self: center; min-width: 0; }
 .filter-summary { padding-bottom: .75rem; color: #dedede; font-size: .84rem; overflow-wrap: anywhere; }
 .filter-summary strong { display: block; margin-bottom: .15rem; color: #fafafa; }
-#subscription-form > label { display: block; margin-bottom: .35rem; font-size: .84rem; font-weight: 700; }
-.subscribe-controls { display: flex; gap: .4rem; }
-.subscribe-controls input { min-width: 5rem; border-color: #ddd; }
-.subscribe-controls button { flex: none; min-height: 44px; padding: .55rem .85rem; border: 1px solid #fff; border-radius: .25rem; background: #f2f2f2; color: #141414; font-size: .9rem; font-weight: 800; }
-.subscribe-controls button:hover:not(:disabled) { background: #fff; }
-.subscribe-controls :disabled { opacity: .7; }
+.subscribe-controls { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(6.15rem, 1fr); gap: .55rem; }
+.subscribe-controls label { display: grid; gap: .32rem; min-width: 0; font-size: .84rem; font-weight: 700; }
+.subscribe-controls input, .subscribe-controls select { min-width: 0; }
+#subscribe-button { margin-top: .75rem; }
+#subscribe-button:disabled, .subscribe-controls :disabled { opacity: .7; }
 .alerts :focus-visible { outline-color: #ddd; }
 #subscription-status { min-height: 1.3em; margin-top: .55rem; font-size: .8rem; color: #dedede; }
 #subscription-status.error { color: #f2f2f2; }
@@ -158,8 +157,7 @@ h2 { font-size: clamp(1.9rem, 3.6vw, 2.85rem); line-height: 1.06; letter-spacing
   .event-grid { grid-template-columns: 1fr; }
   .event-card { min-height: 0; }
   .event-card h3 { font-size: 1.25rem; }
-  .subscribe-controls { flex-wrap: wrap; }
-  .subscribe-controls input, .subscribe-controls button { width: 100%; }
+  #subscribe-button { width: 100%; }
 }
 @media (forced-colors: active) {
   .date-tile, .card-tags > span, .feature-tag { border: 1px solid; }
@@ -237,7 +235,7 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .segmented :focus-visible + span { outline: 3px solid #555; outline-offset: 2px; }
 .filters { padding: 1rem 1.15rem .72rem; border: 1px solid var(--rule); border-radius: 1rem; background: #f7f7f7; }
 .main-filters { grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, .9fr)) minmax(0, 1.35fr); }
-.main-filters input, .main-filters select, .subscribe-controls input { border-radius: .5rem; }
+.main-filters input, .main-filters select, .subscribe-controls input, .subscribe-controls select { border-radius: .5rem; }
 .main-filters label:nth-child(3) { min-width: 0; }
 .results { padding-block: 2rem 3rem; }
 .results-head h2 { margin: 0 0 .22rem; font-size: clamp(1.48rem, 2.8vw, 2.08rem); font-weight: 690; letter-spacing: -.04em; line-height: 1.15; }
@@ -253,8 +251,6 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .alerts { border-radius: 1.25rem; color: #141414; background: #f2f2f2; }
 .alerts > div > p:last-child, .filter-summary, #subscription-status { color: #4e4e4e; }
 .filter-summary strong { color: #212121; }
-.subscribe-controls button { border-radius: .5rem; border-color: #171717; color: #fff; background: #171717; }
-.subscribe-controls button:hover:not(:disabled) { background: #393939; }
 .alerts :focus-visible { outline-color: #4d4d4d; }
 #subscription-status.error, #subscription-privacy { color: #303030; }
 .source-drawer { border-radius: .75rem; }
