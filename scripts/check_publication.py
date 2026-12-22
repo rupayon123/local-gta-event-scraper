@@ -23,14 +23,19 @@ def check_coverage(sources, registry, today):
 def published_matches(data):
     expected = hashlib.sha256(data).digest()
     url = PUBLIC + '?snapshot=' + expected.hex()[:20]
+    request = Request(url, headers={
+        'User-Agent': 'Local GTA Event Scraper/1.0 (publication verification)',
+        'Accept': 'application/json', 'Cache-Control': 'no-cache',
+    })
     for delay in [0, 5, 10, 20, 40]:
         time.sleep(delay)
         try:
-            with urlopen(Request(url, headers={'Cache-Control': 'no-cache'}), timeout=25) as response:
+            with urlopen(request, timeout=25) as response:
                 if response.url == url and hashlib.sha256(response.read(len(data) + 1)).digest() == expected:
                     return True
-        except OSError:
-            pass
+                print("The edge has not returned the expected snapshot yet.")
+        except OSError as error:
+            print("Publication check failed:", getattr(error, 'code', type(error).__name__))
     return False
 
 

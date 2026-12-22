@@ -27,6 +27,8 @@ class PublicationTests(unittest.TestCase):
     def test_public_bytes_after_propagation(self, get, sleep):
         queue = [b'old', b'new']
         def serve(request, timeout):
+            self.assertIn('Local GTA Event Scraper', request.get_header('User-agent'))
+            self.assertEqual(request.get_header('Accept'), 'application/json')
             result = BytesIO(queue.pop(0) if queue else b'new!')
             result.url = request.full_url
             return result
