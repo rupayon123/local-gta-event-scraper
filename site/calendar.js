@@ -1,4 +1,5 @@
 import { pageSizes, defaultSize, pageBounds } from './pagination.js';
+import { dailyHighlights, previewFirst } from './calendar-highlights.js';
 import { durations, eventDuration } from './calendar-duration.js';
 import { matchesCampus, populateCampuses, matchesRegion } from './campus.js';
 import { focusControls } from './focus-controls.js';
@@ -80,6 +81,7 @@ let savedTotal = 0;
 let months = [firstMonth];
 let dayIndex = new Map();
 let focusDay = today;
+let showPastWeeks = false;
 let dialogEntries = [];
 let dialogOrigin = null;
 let scrollPending = false;
@@ -241,7 +243,7 @@ function rebuildIndex() {
   return selected.length;
 }
 
-function makeDate(day) {
+function makeDate(day, highlights) {
   const entries = dayIndex.get(day) || [];
   const multiDayCount = entries.filter(({ first, last }) => first !== last).length;
   const button = node('button', 'calendar-date');
@@ -257,13 +259,54 @@ function makeDate(day) {
   top.append(node('span', 'calendar-date-number', String(Number(day.slice(-2)))));
   if (entries.length) top.append(node('span', 'calendar-count', String(entries.length)));
   button.append(top);
-  for (const { event } of entries.filter(({ first, last }) => first === last).slice(0, 3)) {
+  if (highlights.length) button.setAttribute('aria-description', highlights.map(row => row.event.title).join(', '));
+  for (const { event } of highlights) {
     const preview = node('span', `calendar-date-preview${event.opportunity ? ' calendar-opportunity' : ''}`, event.title);
+    preview.title = event.title;
     preview.setAttribute('aria-hidden', 'true');
     button.append(preview);
   }
+  if (entries.length > highlights.length && highlights.length) {
+    const label = node('span', 'calendar-show-day', 'View all ' + entries.length + ' ›');
+    label.setAttribute('aria-hidden', 'true');
+    button.append(label);
+  }
   dayButtons.set(day, button);
   return button;
+}
+
+// Narrow screens keep all seven columns for date and duration alignment.
+// List the same daily titles at the full width of the week so they stay readable.
+function makeAgenda(dates, highlights) {
+  const row = node('div', 'calendar-agenda');
+  row.setAttribute('role', 'row');
+  const list = node('div', 'calendar-agenda-days');
+  list.setAttribute('role', 'gridcell');
+  list.setAttribute('aria-colspan', '7');
+  for (const day of dates) {
+    const picks = highlights.get(day);
+    if (!picks?.length) continue;
+    const total = dayIndex.get(day).length;
+    const button = node('button', 'calendar-agenda-day');
+    button.type = 'button';
+    button.dataset.day = day;
+    button.setAttribute('aria-haspopup', 'dialog');
+    const stamp = node('span', 'calendar-agenda-stamp');
+    stamp.append(node('span', '', weeks[utcDate(day).getUTCDay()][0]),
+      node('strong', '', String(Number(day.slice(-2)))));
+    const names = node('span', 'calendar-agenda-names');
+    const shown = picks.slice(0, 2);
+    for (const {event} of shown) names.append(node('span', 'calendar-agenda-title', event.title));
+    const action = node('span', 'calendar-agenda-action', total > shown.length ? 'All ' + total : 'View');
+    action.setAttribute('aria-hidden', 'true');
+    button.setAttribute('aria-label', [dayLabel.format(utcDate(day)), ...shown.map(r => r.event.title),
+      'View ' + total + (total === 1 ? ' event' : ' events')].join(', '));
+    button.append(stamp, names, action);
+    list.append(button);
+  }
+  if (!list.childElementCount) return null;
+  row.append(list);
+  return row;
 }
 
 function makeSpanLanes(days) {
@@ -324,7 +367,7 @@ function makeSpanLanes(days) {
   return lanes;
 }
 
-function makeMonth(month) {
+function makeMonth(month, highlights) {
   const section = node('section', 'calendar-month-section');
   section.id = `month-${month}`;
   const heading = node('h2', '', monthLabel.format(utcDate(`${month}-01`)));
@@ -346,9 +389,15 @@ function makeMonth(month) {
   const offset = utcDate(`${month}-01`).getUTCDay();
   const days = daysInMonth(month);
   const weekCount = Math.ceil((offset + days) / 7);
+  const currentWeek = month === firstMonth ? Math.floor((offset + Number(today.slice(-2)) - 1) / 7) : 0;
+  const pastWeeks = [];
   for (let week = 0; week < weekCount; week++) {
     const group = node('div', 'calendar-week');
     group.setAttribute('role', 'rowgroup');
+    if (week < currentWeek) {
+      group.hidden = !showPastWeeks;
+      pastWeeks.push(group);
+    }
     const row = node('div');
     row.setAttribute('role', 'row');
     const dates = [];
@@ -357,7 +406,7 @@ function makeMonth(month) {
       cell.setAttribute('role', 'gridcell');
       const day = week * 7 + column - offset + 1;
       const date = day < 1 || day > days ? null : `${month}-${String(day).padStart(2, '0')}`;
-      if (date) cell.append(makeDate(date));
+      if (date) cell.append(makeDate(date, highlights.get(date) || []));
       else cell.className = 'calendar-blank';
       dates.push(date);
       row.append(cell);
@@ -372,10 +421,30 @@ function makeMonth(month) {
       ranges.append(lanes);
       group.append(ranges);
     }
+    const agenda = makeAgenda(dates, highlights);
+    if (agenda) group.append(agenda);
     grid.append(group);
   }
   const header = node('div', 'calendar-month-header');
-  header.append(heading);
+  const title = node('div', 'calendar-month-title');
+  title.append(heading);
+  if (pastWeeks.length) {
+    const toggle = node('button', 'calendar-earlier');
+    toggle.type = 'button';
+    function syncEarlier() {
+      toggle.setAttribute('aria-expanded', String(showPastWeeks));
+      toggle.textContent = showPastWeeks ? 'Hide earlier weeks' : 'Show earlier weeks';
+      for (const group of pastWeeks) group.hidden = !showPastWeeks;
+      if (!showPastWeeks && dayButtons.get(focusDay)?.closest('.calendar-week')?.hidden) setRovingDate(today);
+    }
+    toggle.addEventListener('click', () => {
+      showPastWeeks = !showPastWeeks;
+      syncEarlier();
+    });
+    syncEarlier();
+    title.append(toggle);
+  }
+  header.append(title);
   if (grid.querySelector('.calendar-span')) {
     const legend = node('ul', 'calendar-duration-key');
     legend.setAttribute('aria-label', 'Multi-day event length');
@@ -418,7 +487,16 @@ function render() {
     else status.textContent = status.textContent.replace(' ', ' saved ');
   }
   dayButtons.clear();
-  monthsRoot.replaceChildren(...months.map(makeMonth));
+  const highlights = new Map();
+  for (const day of dates) {
+    const entries = dayIndex.get(day);
+    const previous = highlights.get(dateShift(day, -1)) || [];
+    const picks = dailyHighlights(entries, new Set(previous.map(row => row.event.title)));
+    highlights.set(day, picks);
+    // The names on the calendar must also appear first when a busy day opens.
+    if (picks.length) dayIndex.set(day, previewFirst(entries, picks));
+  }
+  monthsRoot.replaceChildren(...months.map(month => makeMonth(month, highlights)));
   // Lead with the first month containing a match on the saved calendar.
   // Earlier months remain reachable through Today, Back and the month picker.
   if (savedOnly.checked && first) {
@@ -496,6 +574,7 @@ function setRovingDate(day) {
 function moveFocus(day) {
   const button = dayButtons.get(day);
   if (!button) return;
+  if (button.closest('.calendar-week')?.hidden) monthsRoot.querySelector('.calendar-earlier')?.click();
   setRovingDate(day);
   button.focus({ preventScroll: true });
   const { top, bottom } = button.getBoundingClientRect();
@@ -607,7 +686,7 @@ function renderDayPage(requestedPage) {
 }
 
 function openDay(button) {
-  const day = button.dataset.date;
+  const day = button.dataset.date || button.dataset.day;
   setRovingDate(day);
   openEntries(button, dayLabel.format(utcDate(day)), dayIndex.get(day) || []);
 }
@@ -797,7 +876,7 @@ async function load() {
 }
 
 monthsRoot.addEventListener('click', (event) => {
-  const button = event.target.closest('.calendar-date');
+  const button = event.target.closest('.calendar-date, .calendar-agenda-day');
   if (button) openDay(button);
 });
 monthsRoot.addEventListener('keydown', (event) => {

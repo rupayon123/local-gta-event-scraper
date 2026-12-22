@@ -111,7 +111,9 @@
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d7d7dc' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4 4.5-4'/%3E%3C/svg%3E");
 }
 [data-theme="dark"] :focus-visible:not(.calendar-span, .calendar-chip),
-[data-theme="dark"] .segmented :focus-visible + span { outline-color: var(--ink); }
+[data-theme="dark"] .segmented :focus-visible + span,
+[data-theme="dark"] .focus-options :focus-visible + span,
+[data-theme="dark"] .calendar-toggle:has(input:focus-visible) { outline-color: #85c0ff; }
 [data-theme="dark"] .skip-link { color: var(--paper); }
 [data-theme="dark"] .brand-mark { filter: invert(1); }
 [data-theme="dark"] :is(.site-nav, .segmented, .filters, .notice, .explore-alerts, .site-footer,

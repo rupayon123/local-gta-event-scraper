@@ -37,7 +37,7 @@
   <main id="calendar-main" class="shell calendar-shell" tabindex="-1">
     <header class="calendar-heading">
       <h1>Event calendar</h1>
-      <p>Choose a day to see GTA events and nearby campus activities. Dates and times use Toronto time.</p>
+      <p>See daily highlights and multi-day events. Select any date for the full list. Times are local to Toronto.</p>
     </header>
 
     <details class="calendar-filter-panel" id="calendar-filter-panel" hidden>
@@ -189,7 +189,7 @@
   <dialog class="calendar-dialog" id="calendar-day" aria-labelledby="calendar-day-title">
     <header class="calendar-dialog-head">
       <div>
-        <h2 id="calendar-day-title"></h2>
+        <h2 id="calendar-day-title" tabindex="-1" autofocus></h2>
         <p id="calendar-day-count" role="status"></p>
       </div>
       <form method="dialog">

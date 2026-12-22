@@ -3,16 +3,6 @@
   padding-block: clamp(1.85rem, 5vw, 3.75rem) 3rem;
 }
 
-.alerts-page:focus {
-  outline: none;
-}
-
-.alerts-page:focus-visible h1 {
-  outline: 3px solid currentColor;
-  outline-offset: 2px;
-  border-radius: .08em;
-}
-
 .alert-heading {
   margin-bottom: 1.35rem;
 }

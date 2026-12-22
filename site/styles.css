@@ -23,7 +23,19 @@ button, input[type="checkbox"], select, summary { cursor: pointer; }
 button:disabled, input:disabled { cursor: default; }
 img { display: block; width: 100%; height: auto; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid #4d4d4d; outline-offset: 4px; }
+:focus-visible { outline: 2px solid #0065ce; outline-offset: 3px; }
+/* Skip links and deep links focus a landmark. Mark the heading, not the entire panel. */
+:is(main, section)[tabindex="-1"]:focus-visible,
+dialog h2[tabindex="-1"]:focus,
+#saved-title:focus-visible { outline: none; }
+main[tabindex="-1"]:focus-visible h1,
+section[tabindex="-1"]:focus-visible > :is(header, div):first-child :is(h1,h2),
+section[tabindex="-1"]:focus-visible > :is(h1,h2):first-child,
+#saved-title:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: .07em;
+  text-underline-offset: .2em;
+}
 .shell { max-width: 1280px; width: calc(100% - 7rem); margin-inline: auto; }
 .skip-link { position: absolute; top: .5rem; left: .5rem; z-index: 1; padding: .8rem 1rem; background: var(--ink); color: white; transform: translateY(-160%); }
 .skip-link:focus { transform: translateY(0); }
@@ -213,7 +225,7 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .segmented input { position: absolute; width: 100%; height: 100%; opacity: 0; margin: 0; }
 .segmented span { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: .85rem; border-radius: 1.3rem; color: #3f3f3f; font-size: .86rem; font-weight: 650; }
 .segmented :checked + span { color: var(--ink); background: #fff; box-shadow: 0 1px 3px #0002; }
-.segmented :focus-visible + span { outline: 3px solid #555; outline-offset: 2px; }
+.segmented :focus-visible + span { outline: 2px solid #0065ce; outline-offset: 2px; }
 .filters { padding: 1rem 1.15rem .72rem; border: 1px solid var(--rule); border-radius: 1rem; background: #f7f7f7; }
 .main-filters {
   grid-template-columns: minmax(0, 1.35fr) minmax(7.2rem, .65fr) minmax(9.6rem, .8fr) minmax(12.6rem, 1fr) minmax(15rem, 1.2fr);
@@ -350,12 +362,6 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
   gap: clamp(1.75rem, 5vw, 5rem);
   min-height: calc(100svh - 4.65rem);
   padding-block: 2rem;
-}
-.welcome:focus { outline: none; }
-.welcome:focus-visible h1 {
-  outline: 3px solid currentColor;
-  outline-offset: 2px;
-  border-radius: .08em;
 }
 .welcome-copy { padding-inline-start: clamp(0rem, 1.45vw, 1.3rem); }
 .welcome-copy h1 {
@@ -613,7 +619,7 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .focus-options .focus-check, .focus-options :checked + span path:first-child { display: none; }
 .focus-options :checked + span .focus-check { display: block; stroke-width: 2.5; }
 .focus-options :checked + span { background: var(--ink); border-color: var(--ink); color: white; }
-.focus-options :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.focus-options :focus-visible + span { outline: 2px solid #0065ce; outline-offset: 2px; }
 .alert-panel .event-focus, #calendar-filter-form .event-focus { margin-bottom: 1.1rem; }
 @container (max-width: 57rem) {
   .focus-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
