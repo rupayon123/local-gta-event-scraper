@@ -702,6 +702,7 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
   .welcome-art { width: min(100%, max(12rem, calc((100svh - 23.7rem) * .795))); }
 }
 @media (max-width: 374px) and (max-height: 625px) {
+  .welcome { gap: .4rem; padding-block: .45rem; }
   .welcome-copy h1 { font-size: 2rem; }
   .welcome-copy p { font-size: .91rem; margin-bottom: .6rem; }
   .welcome-art { width: min(100%, max(10rem, calc((100svh - 22.75rem) * .795))); }
