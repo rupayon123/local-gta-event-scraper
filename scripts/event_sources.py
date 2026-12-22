@@ -343,6 +343,83 @@ def _normalize(raw, source, base, window_start, window_end):
     return event
 
 
+# Only consume structured public inquiry fields. Calendar attendees, private
+# events, technical invitation senders and arbitrary text are not contacts.
+_CONTACT_EMAIL = re.compile(
+    r"[a-z0-9_+.'-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}", re.I | re.ASCII,
+)
+_CONTACT_PHONE = re.compile(
+    r"(?:\+?1[ .-]?)?(?:\([2-9]\d{2}\)|[2-9]\d{2})[ .-]?[2-9]\d{2}[ .-]?\d{4}"
+    r"(?:\s*(?:x|ext\.?|#)\s*\d{1,7})?", re.I | re.ASCII,
+)
+
+
+def _inquiry_email(value):
+    if not isinstance(value, str) or re.search(r"[\r\n]", value):
+        return ""
+    address = re.sub(r"^mailto:", "", html.unescape(value).strip(), flags=re.I)
+    if len(address) > 200 or not _CONTACT_EMAIL.fullmatch(address):
+        return ""
+    local, domain = address.casefold().split("@")
+    if (re.fullmatch(r"(?:do[._-]?not|no)[._-]?reply.*|calendar[._-]?invite.*|mailer-daemon|bounce.*", local)
+            or local.startswith(".") or local.endswith(".") or ".." in local
+            or domain.endswith(".calendar.google.com") or domain in {"example.invalid", "calendar.google.com"}):
+        return ""
+    return address
+
+
+def _inquiry_phone(value):
+    text = re.sub("^tel:", "", clean_text(value, 160), flags=re.I)
+    text = re.sub(r"\bextension\b", "ext.", text, flags=re.I)
+    text = re.sub(r"(?:;ext=|\s\*)(\d{1,7})$", r" ext. \1", text, flags=re.I)
+    if not _CONTACT_PHONE.fullmatch(text):
+        return ""
+    if len(text) == 10 and text.isdecimal():
+        return f"{text[:3]}-{text[3:6]}-{text[6:]}"
+    return text
+
+
+def _ical_contacts(component, source, link):
+    if str(component.get("CLASS", "PUBLIC")).upper() != "PUBLIC":
+        return []
+    contacts = []
+    for value in _taxons(component.get("CONTACT"))[:4]:
+        # Public library calendars use CONTACT:Name\, Email\, Phone.
+        parts = re.split(r"\s*[,;]\s*", clean_text(value, 512))
+        email = next((email for part in parts if (email := _inquiry_email(part))), "")
+        phone = next((phone for part in parts if (phone := _inquiry_phone(part))), "")
+        if email or phone:
+            name = parts[0] if re.fullmatch(r"[^@:\d<>]{2,100}", parts[0]) else source.get("name")
+            contacts.append(dict(name=name, role="Program inquiries", email=email, phone=phone))
+    for value in _taxons(component.get("ORGANIZER"))[:4]:
+        name = clean_text(getattr(value, "params", {}).get("CN"), 100)
+        # Calendar addresses duplicated as CN can be technical IDs or invites.
+        if not name or "@" in name or name.casefold() == "luma event":
+            continue
+        if (email := _inquiry_email(value)):
+            if not any(item["email"].casefold() == email.casefold() for item in contacts):
+                contacts.append(dict(name=name, role="Event organizer", email=email))
+        elif source.get("icalLinkStyle") == "luma" and web_url(link):
+            contacts.append(dict(name=name, role="Host via Luma", url=link))
+    return contacts
+
+
+def _tribe_contacts(item, venue, base):
+    contacts = []
+    for entry, field, role in [
+        *((o, "organizer", "Event organizer") for o in _taxons(item.get("organizer"))[:6]),
+        (venue, "venue", "Venue inquiries"),
+    ]:
+        if not isinstance(entry, dict) or not (name := clean_text(entry.get(field), 100)):
+            continue
+        email = _inquiry_email(entry.get("email"))
+        phone = _inquiry_phone(entry.get("phone"))
+        url = web_url(entry.get("url"), base) or web_url(entry.get("website"))
+        if email or phone or (field == "organizer" and url):
+            contacts.append(dict(name=name, role=role, email=email, phone=phone, url=url))
+    return sorted(contacts, key=lambda row: not (row["phone"] or row["email"]))
+
+
 def _ical_rows(body, source, window_start, window_end):
     calendar = Calendar.from_ical(body)
     participants = calendar.walk("VEVENT")
@@ -416,6 +493,7 @@ def _ical_rows(body, source, window_start, window_end):
             "url": link,
             "tags": tags,
             "price": _price(component.get("X-COST")),
+            "contacts": _ical_contacts(component, source, link),
         }
 
 
@@ -450,7 +528,20 @@ def _xml_schedule(item, start_names, end_names):
     return start, end
 
 
-def _rss_rows(body):
+def _rss_contacts(item, publisher):
+    # BiblioCommons embeds a program contact on the item. The channel owner
+    # and metadata author can be different from the event organizer.
+    for node in item:
+        if _local_tag(node.tag) != "contact":
+            continue
+        email = _inquiry_email(_xml_text(node, "email"))
+        phone = _inquiry_phone(_xml_text(node, "phone", "telephone"))
+        if email or phone:
+            name = clean_text(_xml_text(node, "name"), 100) or publisher
+            yield dict(name=name, role="Program inquiries", email=email, phone=phone)
+
+
+def _rss_rows(body, publisher=""):
     try:
         root = ElementTree.fromstring(body)
     except ElementTree.ParseError:
@@ -490,6 +581,7 @@ def _rss_rows(body):
             "municipality": _xml_text(location, "city", "addresslocality"),
             "url": _xml_href(item),
             "externalId": _xml_text(item, "guid", "id", "eventid"),
+            "contacts": list(_rss_contacts(item, publisher))[:8],
             "description": _xml_text(item, "description", "summary", "content"),
             "online": _truth(_xml_text(item, "isvirtual", "isonline")),
             "status": _xml_text(item, "status", "eventstatus"),
@@ -561,6 +653,7 @@ def _tribe_rows(source, window_start, window_end):
                 "end": end,
                 "url": web_url(item.get("url"), resolved),
                 "venue": venue.get("venue"),
+                "contacts": _tribe_contacts(item, venue, resolved),
                 "municipality": venue_city,
                 "description": item.get("description"),
                 "price": price,
@@ -652,8 +745,8 @@ def _schema_contacts(node, page_url):
         for entry in [organizer, *_taxons(organizer.get("contactPoint"))]:
             if not isinstance(entry, dict):
                 continue
-            email = entry.get("email")
-            phone = entry.get("telephone")
+            email = _inquiry_email(entry.get("email"))
+            phone = _inquiry_phone(entry.get("telephone"))
             url = web_url(entry.get("url") or organizer.get("url"), page_url) or page_url
             if email or phone:
                 contacts.append({"name": organizer.get("name"), "role": entry.get("contactType") or "Organizer",
@@ -857,7 +950,7 @@ def fetch_source(source, window_start, window_end):
         if kind == "ics":
             rows = _ical_rows(body, source, window_start, window_end)
         elif kind in {"rss", "xml"}:
-            rows = _rss_rows(body)
+            rows = _rss_rows(body, source.get("name", ""))
         elif kind == "tpl-json":
             rows = _tpl_rows(body)
         else:

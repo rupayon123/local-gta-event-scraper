@@ -120,17 +120,102 @@ def _schedule(item, instant):
     return instant, None, venue
 
 
+# Official inquiries pages checked 2026-12-22. These are venue contacts,
+# not necessarily the producer of a show using the venue.
+_CITY_ARTS = "https://www.toronto.ca/explore-enjoy/history-art-culture/"
+_VENUE_CONTACTS = {
+    "Clark Centre for the Arts": (
+        "Clark Centre for the Arts", "Venue bookings", "cca@toronto.ca", "416-396-4800",
+        "https://www.toronto.ca/services-payments/venues-facilities-bookings/booking-city-facilities/rentals-parties/"),
+    "Toronto Sculpture Garden": (
+        "Katriina Campitelli", "Public Art Officer · Toronto Sculpture Garden",
+        "Katriina.Campitelli@toronto.ca", "647-458-5657",
+        _CITY_ARTS + "public-art/public-art-monuments-collection/comp-sculpture-garden/"),
+    "Evergreen Brick Works": (
+        "Evergreen Brick Works", "Venue inquiries", "info@evergreen.ca", "416-596-7670",
+        "https://www.evergreen.ca/about-us/contact-us/"),
+    "Leslie Grove Gallery": (
+        "Artists’ Network", "Leslie Grove Gallery inquiries", "info@artistsnetwork.ca", "416-465-0302",
+        "https://www.artistsnetwork.ca/contact"),
+    "Urbanspace Gallery": (
+        "Urbanspace Gallery", "Venue events", "events@urbanspace.org", "", "https://www.urbanspacegallery.ca/"),
+    "Minami Toronto": (
+        "Minami Toronto", "Venue inquiries", "info@minamitoronto.com", "416-519-9182",
+        "https://www.minamitoronto.com/contact"),
+    "Young People's Theatre": (
+        "Young People’s Theatre", "Venue box office", "", "416-862-2222 x1",
+        "https://www.youngpeoplestheatre.org/about-ypt/faqs/"),
+    "Ignite Gallery": (
+        "OCAD University", "Venue switchboard", "", "416-977-6000", "https://www.ocadu.ca/"),
+    "Toronto Reference Library, TD Gallery": (
+        "Toronto Public Library", "Answerline", "answerline@tpl.ca", "416-397-5981", "https://tpl.ca/locations/trl/"),
+    "Meridian Hall": (
+        "TO Live", "Venue box office", "boxoffice@tolive.com", "416-366-7723",
+        "https://www.tolive.com/Event-Details-Page/reference/Giggly-Squad-2027"),
+    "Toronto History Museums": (
+        "Toronto History Museums", "Museum team", "tohistorymuseums@toronto.ca", "",
+        _CITY_ARTS + "museums/global-table-toronto/"),
+}
+
+
+def _local_contacts(item):
+    # Program pages take precedence over location. A market may have a
+    # different operator from the host venue, even at the same street address.
+    title = clean_text(item.get("event_name"), 220)
+    if title.startswith("Skate Lending Library at "):
+        yield ("Anthony De Laurentis", "Supervisor, Community Recreation · Skate Lending Library",
+               "anthony.delaurentis@toronto.ca", "416-394-5433",
+               "https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/"
+               "ice-snow-activities/public-leisure-skating/skate-lending-library/")
+    if title == "Allan Gardens Saturday Farmers' Market":
+        yield ("Friends of Allan Gardens", "Farmers’ market inquiries", "market@friendsofallangardens.ca", "",
+               "https://www.friendsofallangardens.ca/saturday-farmers-market")
+        yield ("Friends of Allan Gardens", "General inquiries", "info@friendsofallangardens.ca", "",
+               "https://www.friendsofallangardens.ca/saturday-farmers-market")
+    if title == "Sorauren Farmers' Market":
+        yield ("Sorauren Farmers’ Market", "Market contact form", "", "", "https://www.soraurenmarket.com/contact")
+    places = item.get("event_locations") or []
+    if len(places) == 1 and isinstance(places[0], dict):
+        venue = clean_text(places[0].get("location_name"), 160)
+        if venue in _VENUE_CONTACTS:
+            yield _VENUE_CONTACTS[venue]
+        if venue == "Evergreen Brick Works":
+            yield ("Evergreen Brick Works", "Event space rental", "events@evergreen.ca", "416-586-1414",
+                   "https://www.evergreen.ca/about-us/contact-us/")
+
+
+def _organizer(item):
+    # Sponsors, funders and internal submission owners are not inquiry contacts.
+    partners = item.get("partnerships")
+    if not isinstance(partners, list):
+        return ""
+    for key in ("event_produced_by", "event_presented_by"):
+        names = [re.sub(r"^by\s+", "", clean_text(p.get("text"), 100), flags=re.I)
+                 for p in partners if isinstance(p, dict) and p.get("value") == key]
+        if any(names):
+            return " / ".join(dict.fromkeys(filter(None, names)))
+    return ""
+
+
 def _contacts(item, listing):
     contacts = []
+    organizer = _organizer(item)
     for prefix, role in (("event", "Event inquiries"), ("ticket", "Tickets")):
         email = item.get(prefix + "_email")
         phone = item.get(prefix + "_telephone")
         extension = item.get(prefix + "_telephone_ext")
         if phone and extension:
             phone = f"{phone} ext {extension}"
-        url = web_url(clean_text(item.get(prefix + "_website"), 1800).rstrip(".,"))
-        if email or phone or url:
-            contacts.append({"role": role, "email": email, "phone": phone, "url": url or listing})
+        target = clean_text(item.get(prefix + "_website"), 1800).rstrip(".,")
+        if re.fullmatch(r"(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/[^\s]*)?", target, re.I):
+            target = "https://" + target
+        url = web_url(target)
+        if email or phone or url or (prefix == "event" and organizer):
+            contacts.append({"name": organizer if prefix == "event" else "", "role": role,
+                             "email": email, "phone": phone, "url": url or listing})
+    for name, role, email, phone, url in _local_contacts(item):
+        contacts.append({"name": name, "role": role, "email": email, "phone": phone, "url": url})
+    contacts.sort(key=lambda row: not (row.get("phone") or row.get("email")))
     for key, host, label in (("facebook_url", "facebook.com", "Facebook"),
                              ("instagram_url", "instagram.com", "Instagram")):
         value = clean_text(item.get(key), 240).lstrip("@")

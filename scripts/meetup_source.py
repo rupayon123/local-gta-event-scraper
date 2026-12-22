@@ -62,6 +62,10 @@ def _open_event(item):
             continue
         # The staging library may rebuild IDs. Keep a stable public event URL.
         row.update(externalId=link, contacts=[])
+        if host == "heritagetrust.on.ca" and parts.path == "/ewg/calendar/cinderella":
+            row["url"] = "https://www.heritagetrust.on.ca/ewg/calendar/cinderella"
+        elif host == "torontorailwaymuseum.com" and parts.path.rstrip("/") == "/event/holiday-chocolate-tasting-7":
+            row["url"] = "https://tastytourstoronto.com/holiday-chocolate-tastings-food-tours/"
         if platform:
             row.update(discoveryPlatform=platform[0], discoveryUrl=link)
         yield row

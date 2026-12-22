@@ -62,6 +62,77 @@ export function publicContacts(event) {
   return contacts.filter(({ email, phone, url }) => email || phone || url);
 }
 
+// Convert a single published line into a dial link. Never concatenate alternate numbers.
+export function contactPhoneUrl(value) {
+  const parts = /^([+]?\d[\d. ()-]*|\(\d{3}\)[\d. -]+?)(?:\s*(?:ext\.?|x|#)\s*(\d{1,10}))?$/i.exec(value);
+  if (!parts) return '';
+  const digits = parts[1].replace(/\D/g, '');
+  let number;
+  if (parts[1].startsWith('+') && /^[1-9]\d{6,14}$/.test(digits)) number = '+' + digits;
+  else if (/^1?\d{10}$/.test(digits)) number = '+1' + digits.slice(-10);
+  else return '';
+  return 'tel:' + number + (parts[2] ? ';ext=' + parts[2] : '');
+}
+
+function contactLabel(index, count) {
+  if (!index) return 'Primary';
+  return count > 2 ? 'Backup ' + index : 'Backup';
+}
+
+function contactField(parent, text, href = '', className = '') {
+  const element = document.createElement(href ? 'a' : 'span');
+  element.textContent = text;
+  if (className) element.className = className;
+  if (href) element.href = href;
+  if (href.startsWith('http')) {
+    element.target = '_blank';
+    element.rel = 'noopener noreferrer';
+  }
+  parent.append(element);
+  return element;
+}
+
+// Both the calendar and the directory show the same published order and provenance.
+export function contactPanel(event) {
+  const contacts = publicContacts(event);
+  const panel = document.createElement('details');
+  const summary = document.createElement('summary');
+  panel.className = 'verified-contacts';
+  summary.textContent = contacts.length > 1
+    ? 'Contacts · ' + (contacts.length - 1) + (contacts.length === 2 ? ' backup' : ' backups')
+    : 'Contact details';
+  panel.append(summary);
+  const list = document.createElement('div');
+  list.className = 'contact-list';
+  panel.append(list);
+  if (!contacts.length) {
+    contactField(list, 'No public contact listed.', '', 'contact-note');
+    const link = safeWebUrl(event.opportunity?.actionUrl) || safeWebUrl(event.url) || safeWebUrl(event.sourceUrl);
+    if (link) contactField(list, 'Check the listing ↗', link);
+    return panel;
+  }
+  for (const [index, { name, role, email, phone, url }] of contacts.entries()) {
+    const row = document.createElement('div');
+    row.className = 'contact-entry';
+    contactField(row, contactLabel(index, contacts.length), '', 'contact-rank');
+    contactField(row, name || role || 'Name unlisted', '', 'contact-name');
+    if (name && role && role !== name) contactField(row, role, '', 'contact-note');
+    if (email) contactField(row, email, 'mailto:' + encodeURIComponent(email).replace('%40', '@'));
+    if (phone) contactField(row, phone, contactPhoneUrl(phone));
+    if (!phone || !email) {
+      const missing = email ? 'Phone unlisted' : phone ? 'Email unlisted' : 'Email and phone unlisted';
+      contactField(row, missing, '', 'contact-note');
+    }
+    if (url) {
+      const link = contactField(row, 'Contact source ↗', url, 'contact-source');
+      link.setAttribute('aria-label', 'Contact source for ' + (name || role || event.title));
+    }
+    list.append(row);
+  }
+  if (contacts.length === 1) contactField(list, 'No backup contact listed.', '', 'contact-note');
+  return panel;
+}
+
 function cleanFeature(value) {
   if (Array.isArray(value)) return value.map((item) => oneLine(item, 150)).filter(Boolean).slice(0, 15);
   return oneLine(value, 180) || (value === true);
@@ -212,7 +283,7 @@ export function formatEventBrief(event, now = new Date()) {
   const interests = eventFocusLabels(row).filter((label) => label !== season);
   const location = [...new Set([row.venue, row.municipality, row.region].filter(Boolean))].join(', ');
   const contactLines = contacts.map(({ name, role, email, phone, url }) => [
-    [name, role].filter(Boolean).join(' — ') || 'Organizer contact', email, phone, url,
+    [name, role].filter(Boolean).join(' — ') || 'Name unlisted', email || 'Email unlisted', phone || 'Phone unlisted', url,
   ].filter(Boolean).join(' | '));
   return [
     row.title,
@@ -236,8 +307,9 @@ export function formatEventBrief(event, now = new Date()) {
     opportunity?.detail && `Participation details: ${opportunity.detail}`,
     opportunity?.actionUrl && `Organizer action link${opportunity.label ? ` (${opportunity.label})` : ''}: ${opportunity.actionUrl}`,
     'Public contacts:',
-    ...contactLines.map((contact) => `- ${contact}`),
-    !contactLines.length && '- Direct contact details are unlisted. Use the organizer link above.',
+    ...contactLines.map((contact, index) => `- ${contactLabel(index, contactLines.length)} · ${contact}`),
+    !contactLines.length && '- No public contact listed. Check the event website.',
+    contactLines.length === 1 && '- No backup contact listed.',
     opportunity?.status === 'organizer-invites' && 'Confirm current availability and eligibility before applying.',
   ].filter(Boolean).join('\n');
 }

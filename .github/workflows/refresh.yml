@@ -31,7 +31,8 @@ permissions: {}
 
 concurrency:
   group: gta-event-refresh
-  cancel-in-progress: false
+  # A queued recovery must never prevent the next scheduled refresh.
+  cancel-in-progress: true
 
 jobs:
   refresh:
@@ -41,7 +42,7 @@ jobs:
     runs-on: >-
       ${{ (github.event.schedule == '37 12 * * *' || inputs.recovery ||
           (github.event_name == 'push' && endsWith(github.event.head_commit.message, '[retry-missed]')))
-          && 'macos-latest' || 'ubuntu-latest' }}
+          && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: write

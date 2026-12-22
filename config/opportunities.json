@@ -2717,7 +2717,8 @@
       "allDay": true,
       "region": "Halton",
       "municipality": "Oakville",
-      "venue": "Parkway Conference Centre",
+      "venue": "Oakville Conference Centre",
+      "originalVenue": "Parkway Conference Centre",
       "url": "https://obiaa.com/conference/",
       "source": "Ontario Business Improvement Area Association",
       "sourceId": "obiaa",
@@ -3701,9 +3702,9 @@
       "opportunity": {
         "type": "public-expos",
         "status": "review",
-        "label": "Ask about exhibiting",
-        "detail": "The conference focuses on literacy instruction and intervention for educators. The organizer posts exhibiting and sponsorship information. Ask about current terms.",
-        "actionUrl": "https://conference.idaontario.com/contact/"
+        "label": "Review sponsorship options",
+        "detail": "The organizer reports that exhibitor space is sold out. Sponsorship applications are still listed for this literacy education conference.",
+        "actionUrl": "https://conference.idaontario.com/sponsor-exhibit-2027/"
       },
       "contacts": [
         {

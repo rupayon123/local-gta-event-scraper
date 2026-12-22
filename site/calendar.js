@@ -3,7 +3,7 @@ import { durations, eventDuration } from './calendar-duration.js';
 import { matchesCampus, populateCampuses, matchesRegion } from './campus.js';
 import { focusControls } from './focus-controls.js';
 import { FOCUS_LABELS, eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity } from './event-focus.js';
-import { copyEvent, dateKey, eventPlace, safeWebUrl, savedIds, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
+import { contactPanel, copyEvent, dateKey, eventPlace, safeWebUrl, savedIds, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
@@ -512,7 +512,7 @@ function makeDetail({ event, first, last }, saved) {
   const sourceUrl = safeWebUrl(event.sourceUrl);
   const discoveryUrl = safeWebUrl(event.discoveryUrl);
   const links = node('div', 'calendar-detail-actions');
-  const sources = [[actionUrl, 'Participation details'], [sourceUrl, 'Organizer website'],
+  const sources = [[actionUrl, 'Participation details'], [sourceUrl, 'Event source'],
     [discoveryUrl, 'Public announcement']];
   for (const [address, label] of sources) {
     if (!address || address === url) continue;
@@ -523,6 +523,7 @@ function makeDetail({ event, first, last }, saved) {
     links.append(link);
   }
   if (links.childElementCount) item.append(links);
+  item.append(contactPanel(event));
   addEventActions(item, event, saved);
   return item;
 }

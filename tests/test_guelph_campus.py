@@ -67,6 +67,14 @@ class GuelphCalendarTests(unittest.TestCase):
         with self.assertRaises(SourceError):
             self.rows('uog-csa', '[]')
 
+    def test_fair_dates_in_serialized_page_and_missing_markup(self):
+        item = '<li data-list-item-id="x"><a href="/winter">Winter Job Fair</a>January 7, 2027</li>'
+        page = 'Job and Career Fairs<script>self.__next_f.push(' + json.dumps([1, item]) + ')</script>'
+        row, = self.rows("uog-employers", page)
+        self.assertEqual(row["start"], date(2027, 1, 7))
+        with self.assertRaises(SourceError):
+            self.rows("uog-employers", "Job and Career Fairs<script>invalid</script>")
+
     def test_main_calendar_rejects_offsite_online_and_missing_city(self):
         programs = [
             dict(title='Owl Prowl', venue='Arboretum', municipality='Guelph'),

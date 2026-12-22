@@ -269,10 +269,26 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .lead-fields input { width: 4.15rem; padding: .35rem .48rem; }
 .lead-fields select { padding: .35rem .38rem; }
 .event-planning { margin: -.23rem 0 .45rem; color: #505050; font-size: .82rem; font-weight: 575; }
-.verified-contacts { margin: .12rem 0 .65rem; }
-.verified-contacts summary { display: flex; width: fit-content; padding: .55rem 0; color: #343434; font-size: .8rem; font-weight: 680; }
-.contact-list { display: grid; gap: .42rem; margin: 0; padding: 0; list-style: none; font-size: .79rem; }
-.contact-list li { display: grid; gap: .12rem; overflow-wrap: anywhere; }
+.verified-contacts { min-width: 0; margin: .12rem 0 .4rem; }
+.verified-contacts summary { width: fit-content; min-height: 44px; color: var(--ink); font-size: .84rem; font-weight: 680; }
+.contact-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: .8rem .9rem .35rem;
+  border-radius: .8rem;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: .84rem;
+  overflow-wrap: anywhere;
+}
+.contact-entry { display: grid; grid-template-columns: minmax(0, 1fr); }
+.contact-entry + .contact-entry { margin-top: .35rem; padding-top: .8rem; border-top: 1px solid var(--rule); }
+.contact-rank { width: fit-content; padding: .12rem .48rem; margin-bottom: .35rem; border-radius: 1rem; background: var(--accent-soft); font-size: .73rem; font-weight: 650; }
+.contact-entry:first-child .contact-rank { background: var(--ink); color: var(--paper); }
+.contact-name { font-weight: 680; font-size: .89rem; }
+.contact-note { color: var(--soft-ink); font-size: .8rem; }
+.contact-list a { display: grid; align-items: center; width: fit-content; max-width: 100%; min-height: 44px; padding-block: .33rem; }
+.contact-list .contact-source { color: var(--soft-ink); font-size: .8rem; }
 .event-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-top: .6rem; }
 .event-actions button {
   min-height: 44px;

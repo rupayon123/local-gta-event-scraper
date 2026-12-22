@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from event_dedup import deduplicate
 from event_sources import CAMPUS_PARTNERS, fetch_source
 from participation import label_actions
+from published_contacts import apply_directory
 
 TORONTO = ZoneInfo("America/Toronto")
 ROOT = Path(__file__).resolve().parents[1]
@@ -264,6 +265,9 @@ def event_opportunity(raw, source, title, category, link):
             return {"type": opportunity_type, "status": status, "label": label,
                     "detail": detail, "actionUrl": website(curated.get("actionUrl")) or link}
 
+    # These are small social walks whose host explicitly rules out pitches.
+    if source.get("id") == "luma-exp-city":
+        return None
     if re.search(r"\bcareer fair prep\b", title, re.I):
         return None
     is_program = re.search(r"\b(?:storytimes?|story time|classes?|camps?|workshops?)\b", title, re.I)
@@ -396,6 +400,8 @@ def event_record(raw, source, start_day, end_day):
         municipality = clean(source.get("municipality"), 80)
 
     venue = clean(raw.get("venue"), 160)
+    if venue == "None":
+        venue = ""
     category, seasonal = classify(raw, source, title)
     price = raw.get("price", "unknown")
     if price not in ("free", "paid", "unknown"):
@@ -406,8 +412,10 @@ def event_record(raw, source, start_day, end_day):
     if ends is not None:
         end_value = ends.date().isoformat() if all_day else ends.isoformat(timespec="minutes")
     external = clean(raw.get("externalId"), 200)
+    # An organizer's venue correction must not invalidate a saved event.
+    id_venue = (raw.get("originalVenue") or venue) if source.get("kind") == "curated" else venue
     id_parts = (source["id"], external, start_value) if external else (
-        source["id"], normalized(title), start_value, normalized(venue)
+        source["id"], normalized(title), start_value, normalized(id_venue)
     )
     public_source_url = website(source.get("pageUrl") or source.get("site") or source["url"]) or link
     contacts = public_contacts(raw.get("contacts"), link)
@@ -536,7 +544,7 @@ def collect_with_backup(source, today, until, earlier, last_check):
     return alternate, events, None
 
 
-def refresh(registry, output, digest_output, now, window_days, retry_missed=False):
+def refresh(registry, output, digest_output, now, window_days, retry_missed=False, directory=None):
     today = now.astimezone(TORONTO).date()
     until = today + timedelta(days=window_days)
     timestamp = now.isoformat(timespec="seconds")
@@ -630,6 +638,8 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
         return previous
     unique = deduplicate(chosen.values(), normalized)
     events = sorted(unique, key=lambda event: (event["start"], event["region"], event["title"].casefold()))
+    if directory is not None:
+        apply_directory(events, directory, public_contacts)
     event_counts = {region: sum(event["region"] == region for event in events) for region in REGIONS}
     envelope = {
         "generatedAt": timestamp, "updatedAt": timestamp, "events": events, "sources": status,
@@ -651,7 +661,19 @@ def main():
     parser.add_argument("--window-days", type=int, default=90, choices=range(1, 366), metavar="1–365")
     parser.add_argument("--retry-missed", action="store_true",
                         help="Only retry calendars without a successful check today in Toronto")
+    parser.add_argument("--contacts", type=Path, default=ROOT / "config/contacts.json")
+    parser.add_argument("--contacts-only", action="store_true",
+                        help="Update published contacts without changing the calendar check times")
     args = parser.parse_args()
+    directory = read_file(args.contacts, {})
+    if args.contacts_only:
+        previous = read_file(args.out, {})
+        if not previous.get("updatedAt") or not previous.get("events"):
+            parser.error("Contact updates require a prior calendar snapshot")
+        apply_directory(previous["events"], directory, public_contacts)
+        write_digest_snapshots(args.digest_out, previous["events"], datetime.fromisoformat(previous["updatedAt"]))
+        write_file(args.out, previous)
+        return
     sources = read_file(args.registry, [])
     curated = read_file(args.opportunities, {})
     for source in curated.get("sources", []):
@@ -663,7 +685,7 @@ def main():
     ids = {source["id"] for source in sources}
     if not sources or len(ids) != len(sources) or any(source["region"] not in REGIONS for source in sources):
         parser.error("Registry must contain unique source IDs and valid regions.")
-    result = refresh(sources, args.out, args.digest_out, datetime.now(timezone.utc), args.window_days, retry_missed=args.retry_missed)
+    result = refresh(sources, args.out, args.digest_out, datetime.now(timezone.utc), args.window_days, retry_missed=args.retry_missed, directory=directory)
     coverage = ", ".join(f"{name}: {count}" for name, count in result["coverage"]["regions"].items())
     calendar_checks = [source for source in result["sources"] if source["status"] != "listed"]
     active = sum(source["status"] == "ok" for source in calendar_checks)

@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from event_sources import SourceError, _normalize  # noqa: E402
-from toronto_festivals import _records, festival_rows  # noqa: E402
+from toronto_festivals import _contacts, _records, festival_rows  # noqa: E402
 
 
 class FestivalTests(unittest.TestCase):
@@ -19,6 +19,40 @@ class FestivalTests(unittest.TestCase):
         for body in (data[:-1], data[:-10], b'{"value":[{},]}', b'{"other":[]}'):
             with self.assertRaises(SourceError):
                 list(_records([body]))
+
+    def test_public_organizer_and_ticket_channels_remain_distinct(self):
+        item = {
+            "__Owner": "Private submitter",
+            "partnerships": [
+                {"value": "event_supported_by", "text": "Supporter"},
+                {"value": "event_presented_by", "text": "Presenter"},
+                {"value": "event_produced_by", "text": "Producer"},
+            ],
+            "event_email": "office@example.org", "event_telephone": "416-555-0100",
+            "event_telephone_ext": "73", "event_website": "example.org/shows",
+            "ticket_email": "tickets@example.org",
+        }
+        rows = _contacts(item, "https://example.org/calendar")
+        self.assertEqual(rows[0]["name"], "Producer")
+        self.assertEqual(rows[0]["phone"], "416-555-0100 ext 73")
+        self.assertEqual(rows[0]["url"], "https://example.org/shows")
+        self.assertEqual(rows[1]["name"], "")
+        self.assertEqual(rows[1]["email"], "tickets@example.org")
+        item["partnerships"] = item["partnerships"][:1]
+        self.assertEqual(_contacts(item, "https://example.org")[0]["name"], "")
+
+    def test_official_venue_contact_when_only_a_link_was_submitted(self):
+        item = {"event_website": "https://example.org/exhibit",
+                "event_locations": [{"location_name": "  Clark Centre for the Arts "}]}
+        rows = _contacts(item, "https://example.org")
+        self.assertEqual(rows[0]["role"], "Venue bookings")
+        self.assertEqual(rows[0]["email"], "cca@toronto.ca")
+        self.assertEqual(rows[0]["phone"], "416-396-4800")
+        self.assertEqual(rows[1]["url"], "https://example.org/exhibit")
+        item["event_locations"].append({"location_name": "Another gallery"})
+        self.assertEqual(len(_contacts(item, "https://example.org")), 1)
+        item["event_locations"] = [{"location_name": "Another Clark Centre for the Arts"}]
+        self.assertEqual(len(_contacts(item, "https://example.org")), 1)
 
     def test_calendar_deduplication_and_contacts(self):
         source = {"url": "https://example.org/archive", "pageUrl": "https://example.org/calendar/"}

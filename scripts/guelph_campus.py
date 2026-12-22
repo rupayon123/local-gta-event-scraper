@@ -79,7 +79,20 @@ def _fairs(source, html, url):
     # Use only concretely dated entries on the employer's public calendar.
     if 'Job and Career Fairs' not in html:
         raise SourceError('Missing employer calendar')
-    for item in re.findall(r'<li\b[^>]*class="uofg-list-item[^"]*"[^>]*>(.*?)</li>', html, re.S):
+    items = re.findall(r'<li\b[^>]*class="uofg-list-item[^"]*"[^>]*>(.*?)</li>', html, re.S)
+    if not items:
+        # The no-JavaScript response sometimes carries the fair list only
+        # in the page's serialized content. Decode the JSON without executing it.
+        for payload in re.findall(r'self\.__next_f\.push\((\[1,.*?\])\)\s*;?</script>', html, re.S):
+            try:
+                chunk = json.loads(payload)[1]
+            except (IndexError, ValueError):
+                continue
+            if isinstance(chunk, str):
+                items.extend(re.findall(r'<li\b[^>]*data-list-item-id="[^"]+"[^>]*>(.*?)</li>', chunk, re.S))
+    if not items:
+        raise SourceError("Employer calendar could not be read")
+    for item in items:
         link = re.search(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', item, re.S)
         if not link:
             continue

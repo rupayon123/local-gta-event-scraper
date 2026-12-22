@@ -755,7 +755,7 @@ function eventSchedule(event, firstDay, lastDay) {
 function publishedContacts(value) {
   if (!Array.isArray(value)) return [];
   const lines = [];
-  for (const contact of value.slice(0, 6)) {
+  for (const contact of value.slice(0, 8)) {
     if (!contact || typeof contact !== 'object') continue;
     const name = detailText(contact.name, 120);
     const role = detailText(contact.role, 120);
@@ -766,7 +766,8 @@ function publishedContacts(value) {
     const label = name && role ? `${name} (${role})` : name || role;
     lines.push([label, EMAIL.test(email) ? email : '', phone, url].filter(Boolean).join(' · '));
   }
-  return [...new Set(lines)];
+  return [...new Set(lines)].map((line, index) =>
+    `${index === 0 ? 'Primary contact' : 'Backup contact'} · ${line}`);
 }
 
 function eventBrief(candidate) {
@@ -887,15 +888,11 @@ async function digestPayload(env, staged, subscribers) {
   return messages.filter(Boolean);
 }
 
-export async function sendDailyDigests(env, snapshot) {
+export async function sendDailyDigests(env, source) {
   if (!emailAlertsEnabled(env)) return {status: 'disabled', sent: 0};
   const provider = mailProvider(env);
   const db = env.SUBSCRIPTIONS;
   const now = Date.now();
-  if (!Array.isArray(snapshot?.events) || !Number.isFinite(Date.parse(snapshot.updatedAt))
-      || Date.parse(snapshot.updatedAt) < now - 36 * HOUR) {
-    return {status: 'stale', sent: 0};
-  }
   const today = torontoDay.format(now);
   const day = today;
   const [previous, active] = await db.batch([
@@ -912,6 +909,17 @@ export async function sendDailyDigests(env, snapshot) {
   if (!batch) {
     const activeSubscribers = subscribersDue(active.results, today, now);
     if (!activeSubscribers.length) return {status: 'empty', sent: 0};
+    // Avoid fetching and parsing a multi-megabyte feed for empty days, completed batches
+    // or retries of a delivery that has already been staged.
+    const snapshot = typeof source === 'function' ? await source({
+      opportunitiesOnly: activeSubscribers.every(({filters}) => filters.mode === 'opportunities'),
+      longestCadence: activeSubscribers.some(({filters}) => filters.cadence === 'monthly') ? 'monthly'
+        : activeSubscribers.some(({filters}) => filters.cadence === 'weekly') ? 'weekly' : 'daily',
+    }) : source;
+    if (!Array.isArray(snapshot?.events) || !Number.isFinite(Date.parse(snapshot.updatedAt))
+        || Date.parse(snapshot.updatedAt) < now - 36 * HOUR) {
+      return {status: 'stale', sent: 0};
+    }
     const candidates = prepareCandidates(snapshot.events, now, today, activeSubscribers);
     if (!candidates.length) return {status: 'empty', sent: 0};
     const receipts = await db.prepare('SELECT subscription_id, event_ids_json FROM digest_event_receipts').all();

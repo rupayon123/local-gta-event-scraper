@@ -17,6 +17,17 @@ def write_samples(feed, output):
                       ensure_ascii=False, separators=(",", ":"))
 
 
+def write_opportunity_digests(root):
+    """Publish smaller copies for subscriptions that never request calendar-only records."""
+    for suffix in ("", "-weekly", "-monthly"):
+        source = root / f"digest-events{suffix}.json"
+        feed = json.loads(source.read_text(encoding="utf-8"))
+        feed["events"] = [event for event in feed["events"] if event.get("opportunity")]
+        with (root / f"digest-opportunities{suffix}.json").open("w", encoding="utf-8") as output:
+            json.dump(feed, output, ensure_ascii=False, separators=(",", ":"))
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent / "public" / "data"
     write_samples(json.loads((root / "events.json").read_text(encoding="utf-8")), root / "by-id")
+    write_opportunity_digests(root)

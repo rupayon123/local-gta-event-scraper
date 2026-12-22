@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {FOCUS_LABELS} from '../site/event-focus.js';
+import worker from '../worker/index.js';
 import {handleSubscriptionRequest, normalizeFilters, sendDailyDigests} from '../worker/subscriptions.js';
 
 const origin = 'https://gta-events.example.net';
@@ -10,6 +11,71 @@ const endpoint = `${origin}/api/subscriptions`;
 const north = 'Toronto';
 const inbox = 'manager@example.net';
 const now = Date.parse('2026-12-22T15:00:00Z');
+
+test('scheduled delivery waits for due subscribers, uses the smallest suitable feed and includes all eight contacts', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  t.mock.method(Date, 'now', () => now);
+  const insert = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  const loads = [];
+  const contacts = Array.from({length: 8}, (_, i) => ({
+    name: `Team ${i + 1}`, role: 'Inquiries', email: `team${i + 1}@example.net`, phone: `416-555-012${i}`,
+  }));
+  const event = {id: 'market', title: 'Winter market', region: 'Toronto', start: '2026-12-25', allDay: true,
+    discoveredAt: new Date(now - 5000).toISOString(), url: 'https://market.example.net',
+    opportunity: {type: 'holiday-markets', status: 'review'}, contacts};
+  env.ASSETS = {fetch: async url => {
+    loads.push(new URL(url).pathname);
+    return Response.json({updatedAt: new Date(now).toISOString(), events: [event]});
+  }};
+  const run = () => worker.scheduled({scheduledTime: now}, env);
+  await run();
+  insert.run(crypto.randomUUID(), 'weekly@example.net', JSON.stringify(normalizeFilters({cadence:'weekly', mode:'calendar'})), now - 10000);
+  await run();
+  assert.deepEqual(loads, []); // Tuesday, no subscriber due yet.
+  insert.run(crypto.randomUUID(), inbox, JSON.stringify(normalizeFilters({})), now - 10000);
+  await run();
+  await run();
+  assert.deepEqual(loads, ['/data/digest-opportunities.json']);
+  assert.equal(mail.length, 1);
+  const text = mail[0].data[0].text;
+  assert.match(text, /Primary contact · Team 1/);
+  assert.match(text, /Backup contact · Team 8 \(Inquiries\) · team8@example.net · 416-555-0127/);
+  assert.equal((text.match(/Backup contact ·/g) || []).length, 7);
+});
+
+test('scheduled delivery falls back to the full digest on missing or stale opportunity feeds and rechecks filters', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  const monday = Date.parse('2027-02-01T15:00:00Z');
+  t.mock.method(Date, 'now', () => monday);
+  const insert = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  insert.run(crypto.randomUUID(), inbox, JSON.stringify(normalizeFilters({cadence: 'weekly'})), monday - 10000);
+  const loads = [];
+  let failure = 'missing';
+  const event = {id: 'nonmatch', title: 'Regular event', start: '2027-02-05', allDay: true,
+    discoveredAt: new Date(monday - 5000).toISOString(), url: 'https://example.net/event'};
+  env.ASSETS = {fetch: async url => {
+    loads.push(new URL(url).pathname);
+    if (url.includes('digest-opportunities')) {
+      if (failure === 'missing') return new Response('', {status:404});
+      return Response.json({updatedAt: new Date(now).toISOString(), events: []});
+    }
+    return Response.json({updatedAt: new Date(monday).toISOString(), events: [event]});
+  }};
+  const run = () => worker.scheduled({scheduledTime: monday}, env);
+  await run();
+  failure = 'stale';
+  await run();
+  assert.equal(mail.length, 0);
+  const expected = ['/data/digest-opportunities-weekly.json','/data/digest-events-weekly.json'];
+  assert.deepEqual(loads, [...expected, ...expected]);
+  insert.run(crypto.randomUUID(), 'monthly@example.net', JSON.stringify(normalizeFilters({cadence:'monthly', mode:'calendar'})), monday - 10000);
+  await run();
+  assert.equal(loads.at(-1), '/data/digest-events-monthly.json');
+  assert.equal(mail.length, 1);
+  assert.deepEqual(mail[0].data.map(message => message.to[0]), ['monthly@example.net']);
+});
 
 function environment(t) {
   const sqlite = new DatabaseSync(':memory:');

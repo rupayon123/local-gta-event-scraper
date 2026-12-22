@@ -2,7 +2,7 @@ import { pageSizes, readPaging, writePaging, pageBounds, pageLinks } from './pag
 import { populateCampuses, matchesCampus, matchesRegion } from './campus.js';
 import { focusControls } from './focus-controls.js';
 import { eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity, EVENT_FORMATS } from './event-focus.js';
-import { copyEvent, eventPlace, leadTimeLabel, publicContacts, savedIds, savedStorageKey, toggleSaved } from './event-tools.js';
+import { contactPanel, copyEvent, eventPlace, leadTimeLabel, savedIds, savedStorageKey, toggleSaved } from './event-tools.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 import { eventTypeBadge } from './event-type-icons.js';
 
@@ -391,7 +391,7 @@ function renderEvent(event, today, saved) {
     features.append(badge);
   }
   if (event.opportunity) renderOpportunity(card, event.opportunity);
-  renderContacts(card, publicContacts(event));
+  card.querySelector('.verified-contacts').replaceWith(contactPanel(event));
   const source = setText(card, '.event-source', event.sourceName ? 'Source: ' + event.sourceName : '');
   if (event.sourceName && safeLink(event.sourceUrl)) {
     const sourceLink = document.createElement('a');
@@ -423,38 +423,6 @@ function renderOpportunity(card, opportunity) {
     link.href = opportunity.actionUrl;
     link.rel = 'noopener noreferrer';
     setText(link, '.opportunity-action', opportunity.actionText);
-  }
-}
-
-function renderContacts(card, contacts) {
-  if (!contacts.length) return;
-  const details = card.querySelector('.verified-contacts');
-  const contactList = details.querySelector('ul');
-  details.hidden = false;
-  for (const contact of contacts) {
-    const row = document.createElement('li');
-    const label = document.createElement('strong');
-    label.textContent = [contact.name, contact.role].filter(Boolean).join(' · ') || 'Organizer contact';
-    row.append(label);
-    if (contact.email) {
-      const link = document.createElement('a');
-      link.href = 'mailto:' + contact.email;
-      link.textContent = contact.email;
-      row.append(link);
-    }
-    if (contact.phone) {
-      const phone = document.createElement('span');
-      phone.textContent = contact.phone;
-      row.append(phone);
-    }
-    if (contact.url) {
-      const link = document.createElement('a');
-      link.href = contact.url;
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Contact page ↗';
-      row.append(link);
-    }
-    contactList.append(row);
   }
 }
 
