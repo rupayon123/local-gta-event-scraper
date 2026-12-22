@@ -15,6 +15,7 @@ const monthsRoot = el('calendar-months');
 const monthSelect = el('calendar-month');
 const region = el('calendar-region');
 const opportunityOnly = el('calendar-opportunities');
+const alertLink = el('calendar-alerts-link');
 const previous = el('calendar-prev');
 const next = el('calendar-next');
 const status = el('calendar-status');
@@ -185,33 +186,56 @@ function setActiveMonth(month) {
   const index = months.indexOf(month);
   previous.disabled = index <= 0;
   next.disabled = index >= months.length - 1;
+  if (!focusDay.startsWith(month)) setRovingDate(month === firstMonth ? today : `${month}-01`);
+}
+
+function toolbarInset() {
+  const stickyTop = Number.parseFloat(getComputedStyle(tools).top) || 0;
+  return stickyTop + tools.getBoundingClientRect().height + 12;
+}
+
+function scrollBelowToolbar(target) {
+  if (!target) return;
+  const top = window.scrollY + target.getBoundingClientRect().top - toolbarInset();
+  window.scrollTo({ top, behavior: 'instant' });
 }
 
 function jump(month) {
   if (!months.includes(month)) return;
   setActiveMonth(month);
-  document.getElementById(`month-${month}`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  scrollBelowToolbar(document.getElementById(`month-${month}`));
 }
 
 function trackMonth() {
   scrollPending = false;
   if (tools.hidden) return;
-  const threshold = tools.getBoundingClientRect().bottom + 64;
+  const threshold = tools.getBoundingClientRect().bottom + 16;
   let active = months[0];
   for (const section of monthsRoot.children) {
     if (section.getBoundingClientRect().top > threshold) break;
     active = section.id.slice(6);
   }
+  if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+    active = months.at(-1);
+  }
   if (monthSelect.value !== active) setActiveMonth(active);
 }
 
-function moveFocus(day) {
+function setRovingDate(day) {
   const button = dayButtons.get(day);
   if (!button) return;
   if (dayButtons.has(focusDay)) dayButtons.get(focusDay).tabIndex = -1;
   button.tabIndex = 0;
   focusDay = day;
-  button.focus();
+}
+
+function moveFocus(day) {
+  const button = dayButtons.get(day);
+  if (!button) return;
+  setRovingDate(day);
+  button.focus({ preventScroll: true });
+  const { top, bottom } = button.getBoundingClientRect();
+  if (top < toolbarInset() || bottom > window.innerHeight) scrollBelowToolbar(button);
 }
 
 function makeDetail({ event }) {
@@ -232,8 +256,11 @@ function makeDetail({ event }) {
   if (event.opportunity?.detail) item.append(node('p', '', event.opportunity.detail));
   const actionUrl = safeWebUrl(event.opportunity?.actionUrl);
   const sourceUrl = safeWebUrl(event.sourceUrl);
+  const discoveryUrl = safeWebUrl(event.discoveryUrl);
   const links = node('div', 'calendar-detail-actions');
-  for (const [address, label] of [[actionUrl, 'Participation details'], [sourceUrl, 'Organizer website']]) {
+  const sources = [[actionUrl, 'Participation details'], [sourceUrl, 'Organizer website'],
+    [discoveryUrl, 'Public announcement']];
+  for (const [address, label] of sources) {
     if (!address || address === url) continue;
     const link = node('a', '', label);
     link.href = address;
@@ -245,19 +272,24 @@ function makeDetail({ event }) {
   return item;
 }
 
-function showMore() {
+function showMore(focusNew = false) {
   const entries = dayIndex.get(activeDay) || [];
   const batch = entries.slice(visibleCount, visibleCount + 32);
-  dayList.append(...batch.map(makeDetail));
+  const items = batch.map(makeDetail);
+  dayList.append(...items);
   visibleCount += batch.length;
   more.hidden = visibleCount >= entries.length;
+  if (focusNew && items.length) {
+    const firstItem = items[0];
+    const target = firstItem.querySelector('a[href]') || firstItem.querySelector('h3');
+    if (!target.matches('a')) target.tabIndex = -1;
+    target.focus();
+  }
 }
 
 function openDay(button) {
   activeDay = button.dataset.date;
-  if (dayButtons.has(focusDay)) dayButtons.get(focusDay).tabIndex = -1;
-  focusDay = activeDay;
-  button.tabIndex = 0;
+  setRovingDate(activeDay);
   dialogOrigin = button;
   const entries = dayIndex.get(activeDay) || [];
   el('calendar-day-title').textContent = dayLabel.format(utcDate(activeDay));
@@ -269,6 +301,13 @@ function openDay(button) {
   showMore();
   dialog.showModal();
   dialog.scrollTop = 0;
+}
+
+function updateAlertLink() {
+  const url = new URL('alerts.html', location.href);
+  if (!opportunityOnly.checked) url.searchParams.set('mode', 'calendar');
+  if (region.value) url.searchParams.set('region', region.value);
+  alertLink.href = url.href;
 }
 
 function writeFilters() {
@@ -320,12 +359,12 @@ monthsRoot.addEventListener('keydown', (event) => {
   moveFocus(dateShift(button.dataset.date, offsets[event.key]));
 });
 dialog.addEventListener('close', () => dialogOrigin?.focus({ preventScroll: true }));
-more.addEventListener('click', showMore);
+more.addEventListener('click', () => showMore(true));
 retry.addEventListener('click', load);
 el('calendar-today').addEventListener('click', () => {
   setActiveMonth(firstMonth);
   moveFocus(today);
-  dayButtons.get(today)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  scrollBelowToolbar(dayButtons.get(today));
 });
 previous.addEventListener('click', () => jump(months[months.indexOf(monthSelect.value) - 1]));
 next.addEventListener('click', () => jump(months[months.indexOf(monthSelect.value) + 1]));
@@ -334,6 +373,7 @@ for (const filter of [region, opportunityOnly]) {
   filter.addEventListener('change', () => {
     const month = monthSelect.value;
     writeFilters();
+    updateAlertLink();
     render();
     if (month !== firstMonth) jump(month);
   });
@@ -346,4 +386,5 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 readFilters();
+updateAlertLink();
 load();

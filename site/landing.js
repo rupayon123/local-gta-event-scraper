@@ -3,8 +3,9 @@ const previousSections = ['#explore', '#event-results', '#email-alerts', '#sourc
 const requested = new URL(window.location.href);
 
 if (previousSections.includes(requested.hash) || previousFilters.some((name) => requested.searchParams.has(name))) {
-  const explorer = new URL('explore.html', requested);
-  explorer.search = requested.search;
-  explorer.hash = requested.hash;
-  window.location.replace(explorer);
+  const wantsAlerts = requested.hash === '#email-alerts';
+  const destination = new URL(wantsAlerts ? 'alerts.html' : 'explore.html', requested);
+  destination.search = requested.search;
+  if (!wantsAlerts) destination.hash = requested.hash;
+  window.location.replace(destination);
 }

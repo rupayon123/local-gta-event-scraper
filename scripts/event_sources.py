@@ -73,11 +73,15 @@ def web_url(value, base=""):
         return None
 
 
-def _approved_request(url):
+def _approved_request(url, allowed_hosts=None):
     url = web_url(url)
     if not url:
         raise SourceError("Unsupported source URL")
     parts = urlsplit(url)
+    if allowed_hosts is not None and (
+        parts.scheme != "https" or parts.hostname not in allowed_hosts or parts.port not in {None, 443}
+    ):
+        raise SourceError("Publisher host is outside the source allowlist")
     try:
         addresses = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80))
         if not addresses or any(not ipaddress.ip_address(info[4][0]).is_global for info in addresses):
@@ -91,14 +95,17 @@ class _PublicRedirects(HTTPRedirectHandler):
     max_redirections = 4
     max_repeats = 1
 
+    def __init__(self, allowed_hosts=None):
+        self.allowed_hosts = allowed_hosts
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        newurl = _approved_request(newurl)
+        newurl = _approved_request(newurl, self.allowed_hosts)
         if req.type == "https" and urlsplit(newurl).scheme != "https":
             raise SourceError("Publisher redirected HTTPS to HTTP")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _load(url, json_data=None):
+def _load(url, json_data=None, *, allowed_hosts=None):
     headers = {
         "User-Agent": USER_AGENT,
         "Accept": "application/json, application/xml, text/calendar, text/html, */*;q=0.5",
@@ -109,11 +116,11 @@ def _load(url, json_data=None):
         payload = json.dumps(json_data).encode("utf-8")
         headers["Content-Type"] = "application/json"
     request = Request(
-        _approved_request(url),
+        _approved_request(url, allowed_hosts),
         data=payload,
         headers=headers,
     )
-    opener = build_opener(ProxyHandler({}), _PublicRedirects())
+    opener = build_opener(ProxyHandler({}), _PublicRedirects(allowed_hosts))
     attempts = 1 if payload is not None else 2
     for attempt in range(attempts):
         try:
@@ -309,6 +316,9 @@ def _normalize(raw, source, base, window_start, window_end):
         value = clean_text(str(raw[key]), 240) if raw.get(key) else ""
         if value:
             event[key] = value
+    if raw.get("discoveryPlatform") == "Bluesky" and (post_link := web_url(raw.get("discoveryUrl"))):
+        event["discoveryPlatform"] = "Bluesky"
+        event["discoveryUrl"] = post_link
     for key in ("online", "seasonal", "accessibility"):
         if isinstance(raw.get(key), bool):
             event[key] = raw[key]
@@ -355,15 +365,35 @@ def _ical_rows(body, source, window_start, window_end):
         categories = component.get("CATEGORIES")
         categories = categories if isinstance(categories, list) else [categories]
         tags = [str(value) for category in categories if category for value in category.cats]
+        link = component.get("URL")
+        venue = component.get("LOCATION")
+        municipality = ""
+        description = component.get("DESCRIPTION") or component.get("X-ALT-DESC")
+        if source.get("icalLinkStyle") == "luma":
+            match = re.search(
+                r"^Get up-to-date information at:\s*(https://luma\.com/[A-Za-z0-9_-]+)\s*$",
+                str(description or ""), re.MULTILINE,
+            )
+            link = match[1] if match else link
+            if not link:
+                continue
+            if isinstance(venue, str):
+                # An event URL in LOCATION indicates a venue revealed at registration.
+                if web_url(venue):
+                    venue = ""
+                else:
+                    city = re.search(r",\s*([^,]+),\s*(?:ON|Ontario)\b", venue, re.IGNORECASE)
+                    municipality = city[1].strip() if city else ""
         yield {
             "externalId": component.get("UID"),
             "title": component.get("SUMMARY"),
             "start": component.decoded("DTSTART", None),
             "end": component.decoded("DTEND", None),
             "status": component.get("STATUS"),
-            "venue": component.get("LOCATION"),
-            "description": component.get("DESCRIPTION") or component.get("X-ALT-DESC"),
-            "url": component.get("URL"),
+            "venue": venue,
+            "municipality": municipality,
+            "description": description,
+            "url": link,
             "tags": tags,
             "price": _price(component.get("X-COST")),
         }
@@ -720,6 +750,10 @@ def fetch_source(source, window_start, window_end):
         rows = _tribe_rows(source, window_start, window_end)
     elif kind == "jsonld":
         rows = _jsonld_rows(source)
+    elif kind == "bluesky":
+        from social_sources import bluesky_rows
+
+        rows = bluesky_rows(source, window_start)
     elif kind in {"fullcalendar", "drupal-calendar"}:
         from fullcalendar_source import fullcalendar_rows
 

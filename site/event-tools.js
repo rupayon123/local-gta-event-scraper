@@ -122,6 +122,8 @@ function tidySnapshot(event) {
     description: oneLine(event.description, 1000),
     source: oneLine(event.sourceName || event.source, 180),
     sourceUrl: safeWebUrl(event.sourceUrl),
+    discoveryUrl: safeWebUrl(event.discoveryUrl),
+    discoveryPlatform: oneLine(event.discoveryPlatform, 30),
     url: safeWebUrl(event.url),
     opportunity: normalOpportunity(event.opportunity),
     contacts: publicContacts(event),
@@ -216,6 +218,8 @@ export function formatEventBrief(event, now = new Date()) {
     row.description && `Event details: ${row.description}`,
     row.url && `Event website: ${row.url}`,
     row.sourceUrl && row.sourceUrl !== row.url && `Source website: ${row.sourceUrl}`,
+    row.discoveryUrl && row.discoveryUrl !== row.url && row.discoveryUrl !== row.sourceUrl
+      && `Public announcement (${row.discoveryPlatform}): ${row.discoveryUrl}`,
     opportunity && `Opportunity: ${opportunityTypes[opportunity.type]} — ${opportunityStatus[opportunity.status]}`,
     opportunity?.detail && `Participation details: ${opportunity.detail}`,
     opportunity?.actionUrl && `Organizer action link${opportunity.label ? ` (${opportunity.label})` : ''}: ${opportunity.actionUrl}`,

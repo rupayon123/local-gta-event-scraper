@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Choose which GTA events to hear about and get new matches by email.">
+  <title>Email alerts | Local GTA Event Scraper</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="alerts.css">
+  <script type="module" src="alerts.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#alerts-main">Skip to email alerts</a>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="brand" href="./" aria-label="Local GTA Event Scraper, home">
+        <img class="brand-mark" src="assets/local-gta-logo.png" alt="" width="32" height="32">
+        <span>Local GTA <strong>Event Scraper</strong></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="explore.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/></svg><span>Explore</span></a>
+        <a href="calendar.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4m9-4v4m-13 3h17"/></svg><span>Calendar</span></a>
+        <a href="saved.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5A1.5 1.5 0 0 1 7.5 4h9A1.5 1.5 0 0 1 18 5.5V20l-6-4-6 4V5.5Z"/></svg><span>Saved</span></a>
+        <a href="how-to.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .1c0 1.7-2.5 2.1-2.5 3.9m0 3h.01"/></svg><span>How to</span></a>
+        <a href="alerts.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4 2 5 2 6H4c0-1 2-2 2-6Zm4 9a2 2 0 0 0 4 0"/></svg><span>Alerts</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="alerts-main" class="shell alerts-page" tabindex="-1">
+    <header class="alert-heading">
+      <h1>Email alerts</h1>
+      <p>Choose what you’re looking for. We’ll email you when new GTA listings match.</p>
+    </header>
+
+    <form id="subscription-form" class="alert-form" method="post" action="/api/subscriptions">
+      <section class="alert-panel" aria-labelledby="alert-matches">
+        <h2 id="alert-matches">What to send</h2>
+        <fieldset class="segmented alert-modes">
+          <legend class="sr-only">Listings to match</legend>
+          <label><input type="radio" name="mode" id="mode-opportunities" value="opportunities" checked><span>Opportunities</span></label>
+          <label><input type="radio" name="mode" id="mode-calendar" value="calendar"><span>All events</span></label>
+        </fieldset>
+        <div class="alert-fields">
+          <label class="alert-field alert-wide">
+            <span>Keywords <span class="alert-optional">(optional)</span></span>
+            <input id="query" name="q" type="search" maxlength="100" placeholder="Festival, market, or city">
+          </label>
+          <label class="alert-field">
+            <span>Region</span>
+            <select id="region" name="region">
+              <option value="">All GTA</option>
+              <option value="Toronto">Toronto</option>
+              <option value="Durham">Durham</option>
+              <option value="York">York</option>
+              <option value="Peel">Peel</option>
+              <option value="Halton">Halton</option>
+            </select>
+          </label>
+          <label class="alert-field">
+            <span>When</span>
+            <select id="date-range" name="date">
+              <option value="all">Any date</option>
+              <option value="today">Today</option>
+              <option value="weekend">This weekend</option>
+              <option value="week">Next 7 days</option>
+              <option value="two-weeks">Next 2 weeks</option>
+              <option value="four-weeks">Next 4 weeks</option>
+              <option value="month">Next 30 days</option>
+            </select>
+          </label>
+          <label id="opportunity-type-field" class="alert-field">
+            <span>Opportunity type</span>
+            <select id="opportunity-type" name="type">
+              <option value="">All types</option>
+              <option value="cultural-festivals">Cultural &amp; religious festivals</option>
+              <option value="pet-shows">Pet shows &amp; conventions</option>
+              <option value="drive-through">Drive-through experiences</option>
+              <option value="halloween">Halloween events</option>
+              <option value="tech-accessibility">Tech &amp; accessibility summits</option>
+              <option value="holiday-markets">Holiday markets</option>
+              <option value="public-expos">Expos &amp; conventions</option>
+            </select>
+          </label>
+          <label id="event-category-field" class="alert-field" hidden>
+            <span>Category</span>
+            <select id="category" name="category" disabled>
+              <option value="">All categories</option>
+              <option value="arts">Arts &amp; culture</option>
+              <option value="community">Community</option>
+              <option value="family">Family</option>
+              <option value="food">Food &amp; markets</option>
+              <option value="learning">Learning</option>
+              <option value="music">Music</option>
+              <option value="outdoors">Outdoors</option>
+              <option value="sports">Sports &amp; recreation</option>
+              <option value="seasonal">Seasonal</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="alert-field alert-admission">
+            <span>Admission</span>
+            <select id="price" name="price">
+              <option value="all">Any price</option>
+              <option value="free">Free</option>
+              <option value="paid">Paid</option>
+              <option value="unknown">Price unlisted</option>
+            </select>
+          </label>
+          <div class="alert-field alert-wide">
+            <label for="min-lead">Minimum planning time</label>
+            <div class="alert-lead">
+              <input id="min-lead" name="lead" type="number" inputmode="numeric" value="0" min="0" max="365" step="1" aria-describedby="lead-help">
+              <select id="lead-unit" name="unit" aria-label="Planning time unit">
+                <option value="days">Days</option>
+                <option value="weeks">Weeks</option>
+              </select>
+            </div>
+            <p id="lead-help" class="alert-help">Set to zero for any planning time.</p>
+          </div>
+        </div>
+        <div class="alert-toggles">
+          <label class="checkbox-control"><input id="accessibility" name="accessibility" type="checkbox"><span>Accessibility details</span></label>
+          <label class="checkbox-control"><input id="seasonal" name="seasonal" type="checkbox"><span>Seasonal events only</span></label>
+        </div>
+      </section>
+
+      <section class="alert-panel alert-delivery" aria-labelledby="alert-delivery">
+        <h2 id="alert-delivery">Delivery</h2>
+        <div class="alert-field">
+          <label for="subscribe-cadence">How often</label>
+          <select id="subscribe-cadence" name="cadence" aria-describedby="cadence-help">
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+          <p id="cadence-help" class="alert-help">On days with new matches.</p>
+        </div>
+        <label class="alert-field">
+          <span>Email address</span>
+          <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" aria-describedby="subscription-status" required disabled>
+        </label>
+        <button id="subscribe-button" class="primary-button" type="submit" disabled>Send confirmation link</button>
+        <p id="subscription-status" class="alert-help" role="status">Checking email alert availability…</p>
+        <button id="subscription-retry" class="text-button" type="button" hidden>Retry availability check</button>
+        <noscript><p class="alert-help">Enable JavaScript to sign up for email alerts.</p></noscript>
+        <div class="alert-delivery-notes">
+          <p>To change your alerts, submit the same address and confirm again. Every update includes an unsubscribe link.</p>
+          <a id="subscription-privacy" href="/api/subscriptions/privacy" hidden>Email alert privacy</a>
+        </div>
+      </section>
+    </form>
+  </main>
+</body>
+</html>

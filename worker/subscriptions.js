@@ -6,6 +6,8 @@ const BREVO_RETRY_WINDOW = 29 * 60000;
 const MAX_SUBSCRIBERS = 65;
 const MAX_CONFIRMATIONS = 25;
 const MAX_EVENT_LINES = 8;
+// The delivery holds up to 65 entries in one D1 row (2,000,000-byte limit).
+const MAX_DIGEST_ENTRY_BYTES = 24_000;
 const REGIONS = new Set(['Toronto', 'Durham', 'York', 'Peel', 'Halton']);
 const PRICES = new Set(['all', 'free', 'paid', 'unknown']);
 const DATE_RANGES = new Map([
@@ -667,6 +669,7 @@ function eventBrief(candidate) {
   const accessText = access.join(', ') || (accessible ? 'Organizer mentions accessibility' : 'Details unlisted');
   const organizer = detailText(event.sourceName || event.source, 145);
   const organizerUrl = safeEventUrl(event.sourceUrl);
+  const announcementUrl = safeEventUrl(event.discoveryUrl);
   const opportunityUrl = safeEventUrl(opportunity?.actionUrl);
   const action = detailText(opportunity?.label, 115);
   const contacts = publishedContacts(event.contacts);
@@ -680,10 +683,38 @@ function eventBrief(candidate) {
     detailText(opportunity?.detail),
     action && `${action}${opportunityUrl && opportunityUrl !== url ? ` · ${opportunityUrl}` : ''}`,
     `Event details · ${url}`,
+    announcementUrl && announcementUrl !== url && `Public announcement · ${announcementUrl}`,
     (organizer || (organizerUrl && organizerUrl !== url))
       && [organizer || 'Organizer calendar', organizerUrl !== url && organizerUrl].filter(Boolean).join(' · '),
     contacts.length && `Published contacts\n${contacts.map((contact) => `• ${contact}`).join('\n')}`,
   ].filter(Boolean).join('\n');
+}
+
+function digestLine(candidate) {
+  if (candidate.digestLine) return candidate.digestLine;
+  const {event, firstDay, lastDay} = candidate;
+  let text = eventBrief(candidate);
+  let bytes = encoder.encode(JSON.stringify([event.id, text])).length;
+  if (bytes > MAX_DIGEST_ENTRY_BYTES - 1024) {
+    text = [detailText(event.title, 240), eventSchedule(event, firstDay, lastDay),
+      'See the full event listing in the browse link below.'].join('\n');
+    bytes = encoder.encode(JSON.stringify([event.id, text])).length;
+  }
+  // The pair's two brackets and comma also cover both arrays' separators.
+  return candidate.digestLine = {text, bytes};
+}
+
+function stageDigest(subscriber, matches) {
+  const entry = {id: subscriber.id, confirmedAt: subscriber.confirmed_at, count: matches.length, events: [], lines: []};
+  let bytes = encoder.encode(JSON.stringify(entry)).length;
+  for (const candidate of matches.slice(0, MAX_EVENT_LINES)) {
+    const line = digestLine(candidate);
+    if (bytes + line.bytes > MAX_DIGEST_ENTRY_BYTES) break;
+    bytes += line.bytes;
+    entry.events.push(candidate.event.id);
+    entry.lines.push(line.text);
+  }
+  return entry.lines.length ? entry : null;
 }
 
 function explorerUrl(env) {
@@ -718,7 +749,7 @@ async function digestPayload(env, staged, subscribers) {
     if (!subscriber || subscriber.confirmed_at !== entry.confirmedAt) return null;
     const unsubscribeUrl = urlFor(origin, 'unsubscribe',
       `${subscriber.id}.${await sign(key, `unsubscribe/${subscriber.id}`)}`);
-    const count = entry.events.length;
+    const count = entry.count ?? entry.events.length;
     const more = count - entry.lines.length;
     const countLine = `${count} new ${count === 1 ? 'event matches' : 'events match'} your filters.`;
     const filters = JSON.parse(subscriber.filters_json);
@@ -777,16 +808,13 @@ export async function sendDailyDigests(env, snapshot) {
     const staged = [];
     for (const subscriber of activeSubscribers) {
       const matches = matchingNewEvents(candidates, subscriber, seenById.get(subscriber.id), today);
-      if (matches.length) staged.push({
-        id: subscriber.id,
-        confirmedAt: subscriber.confirmed_at,
-        events: matches.map(({event}) => event.id),
-        lines: matches.slice(0, MAX_EVENT_LINES).map((candidate) => candidate.line ??= eventBrief(candidate)),
-      });
+      if (!matches.length) continue;
+      const entry = stageDigest(subscriber, matches);
+      if (entry) staged.push(entry);
     }
     if (!staged.length) return {status: 'empty', sent: 0};
 
-    // Stage an immutable daily batch and reserve its event IDs in the same transaction.
+    // Stage an immutable daily batch and reserve only the event IDs it shows.
     // A repeated call uses the same provider idempotency key and the stored message content.
     const [, , saved] = await db.batch([
       db.prepare(`

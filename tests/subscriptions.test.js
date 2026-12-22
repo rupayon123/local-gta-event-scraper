@@ -255,6 +255,62 @@ test('digest uses filters and consent time, survives retries, and suppresses old
   assert.equal(mail.length, 2);
 });
 
+test('full-capacity digest bounds its D1 row and saves only shown events for duplicate protection', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t, [503, 200, 200]);
+  let runAt = now;
+  t.mock.method(Date, 'now', () => runAt);
+  const filters = JSON.stringify(normalizeFilters({mode: 'calendar'}));
+  const insert = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  for (let i = 0; i < 65; i++) {
+    insert.run(crypto.randomUUID(), `test-${i}@example.net`, filters, now - 86400000);
+  }
+  const longContactUrl = `https://events.example.net/contact?source=${'a'.repeat(980)}`;
+  const contacts = Array.from({length: 6}, (_, i) => ({
+    name: `Organizer ${i}`, role: 'Public contact', email: `organizer-${i}@example.net`, url: longContactUrl,
+  }));
+  const events = Array.from({length: 3500}, (_, i) => ({
+    id: i.toString(16).padStart(64, '0'),
+    title: `Broad event [${i}]`,
+    region: north,
+    start: '2027-01-27',
+    allDay: true,
+    discoveredAt: new Date(now - 5000).toISOString(),
+    url: i === 0 ? `https://events.example.net/long?ref=${'x'.repeat(25000)}` : 'https://events.example.net/listing',
+    contacts,
+  }));
+  const run = () => sendDailyDigests(env, {updatedAt: new Date(runAt).toISOString(), events});
+
+  await assert.rejects(run(), /HTTP 503/);
+  const {payload_json: payload} = sqlite.prepare('SELECT payload_json FROM digest_batches').get();
+  assert.ok(Buffer.byteLength(payload) < 2_000_000);
+  const {entries} = JSON.parse(payload);
+  const shown = entries[0].events;
+  assert.equal(entries.length, 65);
+  assert.ok(shown.length > 1 && shown.length < 8);
+  for (const entry of entries) {
+    assert.ok(Buffer.byteLength(JSON.stringify(entry)) <= 24_000);
+    assert.equal(entry.count, events.length);
+    assert.equal(entry.lines.length, entry.events.length);
+    assert.deepEqual(entry.events, shown);
+  }
+  assert.match(entries[0].lines[0], /See the full event listing/);
+  assert.match(entries[0].lines[1], /Organizer 5/);
+  const receipts = sqlite.prepare('SELECT event_ids_json FROM digest_event_receipts').all();
+  assert.equal(receipts.length, 65);
+  assert.ok(receipts.every((receipt) => receipt.event_ids_json === JSON.stringify(shown)));
+  assert.match(mail[0].data[0].text, /3500 new events match/);
+  assert.match(mail[0].data[0].text, new RegExp(`including ${events.length - shown.length} more`));
+  assert.deepEqual(await run(), {status: 'sent', sent: 65});
+  assert.deepEqual(mail[0], mail[1]);
+
+  runAt += 86400000;
+  assert.deepEqual(await run(), {status: 'sent', sent: 65});
+  assert.doesNotMatch(mail[2].data[0].text, /Broad event \[0\]/);
+  assert.ok(mail[2].data[0].text.includes(`Broad event [${shown.length}]`));
+  assert.match(mail[2].data[0].text, new RegExp(`${events.length - shown.length} new events match`));
+});
+
 test('invalid or cross-origin signup requests do not send email', async (t) => {
   const {env} = environment(t);
   const mail = mockResend(t);

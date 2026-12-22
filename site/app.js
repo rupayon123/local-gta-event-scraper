@@ -27,13 +27,7 @@ const freshness = $('#freshness');
 const warning = $('#feed-warning');
 const pagination = $('#pagination');
 const more = $('#show-more');
-const summary = $('#filter-summary');
-const subscriptionForm = $('#subscription-form');
-const subscriptionPrivacy = $('#subscription-privacy');
-const subscriptionStatus = $('#subscription-status');
-const subscriptionEmail = $('#subscribe-email');
-const subscriptionCadence = $('#subscribe-cadence');
-const subscriptionButton = $('#subscribe-button');
+const alertLinks = document.querySelectorAll('[data-alerts-link]');
 const timezone = 'America/Toronto';
 const dayMs = 86400000;
 const pageSize = 18;
@@ -48,11 +42,6 @@ const number = new Intl.NumberFormat('en-CA');
 const admissionLabels = { free: 'Free', paid: 'Paid', unknown: 'Price unlisted' };
 const fields = [region, dateRange, category, opportunityType, price];
 const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
-const cadenceDescriptions = {
-  daily: 'Daily updates',
-  weekly: 'Weekly on Mondays',
-  monthly: 'Monthly on the first day',
-};
 const opportunityTypes = new Map([...opportunityType.options].map((option) => [option.value, option.textContent]));
 const opportunityStatuses = {
   'organizer-invites': { label: 'Organizer invites participation', action: 'See participation details' },
@@ -64,8 +53,6 @@ let feed = null;
 let records = [];
 let visible = pageSize;
 let searchTimer;
-let subscriptionsEnabled = false;
-const subscriptionEndpoint = getSubscriptionEndpoint();
 
 function key(date = new Date()) {
   const parts = Object.fromEntries(basicDate.formatToParts(date).map(({ type, value }) => [type, value]));
@@ -110,7 +97,7 @@ function prepareEvent(event, sourceMap) {
     price: Object.hasOwn(admissionLabels, event.price) ? event.price : 'unknown',
     opportunity,
     sourceName: source?.name || event.sourceName || event.source || '',
-    sourceUrl: source?.page || source?.url || '',
+    sourceUrl: event.sourceUrl || source?.page || source?.url || '',
     category: String(event.category || 'other').toLowerCase(),
     accessLabels,
     seasonalLabels,
@@ -190,29 +177,39 @@ function stateFromUrl() {
   setLead(values.get(minimumLead.name));
 }
 
-function stateToUrl() {
-  const url = new URL(window.location.href);
-  if (calendarMode.checked) url.searchParams.set('mode', 'calendar');
-  else url.searchParams.delete('mode');
-  if (query.value.trim()) url.searchParams.set(query.name, query.value.trim());
-  else url.searchParams.delete(query.name);
+function writeFilterParams(params) {
+  if (calendarMode.checked) params.set('mode', 'calendar');
+  else params.delete('mode');
+  if (query.value.trim()) params.set(query.name, query.value.trim());
+  else params.delete(query.name);
   for (const field of fields) {
-    if (!field.disabled && field.selectedIndex > 0) url.searchParams.set(field.name, field.value);
-    else url.searchParams.delete(field.name);
+    if (!field.disabled && field.selectedIndex > 0) params.set(field.name, field.value);
+    else params.delete(field.name);
   }
   for (const toggle of switches) {
-    if (toggle.checked) url.searchParams.set(toggle.name, '1');
-    else url.searchParams.delete(toggle.name);
+    if (toggle.checked) params.set(toggle.name, '1');
+    else params.delete(toggle.name);
   }
   const lead = normalizedLead(minimumLead.value);
   if (lead > 0) {
-    url.searchParams.set(minimumLead.name, String(lead));
-    url.searchParams.set(leadUnit.name, leadUnit.value);
+    params.set(minimumLead.name, String(lead));
+    params.set(leadUnit.name, leadUnit.value);
   } else {
-    url.searchParams.delete(minimumLead.name);
-    url.searchParams.delete(leadUnit.name);
+    params.delete(minimumLead.name);
+    params.delete(leadUnit.name);
   }
+}
+
+function stateToUrl() {
+  const url = new URL(window.location.href);
+  writeFilterParams(url.searchParams);
   if (url.href !== window.location.href) history.replaceState(null, '', url);
+}
+
+function updateAlertLinks() {
+  const url = new URL('alerts.html', window.location.href);
+  writeFilterParams(url.searchParams);
+  for (const link of alertLinks) link.href = url.href;
 }
 
 function activeFilters() {
@@ -354,6 +351,14 @@ function renderEvent(event, today, saved) {
     sourceLink.textContent = event.sourceName;
     source.replaceChildren('Source: ', sourceLink);
   }
+  const announcement = safeLink(event.discoveryUrl);
+  if (announcement && announcement !== safeLink(event.url) && announcement !== safeLink(event.sourceUrl)) {
+    const discoveryLink = document.createElement('a');
+    discoveryLink.href = announcement;
+    discoveryLink.rel = 'noopener noreferrer';
+    discoveryLink.textContent = limitedText(event.discoveryPlatform, 30) + ' announcement';
+    source.append(' · ', discoveryLink);
+  }
   wireEventActions(card, event, saved.has(event.id));
   return card;
 }
@@ -458,29 +463,10 @@ function showMessage(title, detail, action, callback) {
   message.hidden = false;
 }
 
-function updateSubscriptionSummary() {
-  const selected = [calendarMode.checked ? 'All events' : 'Outreach opportunities'];
-  if (query.value.trim()) selected.push('“' + query.value.trim() + '”');
-  for (const field of fields) {
-    if (!field.disabled && (field === dateRange || field.selectedIndex > 0)) {
-      selected.push(field.selectedOptions[0].textContent.trim());
-    }
-  }
-  if (accessibility.checked) selected.push('Accessibility details');
-  if (seasonal.checked) selected.push('Seasonal events');
-  const lead = normalizedLead(minimumLead.value);
-  if (lead) {
-    const unit = lead === 1 ? leadUnit.value.slice(0, -1) : leadUnit.value;
-    selected.push('At least ' + number.format(lead) + ' ' + unit + ' ahead');
-  }
-  selected.push(cadenceDescriptions[subscriptionCadence.value]);
-  summary.textContent = selected.join(' · ');
-}
-
 function renderResults() {
   const filtered = activeFilters();
   clearFilters.hidden = !filtered;
-  updateSubscriptionSummary();
+  updateAlertLinks();
   if (!feed) return;
 
   const matches = getMatches();
@@ -557,6 +543,27 @@ function renderFreshness(data) {
   }
 }
 
+function preserveInitialFragment() {
+  const fragment = window.location.hash;
+  if (fragment !== '#email-alerts' && fragment !== '#sources') return () => {};
+
+  const target = $(fragment);
+  const cancellation = new AbortController();
+  const stop = (event) => {
+    const pageFocus = event.type === 'focusin' && (event.target === target || event.target === document.body);
+    if (event.isTrusted && !pageFocus) cancellation.abort();
+  };
+  for (const type of ['keydown', 'pointerdown', 'touchstart', 'wheel', 'focusin', 'hashchange']) {
+    window.addEventListener(type, stop, { capture: true, passive: true, signal: cancellation.signal });
+  }
+
+  return () => requestAnimationFrame(() => {
+    const stillRequested = !cancellation.signal.aborted && window.location.hash === fragment;
+    cancellation.abort();
+    if (stillRequested) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+}
+
 async function loadEvents() {
   count.textContent = 'Loading listings…';
   message.hidden = true;
@@ -593,77 +600,6 @@ async function loadEvents() {
   }
 }
 
-function getSubscriptionEndpoint() {
-  const value = $('meta[name="subscriptions-endpoint"]')?.content;
-  const fallback = new URL('/api/subscriptions', window.location.origin);
-  try {
-    const url = new URL(value || fallback, window.location.origin);
-    if ((url.origin === fallback.origin || url.protocol === 'https:') && !url.username && !url.password
-      && !url.search && !url.hash && url.pathname === fallback.pathname) return url;
-  } catch {
-    // The default works when the Worker and site share an origin.
-  }
-  return fallback;
-}
-
-async function checkSubscriptionService() {
-  try {
-    const response = await fetch(subscriptionEndpoint, { cache: 'no-store' });
-    if (!response.ok) throw new Error('Alerts unavailable');
-    const status = await response.json();
-    subscriptionsEnabled = status.available === true || status.enabled === true;
-  } catch {
-    subscriptionsEnabled = false;
-  }
-  subscriptionPrivacy.href = subscriptionEndpoint.href + '/privacy';
-  subscriptionPrivacy.hidden = !subscriptionsEnabled;
-  subscriptionEmail.disabled = !subscriptionsEnabled;
-  subscriptionButton.disabled = !subscriptionsEnabled;
-  subscriptionStatus.textContent = subscriptionsEnabled ? 'We’ll send a link to confirm your email address.' : 'Email alerts are offline while sender setup is completed.';
-}
-
-async function subscribe(event) {
-  event.preventDefault();
-  if (!subscriptionsEnabled || subscriptionButton.disabled) return;
-  subscriptionButton.disabled = true;
-  subscriptionStatus.textContent = 'Requesting your confirmation email…';
-  subscriptionStatus.classList.remove('error');
-  try {
-    const response = await fetch(subscriptionEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: subscriptionEmail.value.trim(),
-        filters: {
-          query: query.value.trim(),
-          regions: region.value ? [region.value] : [],
-          categories: !category.disabled && category.value ? [category.value] : [],
-          mode: calendarMode.checked ? 'calendar' : 'opportunities',
-          cadence: subscriptionCadence.value,
-          opportunityType: opportunityType.disabled ? '' : opportunityType.value,
-          price: price.value,
-          accessibility: accessibility.checked,
-          seasonal: seasonal.checked,
-          dateRange: dateRange.value,
-          minLeadDays: leadDays(),
-        },
-      }),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const details = typeof result.error === 'string' ? result.error : 'Your request could not be submitted. Please try again.';
-      throw new Error(details);
-    }
-    subscriptionEmail.value = '';
-    subscriptionStatus.textContent = result.message || 'Check your inbox for a link to confirm your email.';
-  } catch (error) {
-    subscriptionStatus.classList.add('error');
-    subscriptionStatus.textContent = error.message;
-  } finally {
-    subscriptionButton.disabled = false;
-  }
-}
-
 function applyFilters({ sync = true } = {}) {
   clearTimeout(searchTimer);
   visible = pageSize;
@@ -696,6 +632,7 @@ form.addEventListener('input', (event) => {
     return;
   }
   if (event.target !== query) return;
+  updateAlertLinks();
   clearTimeout(searchTimer);
   searchTimer = setTimeout(applyFilters, 140);
 });
@@ -732,9 +669,7 @@ window.addEventListener('storage', (event) => {
     updateSaveButton(button, saved.has(button.dataset.eventId));
   }
 });
-subscriptionForm.addEventListener('submit', subscribe);
-subscriptionCadence.addEventListener('change', updateSubscriptionSummary);
 stateFromUrl();
-updateSubscriptionSummary();
-loadEvents();
-checkSubscriptionService();
+updateAlertLinks();
+const restoreInitialFragment = preserveInitialFragment();
+loadEvents().finally(restoreInitialFragment);

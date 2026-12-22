@@ -205,6 +205,9 @@ def event_record(raw, source, start_day, end_day):
     published_region = raw.get("region") if source.get("kind") == "curated" else None
     region = published_region if published_region in REGIONS else source["region"]
     municipality = clean(raw.get("municipality"), 80)
+    if not municipality and source.get("preferVenueCity"):
+        venue_parts = clean(raw.get("venue"), 500).split(",")
+        municipality = next((part.strip() for part in reversed(venue_parts) if normalized(part) in CITIES), "")
     short_city = re.sub(r"^(?:city|town|township) of ", "", municipality, flags=re.I)
     city_key = normalized(re.sub(r"[, ]+(?:ON|Ontario)(?:[, ]+Canada)?$", "", short_city, flags=re.I))
     if city_key in CITIES:
@@ -245,6 +248,10 @@ def event_record(raw, source, start_day, end_day):
     }
     if contacts:
         result["contacts"] = contacts
+    platform = clean(raw.get("discoveryPlatform") or source.get("discoveryPlatform"), 30)
+    if platform in {"Bluesky", "Luma", "Mastodon", "Meetup"}:
+        result["discoveryPlatform"] = platform
+        result["discoveryUrl"] = website(raw.get("discoveryUrl")) or link
     return result
 
 
@@ -279,7 +286,7 @@ def write_digest_snapshots(path, events, now):
     timestamp = now.isoformat(timespec="seconds")
     fields = ("id", "title", "start", "end", "allDay", "localStartDay", "localEndDay", "region",
               "municipality", "venue", "url", "source", "sourceUrl", "category", "price", "description",
-              "accessibility", "seasonal", "opportunity", "contacts", "discoveredAt")
+              "accessibility", "seasonal", "opportunity", "contacts", "discoveryPlatform", "discoveryUrl", "discoveredAt")
     candidates = [
         {key: event[key] for key in fields if key in event}
         for event in events if event.get("discoveredAt")
@@ -342,8 +349,14 @@ def refresh(registry, output, digest_output, now, window_days):
                 prior = old_ids.get(event["id"]) or old_keys.get(key)
                 event["discoveredAt"] = prior.get("discoveredAt") if prior else could_be_new
                 winner = chosen.get(key)
-                if winner is None or source.get("kind") == "curated":
+                if winner is None:
                     chosen[key] = event
+                else:
+                    if source.get("kind") == "curated":
+                        winner, event = event, winner
+                    if event.get("discoveryUrl") and not winner.get("discoveryUrl"):
+                        winner.update(discoveryUrl=event["discoveryUrl"], discoveryPlatform=event["discoveryPlatform"])
+                    chosen[key] = winner
     if not any(source["status"] == "ok" and not source["id"].startswith("lead-") for source in status):
         raise RuntimeError("Every source failed. The last public snapshot is retained.")
     events = sorted(chosen.values(), key=lambda event: (event["start"], event["region"], event["title"].casefold()))

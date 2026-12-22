@@ -58,6 +58,7 @@ jobs:
           python -m unittest discover -s tests
           node --check site/app.js
           node --check site/calendar.js
+          node --check site/alerts.js
           node --test
 
       - name: Refresh event data

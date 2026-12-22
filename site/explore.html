@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find Greater Toronto Area festivals, markets, shows, and summits for outreach, exhibits, and local partnerships. Browse upcoming events and organizer links.">
-  <meta name="subscriptions-endpoint" content="/api/subscriptions">
   <meta name="theme-color" content="#ffffff">
   <title>Explore GTA events | Local GTA Event Scraper</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -15,7 +15,7 @@
   <header class="site-header">
     <div class="shell masthead">
       <a class="brand" href="./" aria-label="Local GTA Event Scraper, home">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M7 5h12v12M5 12v7h7"/></svg></span>
+        <img class="brand-mark" src="assets/local-gta-logo.png" alt="" width="32" height="32">
         <span>Local GTA <strong>Event Scraper</strong></span>
       </a>
       <nav class="site-nav" aria-label="Main">
@@ -23,7 +23,7 @@
         <a href="calendar.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4m9-4v4m-13 3h17"/></svg><span>Calendar</span></a>
         <a href="saved.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5A1.5 1.5 0 0 1 7.5 4h9A1.5 1.5 0 0 1 18 5.5V20l-6-4-6 4V5.5Z"/></svg><span>Saved</span></a>
         <a href="how-to.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .1c0 1.7-2.5 2.1-2.5 3.9m0 3h.01"/></svg><span>How to</span></a>
-        <a href="#email-alerts"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4 2 5 2 6H4c0-1 2-2 2-6Zm4 9a2 2 0 0 0 4 0"/></svg><span>Alerts</span></a>
+        <a href="alerts.html" data-alerts-link><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 4 2 5 2 6H4c0-1 2-2 2-6Zm4 9a2 2 0 0 0 4 0"/></svg><span>Alerts</span></a>
       </nav>
     </div>
   </header>
@@ -155,37 +155,18 @@
       </section>
     </section>
 
-    <section id="email-alerts" class="alerts shell" aria-labelledby="alert-title">
+    <section id="email-alerts" class="explore-alerts shell" aria-labelledby="alert-title">
       <div>
-        <h2 id="alert-title">Get new matches in your inbox.</h2>
-        <p>Choose your filters and how often you want updates. Confirm your email to start receiving new matches. Unsubscribe any time.</p>
+        <h2 id="alert-title">Email alerts</h2>
+        <p>Get an email when new listings match your filters.</p>
       </div>
-      <form id="subscription-form">
-        <p class="filter-summary"><strong>Alert preferences</strong> <span id="filter-summary">Outreach opportunities · Any date · Daily updates</span></p>
-        <div class="subscribe-controls">
-          <label>
-            <span>Email address</span>
-            <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required disabled>
-          </label>
-          <label>
-            <span>How often</span>
-            <select id="subscribe-cadence" name="cadence">
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-            </select>
-          </label>
-        </div>
-        <button id="subscribe-button" class="primary-button" type="submit" disabled>Get alerts <span aria-hidden="true">↗</span></button>
-        <p id="subscription-status" role="status" aria-live="polite">Checking email alert availability…</p>
-        <a id="subscription-privacy" href="/api/subscriptions/privacy" hidden>Email alert privacy</a>
-      </form>
+      <a class="secondary-button" href="alerts.html" data-alerts-link>Set up alerts <span aria-hidden="true">↗</span></a>
     </section>
 
     <section id="sources" class="sources shell" aria-labelledby="sources-title">
       <div>
         <h2 id="sources-title">Where the events come from</h2>
-        <p>Listings come from public calendars and organizer pages across the GTA. Check each organizer’s page for current participation, access, and admission details.</p>
+        <p>Listings come from public calendars, organizer pages, and confirmed events shared on public social accounts. Check each organizer’s page for current participation, access, and admission details.</p>
       </div>
       <div class="source-drawer">
         <details>

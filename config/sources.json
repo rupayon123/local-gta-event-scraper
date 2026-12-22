@@ -28,6 +28,24 @@
     "pageUrl": "https://www.cplma.ca/programs-services/program-calendar/"
   },
   {
+    "id": "social-ontario-tech",
+    "name": "Ontario Tech University on Bluesky",
+    "kind": "bluesky",
+    "region": "Durham",
+    "municipality": "Oshawa",
+    "url": "https://bsky.app/profile/ontariotechu.bsky.social",
+    "pageUrl": "https://bsky.app/profile/ontariotechu.bsky.social",
+    "actor": "did:plc:aci7me24dfuhgvq6yvr4zteo",
+    "allowedHosts": [
+      "ontariotechu.ca",
+      "www.ontariotechu.ca",
+      "news.ontariotechu.ca",
+      "events.ontariotechu.ca"
+    ],
+    "recentDays": 90,
+    "maxDetails": 5
+  },
+  {
     "id": "oshawa-public-libraries",
     "name": "Oshawa Public Libraries",
     "url": "https://oshlib.bibliocommons.com/events/rss/all",
@@ -147,6 +165,22 @@
     "category": "Library"
   },
   {
+    "id": "social-burlington",
+    "name": "City of Burlington on Bluesky",
+    "kind": "bluesky",
+    "region": "Halton",
+    "municipality": "Burlington",
+    "url": "https://bsky.app/profile/burlington.ca",
+    "pageUrl": "https://bsky.app/profile/burlington.ca",
+    "actor": "did:plc:sh3ngrgzfwvj6ztbgempnc4d",
+    "allowedHosts": [
+      "burlington.ca",
+      "www.burlington.ca"
+    ],
+    "recentDays": 90,
+    "maxDetails": 5
+  },
+  {
     "id": "conservation-halton",
     "name": "Conservation Halton",
     "url": "https://www.conservationhalton.ca/wp-json/tribe/events/v1/events?per_page=50",
@@ -215,6 +249,22 @@
     "venue": "The Imagination Hive"
   },
   {
+    "id": "social-oakville",
+    "name": "Town of Oakville on Bluesky",
+    "kind": "bluesky",
+    "region": "Halton",
+    "municipality": "Oakville",
+    "url": "https://bsky.app/profile/townofoakville.bsky.social",
+    "pageUrl": "https://bsky.app/profile/townofoakville.bsky.social",
+    "actor": "did:plc:56bzxmyt6ixopmrc53bzokif",
+    "allowedHosts": [
+      "oakville.ca",
+      "www.oakville.ca"
+    ],
+    "recentDays": 90,
+    "maxDetails": 5
+  },
+  {
     "id": "visit-halton-hills",
     "name": "Visit Halton Hills",
     "url": "https://www.visithaltonhills.ca/api/events/geteventsforcalendar",
@@ -277,6 +327,22 @@
     "municipality": "Mississauga"
   },
   {
+    "id": "social-mississauga",
+    "name": "City of Mississauga on Bluesky",
+    "kind": "bluesky",
+    "region": "Peel",
+    "municipality": "Mississauga",
+    "url": "https://bsky.app/profile/cityofmississauga.bsky.social",
+    "pageUrl": "https://bsky.app/profile/cityofmississauga.bsky.social",
+    "actor": "did:plc:vz7uiqwi6vgd5ozxb4aoxlgy",
+    "allowedHosts": [
+      "mississauga.ca",
+      "www.mississauga.ca"
+    ],
+    "recentDays": 120,
+    "maxDetails": 5
+  },
+  {
     "id": "brampton-downtown",
     "name": "Downtown Brampton BIA",
     "url": "https://downtownbramptonbia.ca/events/list/?ical=1",
@@ -295,6 +361,22 @@
     "pageUrl": "https://www.saugaartshub.com/events/"
   },
   {
+    "id": "social-rasc-mississauga",
+    "name": "RASC Mississauga on Bluesky",
+    "kind": "bluesky",
+    "region": "Peel",
+    "municipality": "Mississauga",
+    "url": "https://bsky.app/profile/rasc-mississauga.bsky.social",
+    "pageUrl": "https://bsky.app/profile/rasc-mississauga.bsky.social",
+    "actor": "did:plc:5cu75lbbrmtxkaor6xcjnaxw",
+    "allowedHosts": [
+      "mississauga.rasc.ca",
+      "www.mississauga.rasc.ca"
+    ],
+    "recentDays": 90,
+    "maxDetails": 5
+  },
+  {
     "id": "tccsa-peel",
     "name": "TCCSA Peel Centre",
     "url": "https://tccsa.on.ca/wp-json/tribe/events/v1/events?categories=1420",
@@ -311,6 +393,18 @@
     "kind": "caledon",
     "region": "Peel",
     "municipality": "Caledon"
+  },
+  {
+    "id": "luma-1rg-community",
+    "name": "1RG Public Calendar · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-wYZCgwOcJN8kiNH",
+    "pageUrl": "https://luma.com/1rg",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true
   },
   {
     "id": "angas-farm",
@@ -350,6 +444,23 @@
     "pageUrl": "https://www.cabbagetownto.com/cabbagetown-events"
   },
   {
+    "id": "social-civic-tech-toronto",
+    "name": "Civic Tech Toronto on Bluesky",
+    "kind": "bluesky",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://bsky.app/profile/civictechto.bsky.social",
+    "pageUrl": "https://bsky.app/profile/civictechto.bsky.social",
+    "actor": "did:plc:icuv4md5bt6zpqtk52dr7dln",
+    "allowedHosts": [
+      "guild.host",
+      "civictech.ca",
+      "www.civictech.ca"
+    ],
+    "recentDays": 90,
+    "maxDetails": 5
+  },
+  {
     "id": "coca-cola-coliseum",
     "name": "Coca-Cola Coliseum",
     "url": "https://www.coca-colacoliseum.com/events/rss",
@@ -366,6 +477,18 @@
     "region": "Toronto",
     "municipality": "Toronto",
     "pageUrl": "https://www.culturelink.ca/events/"
+  },
+  {
+    "id": "luma-dance-with-selva",
+    "name": "Dance with Selva · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-N6XmB4YzYXI4ozC",
+    "pageUrl": "https://luma.com/DancewithSelva",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "requireKnownCity": true,
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true
   },
   {
     "id": "destination-toronto",
@@ -496,6 +619,18 @@
     "venue": "Karma Co-op"
   },
   {
+    "id": "luma-discover-toronto",
+    "name": "Luma Discover · Toronto",
+    "url": "https://api.luma.com/ics/get?entity=discover&id=discplace-Cx3JMS6vXKAbhV5",
+    "pageUrl": "https://luma.com/toronto",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true
+  },
+  {
     "id": "metro-toronto-convention-centre",
     "name": "Metro Toronto Convention Centre",
     "url": "https://www.mtccc.com/wp-admin/admin-ajax.php?action=events&start_date={todayCompact}&end_date={horizonCompact}",
@@ -567,6 +702,22 @@
     "venue": "Textile Museum of Canada"
   },
   {
+    "id": "social-bentway",
+    "name": "The Bentway on Bluesky",
+    "kind": "bluesky",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://bsky.app/profile/thebentway.bsky.social",
+    "pageUrl": "https://bsky.app/profile/thebentway.bsky.social",
+    "actor": "did:plc:y5t2rqpbfhbjrgluskos6hum",
+    "allowedHosts": [
+      "thebentway.ca",
+      "www.thebentway.ca"
+    ],
+    "recentDays": 90,
+    "maxDetails": 5
+  },
+  {
     "id": "corner-comedy-club",
     "name": "The Corner Comedy Club",
     "url": "https://thecornercomedy.com/showtimes-listings?format=json",
@@ -597,6 +748,66 @@
     "municipality": "Toronto",
     "pageUrl": "https://torontobotanicalgarden.ca/events/",
     "venue": "Toronto Botanical Garden"
+  },
+  {
+    "id": "social-toronto-comics",
+    "name": "Toronto Comic Arts Festival on Bluesky",
+    "kind": "bluesky",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://bsky.app/profile/torontocomics.bsky.social",
+    "pageUrl": "https://bsky.app/profile/torontocomics.bsky.social",
+    "actor": "did:plc:vbjfimpiprx6owgjdkxfejda",
+    "allowedHosts": [
+      "torontocomics.com",
+      "www.torontocomics.com"
+    ],
+    "recentDays": 120,
+    "maxDetails": 5
+  },
+  {
+    "id": "social-toronto-fringe",
+    "name": "Toronto Fringe on Bluesky",
+    "kind": "bluesky",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://bsky.app/profile/toronto-fringe.bsky.social",
+    "pageUrl": "https://bsky.app/profile/toronto-fringe.bsky.social",
+    "actor": "did:plc:kbdnt4l7ugfekusj67i6q6aq",
+    "allowedHosts": [
+      "fringetoronto.com",
+      "www.fringetoronto.com"
+    ],
+    "recentDays": 120,
+    "maxDetails": 5
+  },
+  {
+    "id": "social-games-week",
+    "name": "Toronto Games Week on Bluesky",
+    "kind": "bluesky",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://bsky.app/profile/torontogamesweek.com",
+    "pageUrl": "https://bsky.app/profile/torontogamesweek.com",
+    "actor": "did:plc:u22er2t37dfv37qyyfrargxu",
+    "allowedHosts": [
+      "torontogamesweek.com",
+      "www.torontogamesweek.com"
+    ],
+    "recentDays": 120,
+    "maxDetails": 5
+  },
+  {
+    "id": "luma-toronto-open-data",
+    "name": "Toronto Open Data · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-iSBuz7ItXKrd8Nd",
+    "pageUrl": "https://luma.com/open-data-to",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true
   },
   {
     "id": "toronto-public-library",
@@ -720,6 +931,22 @@
     "pageUrl": "https://www.georgina.ca/living-here/events-calendar"
   },
   {
+    "id": "social-vaughan-libraries",
+    "name": "Vaughan Public Libraries on Bluesky",
+    "kind": "bluesky",
+    "region": "York",
+    "municipality": "Vaughan",
+    "url": "https://bsky.app/profile/vaughanpl.bsky.social",
+    "pageUrl": "https://bsky.app/profile/vaughanpl.bsky.social",
+    "actor": "did:plc:agmszzup5l4liah64grpzfgh",
+    "allowedHosts": [
+      "vaughanpl.info",
+      "www.vaughanpl.info"
+    ],
+    "recentDays": 120,
+    "maxDetails": 5
+  },
+  {
     "id": "visit-markham",
     "name": "Visit Markham",
     "url": "https://visitmarkham.ca/wp-json/tribe/events/v1/events",
@@ -736,5 +963,17 @@
     "region": "York",
     "municipality": "Whitchurch-Stouffville",
     "pageUrl": "https://wsplibrary.bibliocommons.com/v2/events"
+  },
+  {
+    "id": "luma-yspace-york-simcoe",
+    "name": "YSpace Digital Skills for Business · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-YrUcjbCVSVjeirS",
+    "pageUrl": "https://luma.com/digital-skills-for-business",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "requireKnownCity": true,
+    "region": "York",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true
   }
 ]
