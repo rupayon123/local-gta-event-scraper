@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from html import escape as esc
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from zoneinfo import ZoneInfo
 
 from event_details import detail, event_ld, event_path
@@ -80,6 +80,7 @@ def frame(header, path, title, description, content, schema=None, event=False):
     description = esc(description)
     head = (f'<link rel="canonical" href="{url}">' if path else '<meta name="robots" content="noindex">')
     scripts = '<script type="module" src="/directory.js"></script>' if event else ""
+    report_context = quote(path or "Page unavailable", safe="")
     return f'''<!doctype html>
 <html lang="en-CA">
 <head>
@@ -113,7 +114,9 @@ def frame(header, path, title, description, content, schema=None, event=False):
 <a class="text-button" href="/events">Browse events by region</a>
 <a class="text-button" href="/explore#sources">Calendar sources</a>
 <a class="text-button" href="/alerts">Get email alerts</a>
+<a class="text-button" href="https://rupayon-mission-control.rupayon123.chatgpt.site/report?project=local-gta-events&amp;source=web&amp;context={report_context}" aria-haspopup="dialog" rel="noreferrer">Report an issue</a>
 </div></footer>
+<script src="/mission-control.js"></script>
 </body></html>'''
 
 

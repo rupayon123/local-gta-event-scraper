@@ -1,8 +1,11 @@
 from pathlib import Path
+from html import unescape
 import json
+import re
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +15,26 @@ from event_details import event_path
 
 
 class PublicDirectoryTests(unittest.TestCase):
+    def assert_report_dialog(self, page, context):
+        links = re.findall(r'<a [^>]*href="([^"]+)"[^>]*>Report an issue</a>', page)
+        self.assertEqual(len(links), 1)
+        url = urlsplit(unescape(links[0]))
+        self.assertEqual(url.scheme, "https")
+        self.assertEqual(url.hostname, "rupayon-mission-control.rupayon123.chatgpt.site")
+        self.assertEqual(url.path, "/report")
+        self.assertEqual(parse_qs(url.query), {
+            "project": ["local-gta-events"], "source": ["web"], "context": [context]
+        })
+        self.assertEqual(page.count('src="/mission-control.js"'), 1)
+
+    def test_report_uses_ticket_form_across_site(self):
+        pages = {"index": "Welcome", "explore": "Explore", "calendar": "Calendar",
+                 "saved": "Saved events", "how-to": "How to", "alerts": "Email alerts"}
+        self.assertTrue((ROOT / "site/mission-control.js").is_file())
+        for name, context in pages.items():
+            with self.subTest(name=name):
+                self.assert_report_dialog((ROOT / f"site/{name}.html").read_text(), context)
+
     def test_canonical_sitemap_and_links_stay_in_sync(self):
         registry = json.loads((ROOT / "config/sources.json").read_text())
         self.assertEqual(set(REGIONS), {s["region"] for s in registry})
@@ -32,6 +55,7 @@ class PublicDirectoryTests(unittest.TestCase):
                 page = (root / (path[1:] + ".html")).read_text()
                 self.assertIn('rel="canonical" href="' + BASE + path + '"', page)
                 self.assertNotIn('<event>', page)
+                self.assert_report_dialog(page, path)
             self.assertNotIn('/saved', paths)
             self.assertNotIn('/events/york', paths)
             self.assertIn('noindex', (root / "404.html").read_text())
