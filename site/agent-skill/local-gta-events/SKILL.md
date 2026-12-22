@@ -1,6 +1,6 @@
 ---
 name: local-gta-events
-description: Search Greater Toronto Area events by region, date, lead time, audience, topic, format, participation options, social source, accessibility, admission, or keyword. Build a shortlist with event links, organizer contacts, and next steps.
+description: Search Greater Toronto Area events by region, campus, date, lead time, audience, topic, format, participation options, social source, accessibility, admission, or keyword. Build a shortlist with event links, organizer contacts, and next steps.
 ---
 
 # Local GTA Events
@@ -12,6 +12,8 @@ python3 scripts/search_events.py --opportunities --weeks 4 --lead-days 7 --limit
 python3 scripts/search_events.py --region Durham --type drive-through --weeks 2
 python3 scripts/search_events.py --region Toronto --accessibility --admission free --days 14
 python3 scripts/search_events.py --focus teachers --focus students --weeks 12
+python3 scripts/search_events.py --campus --focus orientation --weeks 52
+python3 scripts/search_events.py --campus "Sheridan" --weeks 12
 python3 scripts/search_events.py --focus winter-holidays --region York --weeks 8
 python3 scripts/search_events.py --focus technology --focus accessibility --type tech-accessibility --weeks 26
 python3 scripts/search_events.py --action sponsor --action exhibit --focus accessibility --weeks 52
@@ -23,6 +25,8 @@ Repeat `--focus` to include events matching any selected audience or topic. The 
 - Audiences include `teachers`, `students` (post-secondary), `first-responders`, `nurses`, and `doctors`.
 - Topics include `religion`, `culture`, `pets`, `technology` (tech conferences), `accessibility`, `markets`, `conventions`, and `light-shows`.
 - Choose `halloween`, `winter-holidays`, or `seasonal` for holiday and seasonal events.
+
+Use `--campus` for all college and university events, or `--campus "Sheridan"` to match part of the institution name in any letter case. Include the official `campus` name in the shortlist. Use `--focus orientation` for Frosh and welcome week. The `--focus students` filter covers events aimed at post-secondary students, including off-campus events. Combine `--campus` and `--focus students` to require both.
 
 Use `--focus accessibility` for events about accessibility, disability, or assistive technology. Use `--accessibility` to require listed access features such as wheelchair access. Use `--seasonal` to require seasonal events within a selected audience or topic.
 

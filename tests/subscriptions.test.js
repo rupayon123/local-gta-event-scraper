@@ -213,6 +213,45 @@ test('calendar alerts target doctors and nurses separately without requiring opp
   }
 });
 
+test('school alerts keep the selected campus in confirmation, event briefs and Explore links across both modes', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  t.mock.method(Date, 'now', () => now);
+  assert.equal(normalizeFilters({}).campus, '');
+  assert.equal((await signup(env, {campus: 'Not a verified school'})).status, 400);
+  assert.equal((await signup(env, {campus: ['York University']})).status, 400);
+  const campus = 'York University';
+  assert.equal((await signup(env, {campus})).status, 202);
+  const confirmation = mail[0].data.text;
+  assert.match(confirmation, /York University/);
+  const token = confirmation.match(/confirm\?token=([a-f0-9]+)/)[1];
+  assert.equal((await buttonPost(`${endpoint}/confirm`, token, env)).status, 200);
+  sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?').run(now - 10000);
+  sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)').run(crypto.randomUUID(), 'all@example.net',
+    JSON.stringify(normalizeFilters({mode: 'calendar', campus: 'all'})), now - 10000);
+
+  const events = [
+    {title: 'Recruiting fair', campus},
+    {title: 'Visiting lecture', campus, opportunity: null},
+    {title: 'Open house', campus: 'University of Toronto'},
+    {title: 'City market'},
+  ].map((event) => ({
+    id: event.title, start: '2027-01-05', allDay: true, url: 'https://event.example.net',
+    opportunity: {type: 'public-expos', status: 'review'}, discoveredAt: new Date(now - 1000).toISOString(),
+    ...event,
+  }));
+  const snapshot = {updatedAt: new Date(now).toISOString(), events};
+  assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'sent', sent: 2});
+  for (const {to, text} of mail[1].data) {
+    const single = to[0] === inbox;
+    assert.match(text, /School · York University/);
+    for (const [i, event] of events.entries()) assert.equal(text.includes(event.title), i < (single ? 1 : 3));
+    const params = new URL(text.match(/https:\/\/[^\n]+\/explore\.html\?[^\n]+/)[0]).searchParams;
+    assert.equal(params.get('campus'), single ? campus : 'all');
+    if (!single) assert.match(text, /All campuses/);
+  }
+});
+
 test('AgentMail tests only send revalidated published events and leave the actual subscription untouched', async (t) => {
   const {env, sqlite} = environment(t);
   t.mock.method(Date, 'now', () => now);
@@ -224,7 +263,7 @@ test('AgentMail tests only send revalidated published events and leave the actua
   insert.run(crypto.randomUUID(), inbox, JSON.stringify(normalizeFilters({cadence: 'monthly'})), now - 100);
   const original = sqlite.prepare('SELECT * FROM subscriptions').get();
   const events = [
-    {id: 'aa' + '1'.repeat(22), title: 'Campus gathering', audiences: ['post-secondary students']},
+    {id: 'aa' + '1'.repeat(22), title: 'Campus gathering', audiences: ['post-secondary students'], campus: 'York University'},
     {id: 'aa' + '2'.repeat(22), title: 'Faculty gathering', audiences: ['teachers'], discoveredAt: '2026-10-01'},
     {id: 'bb' + '1'.repeat(22), title: 'Lights gathering', winterHoliday: true},
     {id: 'bb' + '2'.repeat(22), title: 'Unrequested gathering', winterHoliday: true},
@@ -260,6 +299,7 @@ test('AgentMail tests only send revalidated published events and leave the actua
   assert.match(body.subject, /Test email/);
   assert.match(body.text, /Lights gathering[\s\S]+Faculty gathering[\s\S]+Campus gathering/);
   assert.match(body.text, /contact@example.net/);
+  assert.match(body.text, /School · York University/);
   assert.doesNotMatch(JSON.stringify(body), /Untrusted input|Unrequested gathering/);
   const unsubscribe = body.text.match(/https:\/\/[^\n]+\/unsubscribe\?token=[^\n]+/)[0];
   const unsubscribePage = await handleSubscriptionRequest(new Request(unsubscribe), env);

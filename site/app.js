@@ -1,6 +1,7 @@
+import { populateCampuses, matchesCampus } from './campus.js';
 import { focusControls } from './focus-controls.js';
 import { eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity, EVENT_FORMATS } from './event-focus.js';
-import { copyEvent, leadTimeLabel, publicContacts, savedIds, savedStorageKey, toggleSaved } from './event-tools.js';
+import { copyEvent, eventPlace, leadTimeLabel, publicContacts, savedIds, savedStorageKey, toggleSaved } from './event-tools.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 import { eventTypeBadge } from './event-type-icons.js';
 
@@ -18,6 +19,8 @@ const opportunityMode = $('#mode-opportunities');
 const calendarMode = $('#mode-calendar');
 const explore = $('#explore');
 const resultTitle = $('#result-title');
+const campus = $('#campus');
+populateCampuses(campus);
 const price = $('#price');
 const accessibility = $('#accessibility');
 const seasonal = $('#seasonal');
@@ -33,6 +36,7 @@ const freshness = $('#freshness');
 const warning = $('#feed-warning');
 const pagination = $('#pagination');
 const more = $('#show-more');
+const calendarLink = document.querySelector('a[href="calendar.html"]');
 const alertLinks = document.querySelectorAll('[data-alerts-link]');
 const timezone = 'America/Toronto';
 const dayMs = 86400000;
@@ -46,7 +50,7 @@ const freshnessDate = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, mon
 const displayTime = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, hour: 'numeric', minute: '2-digit' });
 const number = new Intl.NumberFormat('en-CA');
 const admissionLabels = { free: 'Free', paid: 'Paid', unknown: 'Price unlisted' };
-const fields = [region, dateRange, category, price];
+const fields = [region, dateRange, category, price, campus];
 const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
 const opportunityTypes = EVENT_FORMATS;
 const opportunityStatuses = {
@@ -153,7 +157,6 @@ function updateModeFields() {
   $('#opportunity-type-field').hidden = calendarMode.checked;
   opportunityType.disabled = calendarMode.checked;
   syncOpportunityTypes();
-  resultTitle.textContent = calendarMode.checked ? 'Upcoming events' : 'Upcoming opportunities';
 }
 
 function leadLimit() {
@@ -228,6 +231,13 @@ function updateAlertLinks() {
   const url = new URL('alerts.html', window.location.href);
   writeFilterParams(url.searchParams);
   for (const link of alertLinks) link.href = url.href;
+  const schedule = new URL('calendar.html', window.location.href);
+  if (activeFilters()) {
+    schedule.search = url.search;
+    schedule.searchParams.delete('mode');
+    if (opportunityMode.checked) schedule.searchParams.set('opportunities', '1');
+  }
+  calendarLink.href = schedule.href;
 }
 
 function activeFilters() {
@@ -263,6 +273,7 @@ function getMatches() {
     && (!earliestStart || event.firstDay >= earliestStart)
     && (event.allDay || !event.startsAt || (event.endsAt || event.startsAt) >= now.getTime())
     && matchesFocus(event, focus)
+    && matchesCampus(event, campus.value)
     && (!region.value || event.region === region.value)
     && (calendarMode.checked || matchesOpportunity(event.opportunity, types))
     && (category.disabled || !category.value || event.category === category.value)
@@ -352,8 +363,7 @@ function renderEvent(event, today, saved) {
 
   setText(card, '.event-date', cardDate(event, ongoing));
   if (!calendarMode.checked) setText(card, '.event-planning', leadTimeLabel(event));
-  const places = [...new Set([event.venue, event.municipality || event.region].filter(Boolean))];
-  setText(card, '.event-place', places.join(' · '));
+  setText(card, '.event-place', eventPlace(event));
   setText(card, '.event-description', limitedText(event.description, 145));
 
   const features = card.querySelector('.event-features');
@@ -490,6 +500,9 @@ function showMessage(title, detail, action, callback) {
 }
 
 function renderResults() {
+  resultTitle.textContent = calendarMode.checked
+    ? (campus.value ? 'Upcoming campus events' : 'Upcoming events')
+    : 'Upcoming opportunities';
   const filtered = activeFilters();
   clearFilters.hidden = !filtered;
   updateAlertLinks();
@@ -679,6 +692,8 @@ form.addEventListener('input', (event) => {
   searchTimer = setTimeout(applyFilters, 140);
 });
 form.addEventListener('change', (event) => {
+  if ((event.target === campus && campus.value) ||
+      (event.target.value === 'orientation' && event.target.checked)) selectMode('calendar');
   if ([minimumLead, leadUnit].includes(event.target)) setLead(minimumLead.value);
   if (event.target !== query) applyFilters();
 });

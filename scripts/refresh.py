@@ -99,7 +99,7 @@ WINTER_DATED = re.compile(
 )
 INTERESTS = (
     "halloween", "religion", "technology", "accessibility", "pets", "culture", "light-shows",
-    "markets", "conventions", "seasonal",
+    "markets", "conventions", "seasonal", "orientation",
 )
 FAITH_FESTIVAL = re.compile(
     r"\b(?:durga ?puj[ao]|durgotsav|(?:saraswati|kali|lakshmi|ganesh|durga maa) (?:puj[ao]|pooja)|"
@@ -251,7 +251,7 @@ def classify(event, source, title):
 
 def event_opportunity(raw, source, title, category, link):
     curated = raw.get("opportunity")
-    if source.get("kind") == "curated" and isinstance(curated, dict):
+    if source.get("kind") in {"curated", "utsc-welcome"} and isinstance(curated, dict):
         opportunity_type = curated.get("type")
         status = curated.get("status")
         if opportunity_type in OPPORTUNITY_TYPES and status in OPPORTUNITY_STATUSES:
@@ -313,6 +313,12 @@ def label_focus(event, declared):
     # Use event topics, never the venue name or an accessibility accommodation.
     # Composite opportunity types cannot tell us which of their topics applies.
     interests = {label for label, pattern in TOPIC_PATTERNS.items() if pattern.search(title)}
+    if event.get("campus") and re.search(
+        r"\b(?:frosh|frost week|orientation|o week|welcome (?:back|yu|booth)|welcome (?:back |winter )?(?:days?|week)|"
+        r"(?:fall|winter|campus|student) welcome|week of welcome|welcome to (?:campus|college|university))\b",
+        title,
+    ):
+        interests.add("orientation")
     explicit = declared.get("interests")
     if isinstance(explicit, list):
         interests.update(label for label in INTERESTS if label in explicit)
@@ -399,6 +405,9 @@ def event_record(raw, source, start_day, end_day):
     )
     public_source_url = website(source.get("pageUrl") or source.get("site") or source["url"]) or link
     contacts = public_contacts(raw.get("contacts"), link)
+    for contact in public_contacts(source.get("contacts"), public_source_url):
+        if contact not in contacts and len(contacts) < 8:
+            contacts.append(contact)
     result = {
         "id": sha256("\x1f".join(id_parts).encode()).hexdigest()[:24],
         "title": title, "start": start_value, "end": end_value, "allDay": all_day,
@@ -413,8 +422,12 @@ def event_record(raw, source, start_day, end_day):
     if contacts:
         result["contacts"] = contacts
     declared = raw if source.get("kind") == "curated" else source
+    # Campus is a verified affiliation, distinct from a possible student audience.
+    campus = clean(declared.get("campus") or source.get("campus"), 100)
+    if campus:
+        result["campus"] = campus
     label_focus(result, declared)
-    label_actions(result, curated=source.get("kind") == "curated" and bool(raw.get("opportunity")))
+    label_actions(result, curated=source.get("kind") in {"curated", "utsc-welcome"} and bool(raw.get("opportunity")))
     platform = clean(raw.get("discoveryPlatform") or source.get("discoveryPlatform"), 30)
     if platform in {"Bluesky", "Luma", "Mastodon", "Meetup", "Facebook", "Eventbrite"}:
         result["discoveryPlatform"] = platform
@@ -453,7 +466,7 @@ def write_digest_snapshots(path, events, now):
     timestamp = now.isoformat(timespec="seconds")
     fields = ("id", "title", "start", "end", "allDay", "localStartDay", "localEndDay", "region",
               "municipality", "venue", "url", "source", "sourceUrl", "category", "price", "description",
-              "accessibility", "seasonal", "winterHoliday", "interests", "audiences", "audienceKeywords",
+              "accessibility", "seasonal", "winterHoliday", "interests", "audiences", "audienceKeywords", "campus",
               "opportunity", "contacts",
               "discoveryPlatform", "discoveryUrl", "discoveredAt")
     candidates = [
@@ -506,8 +519,10 @@ def refresh(registry, output, digest_output, now, window_days):
                     and event["localStartDay"] < (today + timedelta(days=source.get("windowDays", window_days))).isoformat()
                 ]
                 for row in rows:
+                    if source.get("campus"):
+                        row.setdefault("campus", source["campus"])
                     label_focus(row, row)
-                    label_actions(row, curated=source.get("kind") == "curated")
+                    label_actions(row, curated=source.get("kind") in {"curated", "utsc-welcome"})
                 details.update(status="stale" if "lastSuccessAt" in old else "unavailable")
                 if "lastSuccessAt" in old:
                     details["lastSuccessAt"] = old["lastSuccessAt"]
@@ -526,6 +541,8 @@ def refresh(registry, output, digest_output, now, window_days):
                 else:
                     if source.get("kind") == "curated":
                         winner, event = event, winner
+                    if event.get("campus"):
+                        winner.setdefault("campus", event["campus"])
                     if event.get("audiences"):
                         set_audiences(winner, winner.get("audiences", []) + event["audiences"])
                     if event.get("winterHoliday"):

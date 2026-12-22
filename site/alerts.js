@@ -1,4 +1,5 @@
 import { focusControls } from './focus-controls.js';
+import { populateCampuses, matchesCampus } from './campus.js';
 import { FOCUS_LABELS, matchesFocus, extraKeywords, matchesOpportunity, EVENT_FORMATS } from './event-focus.js';
 import { dateKey, formatEventBrief, safeWebUrl } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
@@ -13,6 +14,8 @@ const cadence = fields.namedItem('cadence');
 const lead = fields.namedItem('lead');
 const leadUnit = fields.namedItem('unit');
 const category = fields.namedItem('category');
+const campus = fields.namedItem('campus');
+populateCampuses(campus);
 const query = fields.namedItem('q');
 const opportunityType = fields.namedItem('type');
 const syncOpportunityTypes = enhanceOpportunityTypes(opportunityType);
@@ -55,7 +58,7 @@ function updateLeadLimit() {
 
 function prefillFilters() {
   const params = new URLSearchParams(window.location.search);
-  for (const name of ['region', 'date', 'category', 'price', 'unit', 'cadence']) {
+  for (const name of ['region', 'date', 'category', 'price', 'campus', 'unit', 'cadence']) {
     const field = fields.namedItem(name);
     const value = params.get(name);
     if (Array.from(field.options).some((option) => option.value === value)) field.value = value;
@@ -118,6 +121,7 @@ function selectedFilters() {
     query: query.value.trim(),
     focus: interests.selected(),
     regions: region ? [region] : [],
+    campus: campus.value,
     categories: !category.disabled && category.value ? [category.value] : [],
     mode: fields.namedItem('mode').value,
     cadence: cadence.value,
@@ -211,6 +215,7 @@ function previewMatches(events, filters, now) {
         || !opportunityStatuses.has(opportunity.status)
         || !matchesOpportunity(opportunity, filters.opportunityTypes))) return false;
     if (!matchesFocus(event, filters.focus)) return false;
+    if (!matchesCampus(event, filters.campus)) return false;
     if (filters.social && !event.discoveryPlatform) return false;
     if (filters.regions.length && !filters.regions.includes(event.region)) return false;
     if (filters.categories.length && !filters.categories.includes(event.category)) return false;
@@ -240,6 +245,7 @@ function describeSettings(filters) {
   const eventType = filters.mode === 'calendar' ? category.selectedOptions[0].label
     : filters.opportunityTypes.map((type) => typeLabels.get(type)).join(', ') || 'All types';
   const area = fields.namedItem('region').selectedOptions[0].label;
+  const school = filters.campus === 'all' ? 'All campuses' : filters.campus;
   const dates = fields.namedItem('date').selectedOptions[0].label;
   const admission = fields.namedItem('price').selectedOptions[0].label;
   const refinements = [
@@ -253,7 +259,7 @@ function describeSettings(filters) {
   ].filter(Boolean).join(' · ');
   return {
     events: mode + ' · ' + eventType,
-    window: area + ' · ' + dates,
+    window: [area, school, dates].filter(Boolean).join(' · '),
     filters: refinements,
     schedule: schedules[filters.cadence],
   };
@@ -328,6 +334,11 @@ form.addEventListener('input', (event) => {
 });
 form.addEventListener('change', (event) => {
   if (!event.target.name || event.target === email) return;
+  if ((event.target === campus && campus.value) ||
+      (event.target.value === 'orientation' && event.target.checked)) {
+    fields.namedItem('mode').value = 'calendar';
+    selectMode();
+  }
   if (event.target.name === 'mode') selectMode();
   if (event.target === leadUnit) updateLeadLimit();
   renderSelectedSettings();

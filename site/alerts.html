@@ -108,6 +108,13 @@
             </select>
           </label>
           <div class="alert-field alert-wide">
+            <label for="alert-campus">Campus events</label>
+            <select id="alert-campus" name="campus" aria-describedby="campus-help">
+              <option value="">All listings</option>
+            </select>
+            <p id="campus-help" class="alert-help">Choose a school to include frosh, orientation and other campus events. Switch back to Opportunities for ways to participate.</p>
+          </div>
+          <div class="alert-field alert-wide">
             <label for="min-lead">Minimum planning time</label>
             <div class="alert-lead">
               <input id="min-lead" name="lead" type="number" inputmode="numeric" value="0" min="0" max="365" step="1" aria-describedby="lead-help">

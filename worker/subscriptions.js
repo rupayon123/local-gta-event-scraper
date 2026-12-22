@@ -1,4 +1,5 @@
 import {sendAgentMail, sendAgentMailDigest} from './agentmail.js';
+import {matchesCampus, validCampus} from '../site/campus.js';
 import {FOCUS_LABELS, matchesFocus, eventFocusLabels, extraKeywords, matchesOpportunity, ACTIONS, EVENT_FORMATS} from '../site/event-focus.js';
 
 const BRAND = 'Local GTA Event Scraper';
@@ -113,11 +114,11 @@ export function normalizeFilters(filters) {
   }
   const {query = '', price = 'all', dateRange = 'all', accessibility = false, seasonal = false, social = false,
     mode = 'opportunities', opportunityType = '', opportunityTypes = opportunityType ? [opportunityType] : [],
-    minLeadDays = 0, cadence = 'daily'} = filters;
+    minLeadDays = 0, cadence = 'daily', campus = ''} = filters;
   if (typeof query !== 'string' || query.length > 150 || !PRICES.has(price) || !DATE_RANGES.has(dateRange)
       || typeof accessibility !== 'boolean' || typeof seasonal !== 'boolean' || typeof social !== 'boolean' || !MODES.has(mode)
       || (opportunityType !== '' && !OPPORTUNITY_TYPES.has(opportunityType))
-      || !CADENCES.has(cadence)
+      || !CADENCES.has(cadence) || !validCampus(campus)
       || !Number.isInteger(minLeadDays) || minLeadDays < 0 || minLeadDays > 365) {
     throw new TypeError('Choose valid filters and try again.');
   }
@@ -128,7 +129,7 @@ export function normalizeFilters(filters) {
     focus: normalizedList(filters.focus, (value) => FOCUS_LABELS.has(value), FOCUS_LABELS.size),
     categories: normalizedList(filters.categories, (value) => typeof value === 'string'
       && value.length <= 50 && !/[\u0000-\u001f\u007f]/.test(value), 20),
-    price, dateRange, accessibility, seasonal, social, mode, minLeadDays, cadence,
+    price, dateRange, accessibility, seasonal, social, mode, minLeadDays, cadence, campus,
     opportunityTypes: mode === 'opportunities' ? types : [],
   };
 }
@@ -145,6 +146,7 @@ function filtersText(filters) {
   return [
     view,
     filters.regions.join(', ') || 'All GTA regions',
+    filters.campus === 'all' ? 'All campuses' : filters.campus,
     filters.focus?.map((key) => FOCUS_LABELS.get(key)).join(', '),
     filters.mode === 'calendar' && (categories.join(', ') || 'All event types'),
     filters.query && `Search: ${filters.query}`,
@@ -721,6 +723,7 @@ function matchingNewEvents(candidates, subscription, seen, today) {
       && (!leadDay || candidate.firstDay >= leadDay)
       && (!opportunitiesOnly || matchesOpportunity(opportunity, types))
       && (!filters.regions.length || filters.regions.includes(event.region))
+      && matchesCampus(event, filters.campus ?? '')
       && (!filters.categories.length || filters.categories.includes(event.category))
       && matchesFocus(event, focus)
       && (filters.price === 'all' || filters.price === (event.price || 'unknown'))
@@ -783,6 +786,7 @@ function eventBrief(candidate) {
     detailText(event.title, 240),
     eventSchedule(event, firstDay, lastDay),
     place || 'Venue unlisted',
+    event.campus && `School · ${detailText(event.campus, 145)}`,
     eventFocusLabels(event).join(' · '),
     `Admission · ${admission}`,
     `Accessibility · ${accessText}`,
@@ -838,6 +842,7 @@ function searchUrl(env, filters) {
   }
   if (filters.query) url.searchParams.set('q', filters.query);
   for (const region of filters.regions) url.searchParams.append('region', region);
+  if (filters.campus) url.searchParams.set('campus', filters.campus);
   for (const key of filters.focus ?? []) url.searchParams.append('focus', key);
   for (const category of filters.categories) url.searchParams.append('category', category);
   if (filters.price !== 'all') url.searchParams.set('price', filters.price);

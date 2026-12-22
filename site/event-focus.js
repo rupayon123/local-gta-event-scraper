@@ -18,6 +18,7 @@ export const FOCUS_LABELS = new Map([
   ['religion', 'Religious events'],
   ['technology', 'Tech events & conferences'],
   ['accessibility', 'Accessibility'],
+  ['orientation', 'Frosh & orientation'],
   ['pets', 'Pet events'],
   ['culture', 'Cultural events'],
   ['light-shows', 'Light shows'],
@@ -41,7 +42,7 @@ export function eventFocusLabels(event) {
 export function extraKeywords(event) {
   const platform = event.discoveryPlatform;
   return [
-    platform ? 'social ' + platform : '', event.opportunity?.detail,
+    event.campus, platform ? 'social ' + platform : '', event.opportunity?.detail,
     ...(event.opportunity?.actions || []).map((slug) => ACTIONS.get(slug)),
     ...(Array.isArray(event.interests) ? event.interests.map((slug) => FOCUS_LABELS.get(slug)) : []),
     event.winterHoliday && 'Winter holidays',

@@ -56,6 +56,7 @@ function renderCard(event, index) {
   } else heading.textContent = event.title;
   detail.append(heading, eventTypeBadge(event), element('p', null, scheduleLabel(event)));
 
+  if (event.campus) detail.append(element('p', null, `School · ${event.campus}`));
   const location = [...new Set([event.venue, event.municipality, event.region].filter(Boolean))].join(' · ');
   if (location) detail.append(element('p', null, location));
   if (feedById && !feedById.has(event.id)) detail.append(element('p', 'saved-listing-note', 'Saved copy · No matching current listing'));

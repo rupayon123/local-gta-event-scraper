@@ -508,7 +508,8 @@
       "url": "https://robotics.utoronto.ca/2027-toronto-robotics-conference/",
       "region": "Peel",
       "municipality": "Mississauga",
-      "checkedAt": "2026-12-22T15:49:26+00:00"
+      "checkedAt": "2026-12-22T15:49:26+00:00",
+      "campus": "University of Toronto"
     },
     {
       "id": "girls-in-tech-conference-2027",
@@ -572,7 +573,8 @@
       "url": "https://www.utm.utoronto.ca/careers/whats-happening-career-centre/get-hired-fair-students",
       "region": "Peel",
       "municipality": "Mississauga",
-      "checkedAt": "2026-12-22T17:30:16+00:00"
+      "checkedAt": "2026-12-22T17:30:16+00:00",
+      "campus": "University of Toronto"
     },
     {
       "id": "utsc-launch-coop-2027",
@@ -580,7 +582,8 @@
       "url": "https://hireuoftcoop.utoronto.ca/events-and-engagement-opportunities/",
       "region": "Toronto",
       "municipality": "Scarborough",
-      "checkedAt": "2026-12-22T17:30:16+00:00"
+      "checkedAt": "2026-12-22T17:30:16+00:00",
+      "campus": "University of Toronto"
     },
     {
       "id": "york-glendon-career-fair-2027",
@@ -588,7 +591,8 @@
       "url": "https://events.yorku.ca/events/2027-glendon-career-fair-foire-des-carrieres-de-glendon/",
       "region": "Toronto",
       "municipality": "Toronto",
-      "checkedAt": "2026-12-22T17:30:16+00:00"
+      "checkedAt": "2026-12-22T17:30:16+00:00",
+      "campus": "York University"
     },
     {
       "id": "oecta-teachers-as-leaders-2027",
@@ -605,7 +609,8 @@
       "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-teaching-expo-150",
       "region": "Toronto",
       "municipality": "Toronto",
-      "checkedAt": "2026-12-22T17:30:16+00:00"
+      "checkedAt": "2026-12-22T17:30:16+00:00",
+      "campus": "OCAD University"
     },
     {
       "id": "ola-super-conference-2027",
@@ -695,6 +700,128 @@
       "municipality": "Toronto",
       "url": "https://torontocarnival.ca/",
       "checkedAt": "2026-12-22T18:31:31+00:00"
+    },
+    {
+      "id": "sheridan-orientation",
+      "name": "Sheridan College First Year Experience",
+      "url": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience",
+      "region": "Peel",
+      "campus": "Sheridan College",
+      "checkedAt": "2026-12-22T18:52:37+00:00",
+      "descriptionAllowed": true,
+      "audiences": [
+        "post-secondary students"
+      ]
+    },
+    {
+      "id": "trent-durham-winter-orientation",
+      "name": "Trent University Durham GTA",
+      "url": "https://www.trentu.ca/orientationweek/durham-orientation/winter",
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "campus": "Trent University Durham GTA",
+      "checkedAt": "2026-12-22T18:51:39+00:00"
+    },
+    {
+      "id": "trent-durham-spring-open-house",
+      "name": "Trent University Durham GTA",
+      "url": "https://www.trentu.ca/durham/future-students/discover/open-house",
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "campus": "Trent University Durham GTA",
+      "checkedAt": "2026-12-22T18:51:39+00:00"
+    },
+    {
+      "id": "ontario-tech-winter-orientation",
+      "name": "Ontario Tech University",
+      "campus": "Ontario Tech University",
+      "url": "https://studentservices.ontariotechu.ca/incoming-students/index.php",
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "checkedAt": "2026-12-22T18:52:47+00:00"
+    },
+    {
+      "id": "tmu-trsm-orientation",
+      "name": "TMU Ted Rogers School of Management",
+      "campus": "Toronto Metropolitan University",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "url": "https://www.torontomu.ca/tedrogersschool/fit-for-business/before-you-arrive/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T18:51:50+00:00"
+    },
+    {
+      "id": "ocad-gala-2027",
+      "name": "OCAD University",
+      "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-gala-2027",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "OCAD University",
+      "checkedAt": "2026-12-22T18:52:02+00:00"
+    },
+    {
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "York University",
+      "url": "https://www.yfs.ca/frostweek",
+      "id": "yfs-frost-week-2027",
+      "name": "York Federation of Students",
+      "checkedAt": "2026-12-22T18:52:58+00:00"
+    },
+    {
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "York University",
+      "url": "https://schulich.yorku.ca/student-life-services/career-centre/for-recruiters/winter2027fair/",
+      "id": "schulich-winter-recruitment-2027",
+      "name": "Schulich Centre for Career Design",
+      "checkedAt": "2026-12-22T18:52:58+00:00"
+    },
+    {
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "York University",
+      "url": "https://events.yorku.ca/events/york-university-spring-open-house-2025-keele-campus-2027/",
+      "id": "york-ampd-open-house-2027",
+      "name": "York University School of the Arts, Media, Performance and Design",
+      "checkedAt": "2026-12-22T18:52:58+00:00",
+      "contacts": [
+        {
+          "name": "York University AMPD",
+          "role": "Undergraduate recruitment inquiries",
+          "url": "https://ampd.yorku.ca/virtual-meeting/",
+          "email": "ampd@yorku.ca"
+        }
+      ]
+    },
+    {
+      "id": "utsc-summer-job-fair-2027",
+      "name": "UTSC Academic Advising & Career Centre",
+      "url": "https://www.utsc.utoronto.ca/aacc/career-fairs",
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "campus": "University of Toronto",
+      "checkedAt": "2026-12-22T18:51:54+00:00"
+    },
+    {
+      "id": "rotman-industry-2027",
+      "name": "Rotman Commerce Career Services",
+      "url": "https://rotmancommerce.utoronto.ca/employers/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "University of Toronto",
+      "checkedAt": "2026-12-22T18:51:54+00:00"
+    },
+    {
+      "id": "utm-mentorship-2027",
+      "name": "UTM Centre for Student Engagement",
+      "url": "https://www.utm.utoronto.ca/utm-engage/mentorship-leadership/peer-mentorship",
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "campus": "University of Toronto",
+      "checkedAt": "2026-12-22T18:53:39+00:00"
     }
   ],
   "events": [
@@ -4096,6 +4223,483 @@
           "name": "Toronto Caribbean Carnival",
           "role": "Organizer on Instagram",
           "url": "https://www.instagram.com/torontocarnival.ca/"
+        }
+      ]
+    },
+    {
+      "title": "Sheridan College Winter 2027 New Student Orientation — Hazel McCallion Campus",
+      "source": "sheridan-orientation",
+      "start": "2027-01-06T10:00:00-05:00",
+      "end": "2027-01-06T19:00:00-05:00",
+      "allDay": false,
+      "venue": "Hazel McCallion Campus",
+      "municipality": "Mississauga",
+      "region": "Peel",
+      "campus": "Sheridan College",
+      "url": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience",
+      "category": "Community",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "description": "First-year meet and greet from 10 a.m. to noon. Campus tours, workshops, food and student union activities run until 7 p.m.",
+      "contacts": [
+        {
+          "name": "Sheridan College Orientation",
+          "role": "Orientation questions and accommodations",
+          "email": "orientation@sheridancollege.ca",
+          "url": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience"
+        },
+        {
+          "name": "Winter 2027 registration",
+          "role": "Campus schedule and sign-up",
+          "url": "https://simpli.events/c/057354"
+        }
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check campus participation rules",
+        "detail": "For incoming Sheridan students. Ask the orientation team if external partners may participate before making plans.",
+        "actionUrl": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience"
+      }
+    },
+    {
+      "title": "Sheridan College Winter 2027 New Student Orientation — Trafalgar Campus",
+      "source": "sheridan-orientation",
+      "start": "2027-01-07T10:00:00-05:00",
+      "end": "2027-01-07T19:00:00-05:00",
+      "allDay": false,
+      "venue": "Trafalgar Campus",
+      "municipality": "Oakville",
+      "region": "Halton",
+      "campus": "Sheridan College",
+      "url": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience",
+      "category": "Community",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "description": "First-year meet and greet from 10 a.m. to noon. Campus tours, workshops, food and student union activities run until 7 p.m.",
+      "contacts": [
+        {
+          "name": "Sheridan College Orientation",
+          "role": "Orientation questions and accommodations",
+          "email": "orientation@sheridancollege.ca",
+          "url": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience"
+        },
+        {
+          "name": "Winter 2027 registration",
+          "role": "Campus schedule and sign-up",
+          "url": "https://simpli.events/c/057354"
+        }
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check campus participation rules",
+        "detail": "For incoming Sheridan students. Ask the orientation team if external partners may participate before making plans.",
+        "actionUrl": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience"
+      }
+    },
+    {
+      "title": "Sheridan College Winter 2027 New Student Orientation — Davis Campus",
+      "source": "sheridan-orientation",
+      "start": "2027-01-08T10:00:00-05:00",
+      "end": "2027-01-08T19:00:00-05:00",
+      "allDay": false,
+      "venue": "Davis Campus",
+      "municipality": "Brampton",
+      "region": "Peel",
+      "campus": "Sheridan College",
+      "url": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience",
+      "category": "Community",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "description": "First-year meet and greet from 10 a.m. to noon. Campus tours, workshops, food and student union activities run until 7 p.m.",
+      "contacts": [
+        {
+          "name": "Sheridan College Orientation",
+          "role": "Orientation questions and accommodations",
+          "email": "orientation@sheridancollege.ca",
+          "url": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience"
+        },
+        {
+          "name": "Winter 2027 registration",
+          "role": "Campus schedule and sign-up",
+          "url": "https://simpli.events/c/057354"
+        }
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check campus participation rules",
+        "detail": "For incoming Sheridan students. Ask the orientation team if external partners may participate before making plans.",
+        "actionUrl": "https://www.sheridancollege.ca/student-life/student-services/first-year-experience"
+      }
+    },
+    {
+      "title": "Trent Durham GTA Winter Orientation",
+      "start": "2027-01-05T09:30:00-05:00",
+      "end": "2027-01-05T16:00:00-05:00",
+      "allDay": false,
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "venue": "Trent University Durham GTA, 55 Thornton Road South",
+      "url": "https://www.trentu.ca/orientationweek/durham-orientation/winter",
+      "source": "trent-durham-winter-orientation",
+      "campus": "Trent University Durham GTA",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check with the university",
+        "detail": "New students check in at the Building A atrium for campus activities, a catered lunch and a scavenger hunt. Registration is required. Ask Student Life about future orientation partnerships before planning a visit.",
+        "actionUrl": "https://www.trentu.ca/orientationweek/durham-orientation/winter"
+      },
+      "contacts": [
+        {
+          "name": "Trent Durham Student Life",
+          "role": "Orientation inquiries",
+          "email": "durhamstudentlife@trentu.ca",
+          "url": "https://www.trentu.ca/durham/contact"
+        },
+        {
+          "name": "Trent Durham campus",
+          "role": "General inquiries",
+          "phone": "905-435-5100",
+          "url": "https://www.trentu.ca/durham/contact"
+        }
+      ]
+    },
+    {
+      "title": "Trent Durham GTA Spring Open House",
+      "start": "2027-03-13T11:00:00-05:00",
+      "end": "2027-03-13T14:00:00-05:00",
+      "allDay": false,
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "venue": "Trent University Durham GTA, 55 Thornton Road South",
+      "url": "https://www.trentu.ca/durham/future-students/discover/open-house",
+      "source": "trent-durham-spring-open-house",
+      "campus": "Trent University Durham GTA",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check with the university",
+        "detail": "Prospective students can meet students and professors and explore programs at the Oshawa campus. Use the Durham registration link for a visit. Ask the university about any outside participation separately.",
+        "actionUrl": "https://www.trentu.ca/durham/future-students/discover/open-house"
+      },
+      "contacts": [
+        {
+          "name": "Discover Trent Durham",
+          "role": "Prospective student inquiries",
+          "email": "discovertrentdurham@trentu.ca",
+          "url": "https://www.trentu.ca/durham/contact",
+          "phone": "905-435-5104"
+        },
+        {
+          "name": "Trent Durham campus",
+          "role": "General inquiries",
+          "phone": "905-435-5100",
+          "url": "https://www.trentu.ca/durham/contact"
+        }
+      ]
+    },
+    {
+      "title": "Ontario Tech Winter Orientation",
+      "start": "2027-01-08",
+      "end": "2027-01-09",
+      "allDay": true,
+      "region": "Durham",
+      "municipality": "Oshawa",
+      "venue": "North Campus, 2000 Simcoe Street North",
+      "url": "https://studentservices.ontariotechu.ca/incoming-students/index.php",
+      "source": "ontario-tech-winter-orientation",
+      "campus": "Ontario Tech University",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check with Student Engagement",
+        "detail": "Winter welcome for new undergraduate and graduate students. Times are pending. Contact Student Engagement and Equity about participation before making plans.",
+        "actionUrl": "https://studentservices.ontariotechu.ca/incoming-students/index.php"
+      },
+      "contacts": [
+        {
+          "name": "Ontario Tech Student Engagement and Equity",
+          "role": "Orientation inquiries",
+          "email": "engagement@ontariotechu.ca",
+          "url": "https://studentservices.ontariotechu.ca/incoming-students/index.php"
+        }
+      ]
+    },
+    {
+      "title": "Ted Rogers School of Management Winter Academic Orientation",
+      "start": "2027-01-18T10:00-05:00",
+      "end": null,
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "CPA Lounge, 7th floor, 55 Dundas Street West",
+      "url": "https://www.torontomu.ca/tedrogersschool/fit-for-business/before-you-arrive/",
+      "source": "TMU Ted Rogers School of Management",
+      "sourceId": "tmu-trsm-orientation",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "category": "education",
+      "price": "unknown",
+      "description": "Mandatory academic orientation for incoming Ted Rogers School of Management students. Registration is through the school.",
+      "contacts": [
+        {
+          "name": "Ted Rogers School of Management",
+          "role": "Student enquiries",
+          "email": "trsm.students@torontomu.ca",
+          "url": "https://www.torontomu.ca/tedrogersschool/fit-for-business/contacts-and-supports/"
+        }
+      ]
+    },
+    {
+      "title": "OCAD U Gala 2027",
+      "start": "2027-05-26T18:30:00-04:00",
+      "end": "2027-05-26T23:59:00-04:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Main Building & Rosalie Sharp Centre for Design (MCA) 100 McCaul Street",
+      "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-gala-2027",
+      "source": "ocad-gala-2027",
+      "category": "Community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "community-events",
+        "status": "organizer-invites",
+        "label": "Ask about sponsoring the gala",
+        "detail": "OCAD University invites sponsors for its 150th anniversary gala and live art auction. Contact the advancement team for table reservations and sponsorship packages.",
+        "actionUrl": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-gala-2027"
+      },
+      "contacts": [
+        {
+          "name": "Nazli Nahidi",
+          "role": "Senior Development Officer, Advancement",
+          "email": "nazlinahidi@ocadu.ca",
+          "phone": "+1 416 977 6000 ext. 4587",
+          "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-gala-2027"
+        },
+        {
+          "name": "Mary Koutsoubos",
+          "role": "Executive Director, Advancement",
+          "email": "maryk@ocadu.ca",
+          "phone": "+1 416 977 6000 ext. 480",
+          "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-gala-2027"
+        }
+      ]
+    },
+    {
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "York University",
+      "url": "https://www.yfs.ca/frostweek",
+      "title": "YFS Frost Week 2027",
+      "start": "2027-01-11",
+      "end": "2027-01-16",
+      "venue": "York University · check individual venues with YFS",
+      "source": "yfs-frost-week-2027",
+      "allDay": true,
+      "category": "community",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Winter welcome and student clubs",
+        "detail": "The student union’s winter welcome week connects returning and new students with clubs. Ask YFS about approved partnerships and locations before making plans.",
+        "actionUrl": "https://www.yfs.ca/frostweek"
+      },
+      "contacts": [
+        {
+          "name": "York Federation of Students",
+          "url": "https://www.yfs.ca/frostweek",
+          "role": "YFS main office",
+          "email": "general@yfs.ca",
+          "phone": "416-736-5324"
+        }
+      ]
+    },
+    {
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "York University",
+      "url": "https://schulich.yorku.ca/student-life-services/career-centre/for-recruiters/winter2027fair/",
+      "title": "Schulich Winter Recruitment Fair 2027",
+      "start": "2027-01-28T12:00:00-05:00",
+      "end": "2027-01-28T14:00:00-05:00",
+      "venue": "CIBC Marketplace & Executive Dining Room, Seymour Schulich Building",
+      "source": "schulich-winter-recruitment-2027",
+      "allDay": false,
+      "category": "community",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Request employer registration",
+        "detail": "The career centre accepts requests for employer registration by email. The fair is open to all students and recent graduates. Confirm space and costs with the centre.",
+        "actionUrl": "https://schulich.yorku.ca/student-life-services/career-centre/for-recruiters/winter2027fair/"
+      },
+      "contacts": [
+        {
+          "name": "Schulich Centre for Career Design",
+          "url": "https://schulich.yorku.ca/student-life-services/career-centre/for-recruiters/winter2027fair/",
+          "role": "Employer registration",
+          "email": "recruit@schulich.yorku.ca"
+        }
+      ]
+    },
+    {
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "York University",
+      "url": "https://events.yorku.ca/events/york-university-spring-open-house-2025-keele-campus-2027/",
+      "title": "AMPD Spring Open House 2027 · Keele Campus",
+      "start": "2027-03-20",
+      "end": "2027-03-21",
+      "venue": "Accolade East Building, CIBC Lobby, 89 York Boulevard",
+      "source": "york-ampd-open-house-2027",
+      "allDay": true,
+      "category": "community",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check with AMPD",
+        "detail": "Prospective students and families meet current students and explore university programs and campus life. Confirm timing with AMPD as its listing gives two different start times. Ask before planning any outreach.",
+        "actionUrl": "https://events.yorku.ca/events/york-university-spring-open-house-2025-keele-campus-2027/"
+      }
+    },
+    {
+      "title": "UTSC Summer and Full-Time Job Fair",
+      "start": "2027-01-20T11:00:00-05:00",
+      "end": "2027-01-20T15:00:00-05:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Scarborough",
+      "campus": "University of Toronto",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "venue": "Highland Hall Event Centre",
+      "url": "https://www.utsc.utoronto.ca/aacc/career-fairs",
+      "source": "utsc-summer-job-fair-2027",
+      "category": "community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Check remaining employer space",
+        "detail": "Employers can meet students and recent graduates about paid roles. Vendor registration normally takes place in November. Ask about late availability and job posting requirements.",
+        "actionUrl": "https://www.utsc.utoronto.ca/aacc/become-vendor-career-fair"
+      },
+      "contacts": [
+        {
+          "name": "Elmira Alim",
+          "role": "Employer and Engagement Specialist",
+          "url": "https://www.utsc.utoronto.ca/aacc/contact-us",
+          "email": "elmira.alim@utoronto.ca"
+        },
+        {
+          "name": "UTSC Academic Advising & Career Centre",
+          "role": "General inquiries",
+          "url": "https://www.utsc.utoronto.ca/aacc/contact-us",
+          "email": "aacc.utsc@utoronto.ca",
+          "phone": "+14162877561"
+        }
+      ]
+    },
+    {
+      "title": "Rotman Commerce All Industry Career Fair",
+      "start": "2027-01-14",
+      "end": "2027-01-15",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "campus": "University of Toronto",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "venue": "Rotman Commerce, venue to be confirmed",
+      "url": "https://rotmancommerce.utoronto.ca/employers/",
+      "source": "rotman-industry-2027",
+      "category": "community",
+      "price": "unknown",
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Contact Corporate Relations",
+        "detail": "Recruiters can meet business students seeking internships and full-time positions. Confirm the location, hours, participation fees and remaining employer space with Corporate Relations.",
+        "actionUrl": "https://rotmancommerce.utoronto.ca/employers/"
+      },
+      "contacts": [
+        {
+          "name": "Rotman Commerce Career Services",
+          "role": "Corporate Relations",
+          "url": "https://rotmancommerce.utoronto.ca/employers/",
+          "email": "rotmancommerce.careers@utoronto.ca"
+        }
+      ]
+    },
+    {
+      "title": "UTM Mentorship Week",
+      "start": "2027-01-25",
+      "end": "2027-01-31",
+      "allDay": true,
+      "region": "Peel",
+      "municipality": "Mississauga",
+      "campus": "University of Toronto",
+      "venue": "University of Toronto Mississauga",
+      "url": "https://www.utm.utoronto.ca/utm-engage/mentorship-leadership/peer-mentorship",
+      "source": "utm-mentorship-2027",
+      "category": "community",
+      "price": "unknown",
+      "audiences": [
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "community-events",
+        "status": "review",
+        "label": "Ask about mentorship activities",
+        "detail": "The Centre for Student Engagement has announced a week celebrating peer mentorship. Ask which student groups are involved and whether any sessions welcome outside support. The detailed schedule is pending.",
+        "actionUrl": "https://www.utm.utoronto.ca/utm-engage/mentorship-leadership/peer-mentorship"
+      },
+      "contacts": [
+        {
+          "name": "UTM Centre for Student Engagement",
+          "role": "General inquiries",
+          "email": "engage.utm@utoronto.ca",
+          "url": "https://www.utm.utoronto.ca/utm-engage/about-us/contact-us"
         }
       ]
     }

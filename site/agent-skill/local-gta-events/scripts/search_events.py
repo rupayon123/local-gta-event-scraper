@@ -29,7 +29,7 @@ FOCUS_AUDIENCES = {
 }
 FOCUS_INTERESTS = (
     "halloween", "religion", "technology", "accessibility", "pets",
-    "culture", "light-shows", "markets", "conventions", "seasonal",
+    "culture", "light-shows", "markets", "conventions", "seasonal", "orientation",
 )
 OPPORTUNITY_TYPES = {
     "cultural-festivals": "Cultural and religious festivals",
@@ -204,6 +204,7 @@ def contacts_for(value):
 def search_results(payload, filters, now, first_day, last_day, lead_day):
     today = toronto_day(now)
     terms = normalized(filters.query).split()
+    campus_filter = filters.campus.strip().casefold() if filters.campus is not None else None
     focus = set(filters.focus or ())
     actions = set(filters.action or ())
     wanted_audiences = {FOCUS_AUDIENCES[key] for key in focus if key in FOCUS_AUDIENCES}
@@ -224,6 +225,9 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
         if not title or (filters.region and region.casefold() not in filters.region):
             continue
         if filters.municipality and normalized(municipality) != normalized(filters.municipality):
+            continue
+        campus = clean_text(event.get("campus"), 180)
+        if campus_filter is not None and (not campus or campus_filter not in campus.casefold()):
             continue
         if filters.category and category != filters.category:
             continue
@@ -269,6 +273,8 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
         if terms:
             text = [title, region, municipality, venue, category, description, source,
                     clean_text(event.get("audienceKeywords"), 750)]
+            if campus:
+                text.extend(("campus", campus))
             if platform:
                 text.extend(("social", platform))
             if winter_holiday:
@@ -293,6 +299,7 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
             "allDay": all_day,
             "region": region,
             "municipality": municipality,
+            "campus": campus,
             "venue": venue,
             "category": category,
             "admission": admission,
@@ -348,10 +355,13 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--region", action="append", type=str.casefold, choices=REGIONS, help="repeat for multiple regions")
     parser.add_argument("--municipality", help="exact city or town, such as Mississauga")
+    parser.add_argument("--campus", nargs="?", const="", metavar="INSTITUTION",
+                        help="only campus events, optionally matching part of a college or university name")
     parser.add_argument("--query", default="", help="words to match across listing and opportunity details")
     parser.add_argument("--category", choices=CATEGORIES)
     parser.add_argument("--focus", action="append", choices=(*FOCUS_AUDIENCES, "winter-holidays", *FOCUS_INTERESTS),
                         help="match any selected audience or topic (repeatable). Students means post-secondary. "
+                             "Orientation covers Frosh and welcome week. "
                              "Accessibility covers disability and assistive technology events.")
     parser.add_argument("--type", action="append", choices=tuple(OPPORTUNITY_TYPES),
                         help="event format for opportunities (repeat to include more than one)")

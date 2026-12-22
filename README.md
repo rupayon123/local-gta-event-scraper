@@ -8,6 +8,8 @@ Social discovery checks Luma calendars and selected public Bluesky organizer fee
 
 [Download the AI agent skill](https://local-gta-event-scraper.pages.dev/downloads/local-gta-events.zip) for read-only searches by audience, interest, participation option, source, region or planning time. Its command-line script needs Python 3.9 or newer.
 
+[Campus events](https://local-gta-event-scraper.pages.dev/explore?mode=calendar&campus=all) come from university, college and student union calendars or reviewed institutional listings. Choose one school or all campuses. Frosh & orientation includes welcome activities when dates are published. Post-secondary students also covers off-campus events aimed at students. A campus listing does not imply public admission or open sponsorship.
+
 The calendar serves Toronto, Durham, York, Peel, and Halton. It retains upcoming listings during temporary source outages and reports the source’s last successful refresh. Price and accessibility filters depend on organizer information.
 
 ## Run locally

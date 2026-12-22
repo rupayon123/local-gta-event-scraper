@@ -121,6 +121,39 @@ class AgentParticipationTest(unittest.TestCase):
         _, rows = self.search(entries)
         self.assertEqual(rows[0]["contacts"], [{"phone": phone}])
 
+    def test_campus_matches_official_institution_independently_of_student_audience(self):
+        entries = [
+            {"title": "Open gallery", "campus": "Sheridan College"},
+            {"title": "Frosh", "campus": "York University", "audiences": ["post-secondary students"]},
+            {"title": "Off-site student fair", "audiences": ["post-secondary students"]},
+            {"title": "Sheridan event", "campus": ["Sheridan College"]},
+            {"title": "Blank institution", "campus": "  "},
+        ]
+        self.assertEqual(self.search(entries, "--campus")[0], 2)
+        self.assertEqual(self.search(entries, "--focus", "students")[0], 2)
+        count, rows = self.search(entries, "--campus", "--focus", "students")
+        self.assertEqual((count, rows[0]["campus"]), (1, "York University"))
+        count, rows = self.search(entries, "--campus", "sHERIdan")
+        self.assertEqual((count, rows[0]["campus"]), (1, "Sheridan College"))
+        self.assertEqual(self.search(entries, "--campus", "York Uni", "--region", "Peel"), (0, []))
+        self.assertEqual(self.search(entries, "--query", "Sheridan College")[0], 1)
+        self.assertEqual(self.search(entries, "--query", "campus")[0], 2)
+
+    def test_orientation_with_campus_and_community_event_filters(self):
+        entries = [
+            {"title": "Welcome week", "campus": "Sheridan College", "interests": ["orientation"],
+             "opportunity": {"type": "community-events", "status": "review", "actions": ["inquire"]}},
+            {"title": "Frosh", "campus": "York University", "interests": ["orientation"]},
+            {"title": "Volunteer orientation", "campus": "Sheridan College", "interests": ["orientation-extra"]},
+            {"title": "Wrong shape", "interests": "orientation"},
+        ]
+        self.assertEqual(self.search(entries, "--focus", "orientation")[0], 2)
+        count, rows = self.search(entries, "--campus", "Sheridan", "--focus", "orientation",
+                                  "--type", "community-events", "--action", "inquire")
+        self.assertEqual(count, 1)
+        self.assertEqual(rows[0]["title"], "Welcome week")
+        self.assertEqual(rows[0]["interests"], ["orientation"])
+
     def test_social_requires_a_supported_discovery_platform(self):
         platforms = ("Luma", "Bluesky", "Facebook", "Eventbrite", "Meetup")
         entries = [{"title": platform + " event", "discoveryPlatform": platform,

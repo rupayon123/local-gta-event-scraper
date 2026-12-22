@@ -43,7 +43,8 @@
       "events.ontariotechu.ca"
     ],
     "recentDays": 90,
-    "maxDetails": 5
+    "maxDetails": 5,
+    "campus": "Ontario Tech University"
   },
   {
     "id": "oshawa-public-libraries",
@@ -277,18 +278,6 @@
     ]
   },
   {
-    "id": "sheridan-student-union-trafalgar",
-    "name": "Sheridan Student Union · Trafalgar Campus",
-    "url": "https://www.thessu.ca/ssu-events?format=json&category=Trafalgar+Campus",
-    "pageUrl": "https://www.thessu.ca/ssu-events",
-    "kind": "squarespace",
-    "region": "Halton",
-    "municipality": "Oakville",
-    "audiences": [
-      "post-secondary students"
-    ]
-  },
-  {
     "id": "visit-halton-hills",
     "name": "Visit Halton Hills",
     "url": "https://www.visithaltonhills.ca/api/events/geteventsforcalendar",
@@ -407,30 +396,6 @@
     "region": "Peel",
     "municipality": "Mississauga",
     "pageUrl": "https://www.saugaartshub.com/events/"
-  },
-  {
-    "id": "sheridan-student-union-davis",
-    "name": "Sheridan Student Union · Davis Campus",
-    "url": "https://www.thessu.ca/ssu-events?format=json&category=Davis",
-    "pageUrl": "https://www.thessu.ca/ssu-events",
-    "kind": "squarespace",
-    "region": "Peel",
-    "municipality": "Brampton",
-    "audiences": [
-      "post-secondary students"
-    ]
-  },
-  {
-    "id": "sheridan-student-union-hmc",
-    "name": "Sheridan Student Union · Hazel McCallion Campus",
-    "url": "https://www.thessu.ca/ssu-events?format=json&category=HMC",
-    "pageUrl": "https://www.thessu.ca/ssu-events",
-    "kind": "squarespace",
-    "region": "Peel",
-    "municipality": "Mississauga",
-    "audiences": [
-      "post-secondary students"
-    ]
   },
   {
     "id": "social-rasc-mississauga",
@@ -1214,6 +1179,22 @@
     "requireKnownCity": true,
     "interests": [
       "technology"
+    ],
+    "campus": "University of Toronto",
+    "contacts": [
+      {
+        "role": "Institute partnerships",
+        "name": "U of T Data Sciences Institute",
+        "url": "https://datasciences.utoronto.ca/partners/",
+        "email": "partnerships.dsi@utoronto.ca"
+      },
+      {
+        "role": "General institute inquiries",
+        "name": "U of T Data Sciences Institute",
+        "url": "https://datasciences.utoronto.ca/dsi-home/about-vision-mission-values/contact-us/",
+        "email": "info.dsi@utoronto.ca",
+        "phone": "+14168648460"
+      }
     ]
   },
   {
@@ -1317,6 +1298,21 @@
     "requireKnownCity": true,
     "audiences": [
       "post-secondary students"
+    ],
+    "campus": "Northeastern University Toronto",
+    "contacts": [
+      {
+        "role": "Experiential Partnerships Specialist, Toronto campus",
+        "name": "Julia Micallef",
+        "url": "https://toronto.northeastern.edu/wp-content/uploads/sites/4/2026/09/NU-Toronto-Student-Handbook-2026-2027.pdf#page=8",
+        "email": "j.micallef@northeastern.edu"
+      },
+      {
+        "role": "General campus inquiries",
+        "name": "Northeastern University Toronto",
+        "url": "https://toronto.northeastern.edu/contact-us/",
+        "phone": "+18886606938"
+      }
     ]
   },
   {
@@ -1344,6 +1340,15 @@
     "requireKnownCity": true,
     "audiences": [
       "post-secondary students"
+    ],
+    "campus": "University of Toronto",
+    "contacts": [
+      {
+        "role": "Student chapter general inquiries",
+        "name": "Women in Science & Engineering at U of T",
+        "url": "https://sop.utoronto.ca/group/women-in-science-engineering-wise-at-u-of-t/",
+        "email": "president@wise.skule.ca"
+      }
     ]
   },
   {
@@ -1527,5 +1532,507 @@
       "accessibility"
     ],
     "category": "music"
+  },
+  {
+    "id": "humber-ignite",
+    "name": "IGNITE Student Union",
+    "url": "https://ignitestudentunion.ca/wp-json/tribe/events/v1/events/",
+    "pageUrl": "https://ignitestudentunion.ca/events/",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "kind": "campus-college",
+    "campus": "Humber Polytechnic",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "role": "Student union general inquiries",
+        "name": "IGNITE Student Union",
+        "url": "https://ignitestudentunion.ca/contact-us/",
+        "email": "info@ignitestudentunion.ca",
+        "phone": "416-675-5051"
+      }
+    ],
+    "descriptionAllowed": true
+  },
+  {
+    "id": "george-brown-orientation",
+    "name": "George Brown Polytechnic Orientation",
+    "url": "https://www.georgebrown.ca/current-students/orientation/events",
+    "pageUrl": "https://www.georgebrown.ca/current-students/orientation/events",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "kind": "campus-college",
+    "campus": "George Brown College",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "interests": [
+      "orientation"
+    ],
+    "contacts": [
+      {
+        "role": "Orientation event accommodations",
+        "name": "George Brown Orientation",
+        "url": "https://www.georgebrown.ca/current-students/orientation/events",
+        "email": "orientation@georgebrown.ca"
+      },
+      {
+        "role": "Student events and programs",
+        "name": "George Brown Student Life",
+        "url": "https://www.georgebrown.ca/current-students/student-life",
+        "email": "studentlife@georgebrown.ca"
+      },
+      {
+        "role": "General college inquiries",
+        "name": "George Brown Polytechnic",
+        "url": "https://www.georgebrown.ca/current-students/orientation",
+        "email": "ask.george@georgebrown.ca",
+        "phone": "416-415-2000"
+      }
+    ]
+  },
+  {
+    "id": "george-brown-life",
+    "name": "George Brown Polytechnic Student Life",
+    "url": "https://www.georgebrown.ca/current-students/events",
+    "pageUrl": "https://www.georgebrown.ca/current-students/events",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "kind": "campus-college",
+    "campus": "George Brown College",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "role": "Student events and programs",
+        "name": "George Brown Student Life",
+        "url": "https://www.georgebrown.ca/current-students/student-life",
+        "email": "studentlife@georgebrown.ca"
+      },
+      {
+        "role": "General college inquiries",
+        "name": "George Brown Polytechnic",
+        "url": "https://www.georgebrown.ca/current-students/events",
+        "email": "ask.george@georgebrown.ca",
+        "phone": "416-415-2000"
+      }
+    ]
+  },
+  {
+    "id": "centennial-ccsai",
+    "name": "Centennial College Student Association",
+    "url": "https://ccsai.ca/events/",
+    "pageUrl": "https://ccsai.ca/events/",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "kind": "campus-college",
+    "campus": "Centennial College",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "role": "Events and clubs staff directory",
+        "name": "CCSAI Events Team",
+        "url": "https://ccsai.ca/staff/"
+      },
+      {
+        "role": "Student association general inquiries",
+        "name": "Centennial College Student Association",
+        "url": "https://ccsai.ca/connect-with-us/",
+        "phone": "416-289-5262"
+      }
+    ]
+  },
+  {
+    "id": "seneca-ssf-king",
+    "name": "Seneca Student Federation • King Campus",
+    "url": "https://ssfinc.ca/calendar.ics?campus=king",
+    "pageUrl": "https://ssfinc.ca/calendar/?campus=king",
+    "region": "York",
+    "municipality": "King",
+    "kind": "campus-college",
+    "campus": "Seneca Polytechnic",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "campusVenue": "King Campus",
+    "contacts": [
+      {
+        "name": "Seneca Student Federation",
+        "role": "King campus office",
+        "url": "https://ssfinc.ca/contact-us/",
+        "phone": "+1 437-312-0404",
+        "email": ""
+      },
+      {
+        "name": "Seneca Student Federation",
+        "role": "Newnham office · General inquiries",
+        "url": "https://ssfinc.ca/contact-us/",
+        "phone": "+1 437-312-0401",
+        "email": "info@ssfinc.ca"
+      }
+    ]
+  },
+  {
+    "id": "seneca-ssf-central",
+    "name": "Seneca Student Federation • Central",
+    "url": "https://ssfinc.ca/calendar.ics?campus=central",
+    "pageUrl": "https://ssfinc.ca/calendar/?campus=central",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "kind": "campus-college",
+    "campus": "Seneca Polytechnic",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "campusVenue": "",
+    "contacts": [
+      {
+        "name": "Seneca Student Federation",
+        "role": "Newnham office · General inquiries",
+        "url": "https://ssfinc.ca/contact-us/",
+        "phone": "+1 437-312-0401",
+        "email": "info@ssfinc.ca"
+      }
+    ]
+  },
+  {
+    "id": "seneca-ssf-newnham",
+    "name": "Seneca Student Federation • Newnham Campus",
+    "url": "https://ssfinc.ca/calendar.ics?campus=newnham",
+    "pageUrl": "https://ssfinc.ca/calendar/?campus=newnham",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "kind": "campus-college",
+    "campus": "Seneca Polytechnic",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "campusVenue": "Newnham Campus",
+    "contacts": [
+      {
+        "name": "Seneca Student Federation",
+        "role": "Newnham office · General inquiries",
+        "url": "https://ssfinc.ca/contact-us/",
+        "phone": "+1 437-312-0401",
+        "email": "info@ssfinc.ca"
+      }
+    ]
+  },
+  {
+    "id": "seneca-ssf-york",
+    "name": "Seneca Student Federation • Seneca@York Campus",
+    "url": "https://ssfinc.ca/calendar.ics?campus=york",
+    "pageUrl": "https://ssfinc.ca/calendar/?campus=york",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "kind": "campus-college",
+    "campus": "Seneca Polytechnic",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "campusVenue": "Seneca@York Campus",
+    "contacts": [
+      {
+        "name": "Seneca Student Federation",
+        "role": "Seneca@York campus office",
+        "url": "https://ssfinc.ca/contact-us/",
+        "phone": "+1 437-312-0402",
+        "email": ""
+      },
+      {
+        "name": "Seneca Student Federation",
+        "role": "Newnham office · General inquiries",
+        "url": "https://ssfinc.ca/contact-us/",
+        "phone": "+1 437-312-0401",
+        "email": "info@ssfinc.ca"
+      }
+    ]
+  },
+  {
+    "id": "sheridan-student-union",
+    "name": "Sheridan Student Union",
+    "campus": "Sheridan College",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "url": "https://www.thessu.ca/ssu-events/?format=json",
+    "pageUrl": "https://www.thessu.ca/ssu-events/",
+    "kind": "sheridan-ssu",
+    "region": "Peel",
+    "requireKnownCity": true,
+    "descriptionAllowed": true
+  },
+  {
+    "id": "durham-college-student-life",
+    "name": "Durham College · Student life and orientation",
+    "url": "https://durhamcollege.ca/wp-json/tribe/events/v1/events?categories=4",
+    "pageUrl": "https://durhamcollege.ca/events/category/academic",
+    "kind": "campus-durham",
+    "campus": "Durham College",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "municipality": "Oshawa",
+    "region": "Durham",
+    "contacts": [
+      {
+        "role": "Student association events and clubs",
+        "name": "Durham College Student Association",
+        "url": "https://dcstudentsinc.ca/staff-team/",
+        "phone": "905-721-2000 ext. 3982"
+      },
+      {
+        "role": "First-year and orientation questions",
+        "name": "Durham College Student Development",
+        "url": "https://durhamcollege.ca/orientation/orientation-details",
+        "email": "firstyear@durhamcollege.ca"
+      },
+      {
+        "role": "Academic welcome and career development",
+        "name": "Durham College Student and Career Development",
+        "url": "https://durhamcollege.ca/orientation/orientation-details/academic-welcome",
+        "email": "studentandcareerdevelopment@durhamcollege.ca"
+      }
+    ]
+  },
+  {
+    "id": "ontario-tech-student-union",
+    "name": "Ontario Tech Student Union",
+    "url": "https://www.otsu.ca/latest/events",
+    "pageUrl": "https://www.otsu.ca/latest/events",
+    "kind": "campus-durham",
+    "campus": "Ontario Tech University",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "municipality": "Oshawa",
+    "region": "Durham",
+    "contacts": [
+      {
+        "role": "Events and engagement coordinator",
+        "name": "Tristann Podrats, Ontario Tech Student Union",
+        "url": "https://www.otsu.ca/clubs-societies/executive-tools",
+        "email": "tristann.podrats@ontariotechu.ca"
+      },
+      {
+        "role": "Student union general inquiries",
+        "name": "Ontario Tech Student Union",
+        "url": "https://www.otsu.ca/contact-us/our-team",
+        "email": "otsu@ontariotechu.ca",
+        "phone": "905-721-8668 ext. 3974"
+      }
+    ]
+  },
+  {
+    "id": "ontario-tech-student-life",
+    "name": "Ontario Tech University · Student events",
+    "url": "https://events.ontariotechu.ca/_data/current-live.json",
+    "pageUrl": "https://events.ontariotechu.ca/",
+    "kind": "campus-durham",
+    "campus": "Ontario Tech University",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "municipality": "Oshawa",
+    "region": "Durham",
+    "contacts": [
+      {
+        "role": "Campus life and orientation",
+        "name": "Ontario Tech Student Engagement and Equity",
+        "url": "https://studentservices.ontariotechu.ca/current-students/community/contact/index.php",
+        "email": "engagement@ontariotechu.ca"
+      },
+      {
+        "role": "Career fairs and career services",
+        "name": "Ontario Tech Career Centre",
+        "url": "https://studentservices.ontariotechu.ca/contact-us/index.php",
+        "email": "careercentre@ontariotechu.ca"
+      },
+      {
+        "role": "University switchboard",
+        "name": "Ontario Tech University",
+        "url": "https://studentservices.ontariotechu.ca/contact-us/index.php",
+        "phone": "905-721-8668"
+      }
+    ]
+  },
+  {
+    "campus": "Toronto Metropolitan University",
+    "kind": "tmu",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "id": "tmu-winter-orientation",
+    "name": "TMU Winter Orientation",
+    "url": "https://www.torontomu.ca/student-life-and-learning/first-year/winter-orientation/",
+    "interests": [
+      "orientation"
+    ]
+  },
+  {
+    "campus": "Toronto Metropolitan University",
+    "kind": "tmu",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "id": "tmu-engineering",
+    "name": "TMU First-Year Engineering",
+    "url": "https://www.torontomu.ca/first-year-engineering-office/news-events/"
+  },
+  {
+    "kind": "ocad",
+    "id": "ocad-university",
+    "name": "OCAD University",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://www.ocadu.ca/events",
+    "campus": "OCAD University",
+    "windowDays": 210,
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "OCAD University Campus Life",
+        "role": "General campus life inquiries",
+        "url": "https://www.ocadu.ca/contact-us",
+        "email": "ocadcampuslife@ocadu.ca",
+        "phone": "416-977-6000 ext. 275"
+      },
+      {
+        "name": "OCAD University Development",
+        "role": "Giving and development inquiries",
+        "url": "https://www.ocadu.ca/contact-us",
+        "email": "giving@ocadu.ca",
+        "phone": "416-977-6000 ext. 4861"
+      }
+    ]
+  },
+  {
+    "kind": "ocad",
+    "id": "ocad-student-union",
+    "name": "OCAD Student Union",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://ocadsu.org/events/events",
+    "campus": "OCAD University",
+    "studentUnion": true,
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "OCAD Student Union",
+        "role": "General union office",
+        "url": "https://www.ocadsu.org/about-su",
+        "email": "info@ocadsu.org",
+        "phone": "416-977-6000 ext. 241"
+      }
+    ]
+  },
+  {
+    "id": "york-campus-events",
+    "name": "York University campus events",
+    "campus": "York University",
+    "kind": "york-campus",
+    "url": "https://events.yorku.ca/wp-json/wp/v2/mec-events?per_page=100&_fields=link,title",
+    "pageUrl": "https://events.yorku.ca/",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "contacts": [
+      {
+        "name": "York University Student Community & Leadership Development",
+        "role": "General student life inquiries",
+        "url": "https://www.yorku.ca/scld/contact/",
+        "email": "scld@yorku.ca"
+      },
+      {
+        "name": "York University Student Engagement",
+        "role": "Student club inquiries",
+        "url": "https://www.yorku.ca/scld/contact/",
+        "email": "yuengage@yorku.ca"
+      },
+      {
+        "name": "York University",
+        "role": "University switchboard",
+        "url": "https://www.yorku.ca/contact/",
+        "phone": "416-736-2100"
+      }
+    ]
+  },
+  {
+    "id": "utsc-winter-welcome",
+    "name": "University of Toronto Scarborough Winter Welcome",
+    "url": "https://www.utsc.utoronto.ca/orientation/winterwelcome",
+    "pageUrl": "https://www.utsc.utoronto.ca/orientation/winterwelcome",
+    "kind": "utsc-welcome",
+    "region": "Toronto",
+    "municipality": "Scarborough",
+    "campus": "University of Toronto",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "windowDays": 365,
+    "interests": [
+      "orientation"
+    ]
+  },
+  {
+    "id": "utsc-fall-welcome",
+    "name": "University of Toronto Scarborough Fall Orientation",
+    "url": "https://www.utsc.utoronto.ca/orientation/events",
+    "pageUrl": "https://www.utsc.utoronto.ca/orientation/events",
+    "kind": "utsc-welcome",
+    "region": "Toronto",
+    "municipality": "Scarborough",
+    "campus": "University of Toronto",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "windowDays": 365,
+    "interests": [
+      "orientation"
+    ]
+  },
+  {
+    "id": "uoft-ece",
+    "name": "University of Toronto Electrical and Computer Engineering",
+    "url": "https://www.ece.utoronto.ca/wp-json/tribe/events/v1/events",
+    "pageUrl": "https://www.ece.utoronto.ca/events/",
+    "kind": "tribe",
+    "campus": "University of Toronto",
+    "audiences": [
+      "post-secondary students"
+    ],
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "windowDays": 365,
+    "contacts": [
+      {
+        "role": "Department events and communications",
+        "name": "U of T Electrical & Computer Engineering",
+        "url": "https://www.ece.utoronto.ca/about/contact-us/",
+        "email": "communications@ece.utoronto.ca"
+      },
+      {
+        "role": "General department inquiries",
+        "name": "U of T ECE Chair’s Office",
+        "url": "https://www.ece.utoronto.ca/about/contact-us/",
+        "email": "eceinquiry@utoronto.ca",
+        "phone": "+14169780694"
+      }
+    ]
   }
 ]

@@ -115,6 +115,7 @@ function tidySnapshot(event) {
     localStartDay: first,
     localEndDay: last,
     allDay: event.allDay === true || dayPattern.test(start),
+    campus: oneLine(event.campus, 150),
     venue: oneLine(event.venue, 250),
     municipality: oneLine(event.municipality, 130),
     region: oneLine(event.region, 130),
@@ -216,6 +217,7 @@ export function formatEventBrief(event, now = new Date()) {
     row.title,
     `When (Toronto time): ${scheduleLabel(row)}`,
     `Lead time: ${leadTimeLabel(row, now)}`,
+    row.campus && `School: ${row.campus}`,
     `Where: ${location || 'Venue unlisted'}`,
     `Category: ${categories[row.category]}`,
     `Admission: ${admission[row.price]}`,
@@ -267,4 +269,14 @@ export async function copyText(text) {
 
 export function copyEvent(event) {
   return copyText(formatEventBrief(event));
+}
+
+// Organizer feeds often repeat the school or city in the venue itself.
+export function eventPlace(event) {
+  const venue = oneLine(event.venue, 250);
+  const parts = venue.split(/[,·]/).map(part => part.trim().toLowerCase());
+  const distinct = value => value && !parts.includes(value.toLowerCase());
+  const school = distinct(event.campus) ? event.campus : '';
+  const city = event.municipality || event.region;
+  return [...new Set([school, venue, distinct(city) ? city : ''].filter(Boolean))].join(' · ');
 }

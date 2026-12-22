@@ -1,6 +1,7 @@
 import { FOCUS_LABELS } from './event-focus.js';
 
 const icons = {
+  'orientation': 'M5 21V4m0 1q4-3 8 0t7 0v10q-3 3-7 0t-8 0',
   'halloween': 'M12 6q0-3 3-4M12 6C-2 1-1 24 12 20 25 24 26 1 12 6ZM7 12l2-2 1 2H7Zm7 0 1-2 2 2h-3Zm-6 3q4 4 8 0',
   'religion': 'M12 3v3M4.2 6.2l2 2m13.6-2-2 2M2 14h20M6 14a6 6 0 1 1 12 0M5 18h14m-11 3h8',
   'technology': 'M6 6h12v12H6zM10 10h4v4h-4zM9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3',
@@ -44,7 +45,7 @@ export function focusControls(root) {
     return input;
   });
   function choicesVisible(key) {
-    return !['pets', 'culture', 'light-shows', 'markets', 'conventions', 'seasonal'].includes(key);
+    return !['orientation', 'pets', 'culture', 'light-shows', 'markets', 'conventions', 'seasonal'].includes(key);
   }
   function selected() { return choices.filter((choice) => choice.checked).map((choice) => choice.value); }
   function sync() {

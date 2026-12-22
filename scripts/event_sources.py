@@ -330,6 +330,8 @@ def _normalize(raw, source, base, window_start, window_end):
             event[key] = raw[key]
     if isinstance(raw.get("accessibility"), list):
         event["accessibility"] = [cleaned for value in raw["accessibility"] if (cleaned := clean_text(value, 80))][:14]
+    if source.get("kind") == "utsc-welcome" and isinstance(raw.get("opportunity"), dict):
+        event["opportunity"] = raw["opportunity"]
     if isinstance(raw.get("contacts"), list):
         event["contacts"] = raw["contacts"][:8]
     return event
@@ -348,6 +350,12 @@ def _ical_rows(body, source, window_start, window_end):
         ):
             calendar.subcomponents.remove(component)
             continue
+        if source.get("id", "").startswith("seneca-ssf-"):
+            start, end = (component.decoded(key, None) for key in ("DTSTART", "DTEND"))
+            # Do not let recurrence expansion swap a bad end time into the start.
+            if (isinstance(start, datetime) and isinstance(end, datetime)
+                    and start.date() == end.date() and end.time() < start.time()):
+                component.pop("DTEND")
         if source.get("treatIcalTimesAsLocal") is True:
             start = component.decoded("DTSTART", None)
             end = component.decoded("DTEND", None)
@@ -759,6 +767,27 @@ def fetch_source(source, window_start, window_end):
         rows = _tribe_rows(source, window_start, window_end)
     elif kind == "jsonld":
         rows = _jsonld_rows(source)
+    elif kind == "utsc-welcome":
+        from utsc_source import utsc_rows
+        rows = utsc_rows(source, _load)
+    elif kind == "ocad":
+        from campus_ocad import ocad_rows
+        rows = ocad_rows(source, _load)
+    elif kind == "york-campus":
+        from campus_york import york_rows
+        rows = york_rows(source, _load)
+    elif kind == "sheridan-ssu":
+        from campus_sheridan import sheridan_rows
+        rows = sheridan_rows(source, _load)
+    elif kind == "campus-durham":
+        from campus_durham import durham_rows
+        rows = durham_rows(source, window_start, window_end, _load)
+    elif kind == "tmu":
+        from campus_tmu import tmu_rows
+        rows = tmu_rows(source, window_start, window_end, _load)
+    elif kind == "campus-college":
+        from campus_colleges import college_rows
+        rows = college_rows(source, window_start, window_end, _load)
     elif kind == "bluesky":
         from social_sources import bluesky_rows
 

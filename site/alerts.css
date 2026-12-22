@@ -47,7 +47,7 @@
   padding: clamp(1.15rem, 3vw, 1.65rem);
   border: 1px solid var(--rule);
   border-radius: 1rem;
-  background: var(--surface);
+  background-color: var(--surface);
 }
 
 .alert-panel h2 {
@@ -91,10 +91,10 @@
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: .5rem .65rem;
+  padding-block: .5rem; padding-inline-start: .65rem;
   border: 1px solid var(--field);
   border-radius: .5rem;
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--ink);
   font-size: 1rem;
   font-weight: 480;
@@ -169,7 +169,7 @@
 .alert-review {
   padding: .8rem .9rem;
   border-radius: .65rem;
-  background: var(--surface);
+  background-color: var(--surface);
 }
 
 .alert-review h3 {
@@ -235,7 +235,7 @@
   padding: clamp(.9rem, 3vw, 1.5rem);
   border: 1px solid var(--rule);
   border-radius: 1rem;
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -279,3 +279,11 @@
 .alert-actions { display: grid; grid-template-columns: minmax(0,1fr); }
 .alert-delivery [data-state="success"] { color: var(--ink); font-weight: 600; }
 @media (min-width: 721px) { .alert-panel .focus-foot a { display: none; } }
+
+@media (max-width: 520px), (min-width: 721px) and (max-width: 980px) {
+  .alert-fields :is(#opportunity-type-field, #event-category-field, .alert-admission) { grid-column: 1 / -1; }
+  .alert-fields select { --chevron-inset: .4rem; }
+}
+@media (max-width: 420px) {
+  .alert-fields { grid-template-columns: minmax(0, 1fr); }
+}

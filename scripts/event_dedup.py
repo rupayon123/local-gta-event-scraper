@@ -56,6 +56,10 @@ def _covers(primary, other, normalize):
         return False
     same_dates = (primary["start"], primary["end"]) == (other["start"], other["end"])
     if a.startswith("lead-") and not b.startswith("lead-"):
+        # An institution may put a building on one listing and a room on the other.
+        if (same_dates and primary.get("campus") and primary["campus"] == other.get("campus")
+                and primary["url"] == other["url"]):
+            return True
         if primary["allDay"] and (other["allDay"] or b == "toronto-festivals"):
             # City feeds can publish each day of one multi-day show separately.
             inside = (primary["localStartDay"] <= other["localStartDay"]
@@ -83,6 +87,8 @@ def _merge(primary, other):
     primary["discoveredAt"] = min((primary.get("discoveredAt"), other.get("discoveredAt")), key=lambda d: d or "")
     if other.get("discoveryUrl") and not primary.get("discoveryUrl"):
         primary.update(discoveryUrl=other["discoveryUrl"], discoveryPlatform=other["discoveryPlatform"])
+    if other.get("campus"):
+        primary.setdefault("campus", other["campus"])
     for key in ("audiences", "interests"):
         if other.get(key):
             primary[key] = list(dict.fromkeys(primary.get(key, []) + other[key]))

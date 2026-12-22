@@ -1,7 +1,8 @@
 import { durations, eventDuration } from './calendar-duration.js';
+import { matchesCampus, populateCampuses } from './campus.js';
 import { focusControls } from './focus-controls.js';
 import { eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity } from './event-focus.js';
-import { copyEvent, dateKey, safeWebUrl, savedIds, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
+import { copyEvent, dateKey, eventPlace, safeWebUrl, savedIds, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
@@ -9,6 +10,8 @@ const dayMs = 86400000;
 const today = dateKey(new Date());
 const firstMonth = today.slice(0, 7);
 const monthLabel = new Intl.DateTimeFormat('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const shortMonthLabel = new Intl.DateTimeFormat('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const compactMonth = window.matchMedia('(max-width: 375px)');
 const dayLabel = new Intl.DateTimeFormat('en-CA', { dateStyle: 'full', timeZone: 'UTC' });
 const rangeLabel = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const dateOffsets = { today: 0, week: 6, 'two-weeks': 13, 'four-weeks': 27, month: 29 };
@@ -32,15 +35,18 @@ const category = el('calendar-category');
 const opportunityType = el('calendar-opportunity-type');
 const syncTypes = enhanceOpportunityTypes(opportunityType);
 const price = el('calendar-price');
+const campus = el('calendar-campus');
+populateCampuses(campus);
 const accessibility = el('calendar-accessibility');
 const seasonal = el('calendar-seasonal');
 const lead = el('calendar-lead');
 const leadUnit = el('calendar-lead-unit');
 const clear = el('calendar-clear');
-const selects = [dateRange, category, price, region];
+const selects = [dateRange, category, price, region, campus];
 const social = el('calendar-social');
 const checkboxes = [accessibility, seasonal, social];
 const alertLink = el('calendar-alerts-link');
+const exploreLink = el('calendar-explore-link');
 const previous = el('calendar-prev');
 const next = el('calendar-next');
 const status = el('calendar-status');
@@ -155,6 +161,7 @@ function rebuildIndex() {
     const admission = event.price === 'free' || event.price === 'paid' ? event.price : 'unknown';
     return entry.last >= first && entry.first <= last && (!earliest || entry.first >= earliest)
       && matchesFocus(event, focus)
+      && matchesCampus(event, campus.value)
       && (!region.value || event.region === region.value)
       && (!opportunityOnly.checked || matchesOpportunity(event.opportunity, types))
       && (category.disabled || !category.value || eventCategory === category.value)
@@ -344,6 +351,13 @@ function render() {
   el('calendar-span-help').hidden = !monthsRoot.querySelector('.calendar-span');
 }
 
+function updateMonthLabels() {
+  const formatter = compactMonth.matches ? shortMonthLabel : monthLabel;
+  for (const option of monthSelect.options) {
+    option.text = formatter.format(utcDate(`${option.value}-01`)).replace('.', '');
+  }
+}
+
 function setActiveMonth(month) {
   monthSelect.value = month;
   const index = months.indexOf(month);
@@ -458,7 +472,7 @@ function makeDetail({ event, first, last }, saved) {
   const labels = eventFocusLabels(event);
   if (labels.length) item.append(node('p', '', labels.join(' · ')));
   item.append(node('p', '', scheduleLabel(event)));
-  const place = [event.venue, event.municipality].filter(Boolean).join(' · ') || event.region;
+  const place = eventPlace(event);
   if (place) item.append(node('p', '', place));
   if (event.opportunity?.detail) item.append(node('p', '', event.opportunity.detail));
   const actionUrl = safeWebUrl(event.opportunity?.actionUrl);
@@ -554,7 +568,7 @@ function syncFilters({ write = false } = {}) {
   const params = filterParams();
   if (write) {
     const url = new URL(location.href);
-    for (const key of ['q', 'region', 'date', 'category', 'type', 'focus', 'price', 'accessibility', 'seasonal', 'social', 'opportunities', 'lead', 'unit']) {
+    for (const key of ['q', 'region', 'date', 'category', 'type', 'focus', 'price', 'campus', 'accessibility', 'seasonal', 'social', 'opportunities', 'lead', 'unit']) {
       url.searchParams.delete(key);
     }
     for (const [key, value] of params) url.searchParams.append(key, value);
@@ -566,9 +580,11 @@ function syncFilters({ write = false } = {}) {
   filterCount.hidden = clear.hidden = !count;
   params.delete('opportunities');
   if (!opportunityOnly.checked) params.set('mode', 'calendar');
-  const alertUrl = new URL('alerts.html', location.href);
-  alertUrl.search = params.toString();
-  alertLink.href = alertUrl.href;
+  for (const link of [alertLink, exploreLink]) {
+    const url = new URL(link.href);
+    url.search = params.toString();
+    link.href = url.href;
+  }
 }
 
 function readFilters() {
@@ -612,7 +628,8 @@ async function load() {
     events = data.events.map(readEvent).filter((entry) => entry && entry.last >= `${firstMonth}-01`);
     const last = events.reduce((day, entry) => entry.last > day ? entry.last : day, today);
     months = monthRange(last);
-    monthSelect.replaceChildren(...months.map((month) => new Option(monthLabel.format(utcDate(`${month}-01`)), month)));
+    monthSelect.replaceChildren(...months.map((month) => new Option('', month)));
+    updateMonthLabels();
     tools.hidden = false;
     filterPanel.hidden = false;
     render();
@@ -652,6 +669,7 @@ el('calendar-today').addEventListener('click', () => {
 previous.addEventListener('click', () => jump(months[months.indexOf(monthSelect.value) - 1]));
 next.addEventListener('click', () => jump(months[months.indexOf(monthSelect.value) + 1]));
 monthSelect.addEventListener('change', () => jump(monthSelect.value));
+compactMonth.addEventListener('change', updateMonthLabels);
 region.addEventListener('change', applyFilters);
 opportunityOnly.addEventListener('change', applyFilters);
 query.addEventListener('input', () => {
@@ -660,6 +678,8 @@ query.addEventListener('input', () => {
 });
 filterForm.addEventListener('change', (event) => {
   if (event.target.name !== 'focus' && ![...selects, ...checkboxes, opportunityType, lead, leadUnit].includes(event.target)) return;
+  if ((event.target === campus && campus.value) ||
+      (event.target.value === 'orientation' && event.target.checked)) opportunityOnly.checked = false;
   if ([lead, leadUnit].includes(event.target)) setLeadLimit();
   applyFilters();
 });
