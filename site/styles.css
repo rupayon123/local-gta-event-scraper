@@ -350,7 +350,11 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
   font-size: clamp(1.08rem, 1.82vw, 1.39rem);
   line-height: 1.43;
 }
-.welcome-copy .welcome-credit { margin: .95rem 0 0; font-size: .87rem; }
+.welcome-copy .welcome-credit {
+  max-width: none;
+  margin: .95rem 0 0;
+  font-size: .87rem;
+}
 .welcome-actions { display: flex; flex-wrap: wrap; gap: .52rem; }
 .welcome-actions a { min-height: 49px; padding-inline: 1.13rem; }
 .welcome-actions .secondary-button { border-color: #d9d9d9; background: #f4f4f4; }
