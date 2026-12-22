@@ -669,3 +669,27 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 
 .opportunity-picker-panel { max-height: min(30rem, 65svh); overflow-y: auto; overscroll-behavior: contain; }
 .opportunity-picker .opportunity-clear { position: sticky; bottom: 0; background: var(--surface); }
+
+/* Leave the complete panel visible below the start buttons on portrait phones. */
+@media (max-width: 850px) {
+  .welcome { gap: .9rem; padding-block: 1rem; }
+  .welcome-copy h1 { font-size: clamp(2.45rem, 10.5vw, 3.5rem); margin-bottom: .55rem; }
+  .welcome-copy p { margin-bottom: .9rem; font-size: 1.02rem; }
+  .welcome-copy .welcome-credit { margin: .6rem 0 0; font-size: .82rem; }
+  .welcome-art { width: min(100%, 34rem, max(13rem, calc((100svh - 26.5rem) * .795))); }
+}
+@media (min-width: 485px) and (max-width: 780px) {
+  .welcome-art { width: min(100%, 34rem, max(13rem, calc((100svh - 27.5rem) * .795))); }
+}
+@media (max-width: 850px) and (max-height: 750px) {
+  .welcome { padding-block: .72rem; gap: .7rem; }
+  .welcome-copy h1 { font-size: 2.2rem; margin-bottom: .45rem; }
+  .welcome-copy p { font-size: .97rem; margin-bottom: .75rem; }
+  .welcome-actions a { min-height: 44px; padding-inline: .85rem; }
+  .welcome-art { width: min(100%, max(12rem, calc((100svh - 23.7rem) * .795))); }
+}
+@media (max-width: 374px) and (max-height: 625px) {
+  .welcome-copy h1 { font-size: 2rem; }
+  .welcome-copy p { font-size: .91rem; margin-bottom: .6rem; }
+  .welcome-art { width: min(100%, max(10rem, calc((100svh - 22.75rem) * .795))); }
+}

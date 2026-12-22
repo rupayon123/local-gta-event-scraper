@@ -544,7 +544,10 @@ function renderSources(sources) {
     const status = document.createElement('span');
     const details = [source.municipality || source.region];
     if (Number.isInteger(source.eventCount)) details.push(number.format(source.eventCount) + (source.eventCount === 1 ? ' event' : ' events'));
-    if (source.status === 'stale') details.push('Using previous results');
+    if (source.status === 'stale') {
+      const checked = new Date(source.lastSuccessAt);
+      details.push(Number.isFinite(checked.getTime()) ? 'Last checked ' + freshnessDate.format(checked) : 'Using previous listings');
+    }
     if (source.status === 'unavailable') details.push('Temporarily unavailable');
     if (source.status === 'listed') details.push('Organizer page');
     status.textContent = details.filter(Boolean).join(' · ');
@@ -566,17 +569,25 @@ function renderFreshness(data) {
       return;
     }
   }
-  if (data.sources.some((source) => source.status === 'stale' || source.status === 'unavailable')) {
-    warning.textContent = 'Some calendars are temporarily unavailable. The source list shows their current status.';
-    warning.hidden = false;
-  } else {
-    warning.hidden = true;
+  const calendars = data.sources.filter((source) => source.status !== 'listed');
+  const current = calendars.filter((source) => source.status === 'ok').length;
+  const previous = calendars.filter((source) => source.status === 'stale').length;
+  const unavailable = calendars.length - current - previous;
+  warning.hidden = current === calendars.length;
+  if (!warning.hidden) {
+    const details = document.createElement('a');
+    details.href = '#sources';
+    details.textContent = 'View sources';
+    details.addEventListener('click', () => { document.querySelector('#sources details').open = true; });
+    const stats = [current + ' calendars updated', previous && previous + ' using earlier listings',
+      unavailable && unavailable + ' unavailable'].filter(Boolean);
+    warning.replaceChildren(stats.join(' · ') + ' · ', details);
   }
 }
 
 function preserveInitialFragment() {
   const fragment = window.location.hash;
-  if (fragment !== '#email-alerts' && fragment !== '#sources') return () => {};
+  if (fragment !== '#email-alerts' && fragment !== '#sources' && fragment !== '#event-results') return () => {};
 
   const target = $(fragment);
   const cancellation = new AbortController();

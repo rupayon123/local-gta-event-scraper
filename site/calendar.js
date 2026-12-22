@@ -53,7 +53,7 @@ let events = [];
 let months = [firstMonth];
 let dayIndex = new Map();
 let focusDay = today;
-let activeDay = '';
+let dialogEntries = [];
 let visibleCount = 0;
 let dialogOrigin = null;
 let scrollPending = false;
@@ -227,13 +227,18 @@ function makeSpanLanes(days) {
     || a.left - b.left || a.right - b.right);
   const occupancy = [Array(7).fill(false), Array(7).fill(false)];
   const lanes = node('div', 'calendar-span-lanes');
-  lanes.setAttribute('aria-hidden', 'true');
+  const overflow = [];
   for (const { entry, left, right } of ordered) {
     const lane = occupancy.findIndex((slots) => !slots.slice(left, right + 1).some(Boolean));
-    if (lane === -1) continue;
+    if (lane === -1) {
+      overflow.push(entry);
+      continue;
+    }
     occupancy[lane].fill(true, left, right + 1);
     const { event, first, last } = entry;
-    const bar = node('div', 'calendar-span');
+    const bar = node('button', 'calendar-span');
+    bar.type = 'button';
+    bar.setAttribute('aria-haspopup', 'dialog');
     if (right - left < 2) bar.classList.add('calendar-span-short');
     if (event.opportunity) bar.classList.add('calendar-span-opportunity');
     if (first < days[left]) bar.classList.add('calendar-span-from-earlier');
@@ -243,7 +248,19 @@ function makeSpanLanes(days) {
     const range = rangeLabel.formatRange(utcDate(first), utcDate(last));
     bar.title = `${event.title} · ${range}`;
     bar.append(node('span', 'calendar-span-name', event.title), node('span', 'calendar-span-range', range));
+    bar.setAttribute('aria-label', bar.title);
+    bar.addEventListener('click', () => openEntries(bar, range, [entry]));
     lanes.append(bar);
+  }
+  if (overflow.length) {
+    const label = overflow.length === 1 ? '1 more multi-day event' : overflow.length + ' more multi-day events';
+    const button = node('button', 'calendar-extra-events', '+ ' + label);
+    button.type = 'button';
+    const range = rangeLabel.formatRange(utcDate(firstDay), utcDate(days.filter(Boolean).at(-1)));
+    button.setAttribute('aria-label', label + ' · ' + range);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.addEventListener('click', () => openEntries(button, range, overflow));
+    lanes.append(button);
   }
   return lanes;
 }
@@ -445,7 +462,7 @@ function makeDetail({ event, first, last }, saved) {
 }
 
 function showMore(focusNew = false) {
-  const entries = dayIndex.get(activeDay) || [];
+  const entries = dialogEntries;
   const batch = entries.slice(visibleCount, visibleCount + 32);
   const saved = savedIds();
   const items = batch.map((entry) => makeDetail(entry, saved));
@@ -461,11 +478,15 @@ function showMore(focusNew = false) {
 }
 
 function openDay(button) {
-  activeDay = button.dataset.date;
-  setRovingDate(activeDay);
+  const day = button.dataset.date;
+  setRovingDate(day);
+  openEntries(button, dayLabel.format(utcDate(day)), dayIndex.get(day) || []);
+}
+
+function openEntries(button, heading, entries) {
   dialogOrigin = button;
-  const entries = dayIndex.get(activeDay) || [];
-  el('calendar-day-title').textContent = dayLabel.format(utcDate(activeDay));
+  dialogEntries = entries;
+  el('calendar-day-title').textContent = heading;
   el('calendar-day-count').textContent = entries.length
     ? `${entries.length} ${entries.length === 1 ? 'event' : 'events'}`
     : 'No events match your filters on this day.';

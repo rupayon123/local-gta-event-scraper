@@ -173,12 +173,29 @@
   border-top: 1px solid #e1e1e5;
   background: #f3f3f5;
 }
+.calendar-extra-events {
+  grid-column: 1 / -1;
+  min-height: 34px;
+  padding: .2rem .75rem;
+  border: 0;
+  background: transparent;
+  color: #424247;
+  font-weight: 640;
+  font-size: .79rem;
+  text-align: left;
+}
+.calendar-extra-events:hover { text-decoration: underline; }
+.calendar-span:focus-visible, .calendar-extra-events:focus-visible { outline-offset: -3px; }
+.calendar-span:focus-visible { outline: 2px solid white; }
+.calendar-span:hover { background: #111; }
 .calendar-span {
+  border: none;
+  text-align: left;
   container-type: inline-size;
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 1.42rem;
+  min-height: 1.7rem;
   gap: .3rem;
   margin-inline: .18rem;
   padding: .09rem .36rem;

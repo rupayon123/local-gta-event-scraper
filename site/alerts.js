@@ -84,14 +84,22 @@ async function checkAvailability() {
   retry.disabled = true;
   report('Checking email alert availability…');
   let available = false;
-  try {
-    const response = await fetch(endpoint, {cache: 'no-store', redirect: 'error'});
-    if (response.ok) {
-      const result = await response.json();
-      available = result?.enabled === true || result?.available === true;
+  // Only retry the read-only health check, never a subscription or test send.
+  for (let attempt = 0; attempt < 2 && !available; attempt++) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, 650));
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6500);
+    try {
+      const response = await fetch(endpoint, {cache: 'no-store', redirect: 'error', signal: controller.signal});
+      if (response.ok) {
+        const result = await response.json();
+        available = result?.enabled === true || result?.available === true;
+      }
+    } catch {
+      // The form stays disabled until the service responds with availability.
+    } finally {
+      clearTimeout(timeout);
     }
-  } catch {
-    // The form stays disabled until the service responds with availability.
   }
   email.disabled = !available;
   submit.disabled = sendTest.disabled = !available;
