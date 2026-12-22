@@ -37,13 +37,9 @@ A successful run advances the snapshot timestamp and commits the refreshed data.
 
 ## Free hosting
 
-### Cloudflare Workers
+### Public Pages site
 
-Connect the repository in **Workers & Pages → Create application → Import a repository**. Use `main` as the production branch and the repository root as the root directory. Leave the build command empty and set the deploy command to `npx --yes wrangler@4.177.0 deploy`. The checked-in Wrangler config serves `site/` as static assets and routes subscription requests to the Worker. Deploys from refreshed snapshots should appear in **Workers & Pages → Builds**. Verify the first generated snapshot deployed by opening the published site and checking its update timestamp against the successful GitHub run. [Workers Git integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
-
-### GitHub Pages
-
-The [public event directory](https://rupayon123.github.io/local-gta-event-scraper/) is hosted by GitHub Pages. To reproduce the static deployment, select **GitHub Actions** under **Settings → Pages → Build and deployment**. Set the repository Actions variable `PUBLISH_GITHUB_PAGES` to `true` and manually run **Refresh GTA events** once. It deploys the generated site in the same workflow run. GitHub Pages can use a separately configured Cloudflare Worker for email signup. [GitHub Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+The [public event directory](https://local-gta-event-scraper.pages.dev/) uses Direct Upload. The scheduled workflow publishes the generated site with the account-scoped Pages deployment token. Enable `PUBLISH_CLOUDFLARE_PAGES=true` and set the `CLOUDFLARE_ACCOUNT_ID` repository variable plus the `CLOUDFLARE_PAGES_TOKEN` encrypted secret when installing the project elsewhere. The Pages service binding routes `/api/subscriptions` to the private email Worker. [Cloudflare Pages CI documentation](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
 
 ## Optional email alerts
 
@@ -60,14 +56,14 @@ Email remains disabled until the Worker, D1, and a mail provider are configured.
    migrations_dir = "migrations"
 
    [vars]
-   SITE_URL = "https://local-gta-event-scraper.<subdomain>.workers.dev"
-   PUBLIC_SITE_URL = "https://rupayon123.github.io/local-gta-event-scraper/"
+   SITE_URL = "https://local-gta-event-scraper.pages.dev/"
+   PUBLIC_SITE_URL = "https://local-gta-event-scraper.pages.dev/"
    MAIL_PROVIDER = "brevo"
    MAIL_FROM = "<verified generic project email address>"
    MAIL_CONTACT = "<public project contact details>"
    ```
 
-3. For GitHub Pages, set the `subscriptions-endpoint` meta tag in `site/explore.html` to the Worker’s full HTTPS URL ending in `/api/subscriptions`. `SITE_URL` is the Worker origin for confirmation and unsubscribe. `PUBLIC_SITE_URL` allows browser requests from the public site’s origin and preserves its repository path in email links. When serving both the site and alerts from one Worker, omit `PUBLIC_SITE_URL` and keep the relative `/api/subscriptions` meta value.
+3. The public site keeps a same-origin `/api/subscriptions` endpoint. Its private service binding forwards subscription requests to the Worker. Both `SITE_URL` and `PUBLIC_SITE_URL` should be the public Pages origin so all email links use the site’s public address.
 
 4. Apply the SQL migration, deploy the Worker, and add the API key and a randomly generated secret through Wrangler or the Cloudflare dashboard. Keep the subscription secret stable so previously issued unsubscribe links remain usable.
 

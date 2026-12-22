@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/refresh.yml'
       - 'config/**'
+      - 'hosting/pages/**'
       - 'scripts/**'
       - 'site/**'
       - '!site/data/*.json'
@@ -56,6 +57,7 @@ jobs:
           python -m compileall -q scripts
           python -m unittest discover -s tests
           node --check site/app.js
+          node --check site/calendar.js
           node --test
 
       - name: Refresh event data
@@ -72,24 +74,14 @@ jobs:
           git commit -m 'Refresh upcoming GTA events'
           git push origin HEAD
 
-      - name: Upload GitHub Pages artifact
-        if: vars.PUBLISH_GITHUB_PAGES == 'true'
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: site
-
-  deploy-pages:
-    if: vars.PUBLISH_GITHUB_PAGES == 'true'
-    needs: refresh
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - name: Deploy GitHub Pages
-        id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Publish on Cloudflare Pages
+        if: vars.PUBLISH_CLOUDFLARE_PAGES == 'true'
+        working-directory: hosting/pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN"
+          bash prepare-public.sh
+          npx --yes wrangler@4.177.0 pages deploy ./public --branch main --project-name local-gta-event-scraper

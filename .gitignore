@@ -6,3 +6,5 @@ __pycache__/
 .wrangler/
 node_modules/
 .DS_Store
+
+/hosting/pages/public/
