@@ -464,6 +464,8 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
   box-shadow: 0 8px 22px #0002;
 }
 
+.alert-field .opportunity-picker-panel { inset-inline: 0 auto; }
+
 .opportunity-picker .opportunity-choice {
   display: flex;
   align-items: center;
