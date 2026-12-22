@@ -1,6 +1,6 @@
 # Local GTA Event Scraper
 
-The landing page highlights upcoming GTA outreach, exhibit and partnership leads. Filter by region, opportunity type, date, admission, accessibility details, and season. Follow the organizer’s exhibitor, vendor, sponsorship, or event link to check fit and capacity. Switch to **All events** to browse the wider public calendar.
+The welcome page opens a separate explorer for upcoming GTA outreach, exhibit and partnership leads. Filter by region, opportunity type, date, admission, accessibility details, and season. Follow the organizer’s exhibitor, vendor, sponsorship, or event link to check fit and capacity. Switch to **All events** to browse the wider public calendar.
 
 The collector checks [public calendars](config/sources.json) daily and looks for matching titles such as cultural festivals, seasonal markets and technology expos. Most feeds use a rolling 90-day window. Selected venue calendars look further ahead. [Dated organizer listings](config/opportunities.json) add longer-range opportunities with individually reviewed event links and participation details. An organizer link is a route to inquire or apply. Eligibility and open space vary. Curated listings age out after their dates, while scheduled scans continue discovering new listings from connected sources.
 
@@ -67,7 +67,7 @@ Email remains disabled until the Worker, D1, and a mail provider are configured.
    MAIL_CONTACT = "<public project contact details>"
    ```
 
-3. For GitHub Pages, set the `subscriptions-endpoint` meta tag in `site/index.html` to the Worker’s full HTTPS URL ending in `/api/subscriptions`. `SITE_URL` is the Worker origin for confirmation and unsubscribe. `PUBLIC_SITE_URL` allows browser requests from the public site’s origin and preserves its repository path in email links. When serving both the site and alerts from one Worker, omit `PUBLIC_SITE_URL` and keep the relative `/api/subscriptions` meta value.
+3. For GitHub Pages, set the `subscriptions-endpoint` meta tag in `site/explore.html` to the Worker’s full HTTPS URL ending in `/api/subscriptions`. `SITE_URL` is the Worker origin for confirmation and unsubscribe. `PUBLIC_SITE_URL` allows browser requests from the public site’s origin and preserves its repository path in email links. When serving both the site and alerts from one Worker, omit `PUBLIC_SITE_URL` and keep the relative `/api/subscriptions` meta value.
 
 4. Apply the SQL migration, deploy the Worker, and add the API key and a randomly generated secret through Wrangler or the Cloudflare dashboard. Keep the subscription secret stable so previously issued unsubscribe links remain usable.
 

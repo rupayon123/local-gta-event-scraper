@@ -252,7 +252,7 @@ test('allows exact public site origin, filters opportunities, and preserves Page
   assert.deepEqual(await sendDailyDigests(env, {updatedAt: new Date(now).toISOString(), events}), {status: 'sent', sent: 1});
   const message = mail[1].data[0].text;
   assert.match(message, /Vendor applications open/);
-  assert.ok(message.includes(`${publicSite}?type=holiday-markets&region=Toronto`));
+  assert.ok(message.includes(`${publicSite}explore.html?type=holiday-markets&region=Toronto`));
   assert.doesNotMatch(message, /Regular calendar listing|Other opportunity/);
 });
 

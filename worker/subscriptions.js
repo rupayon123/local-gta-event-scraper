@@ -151,7 +151,7 @@ function page(env, title, message, {path, token, action, status = 200} = {}) {
       button{font:inherit;background:#151515;color:#fff;padding:.65rem 1rem;border:0;border-radius:.35rem;cursor:pointer}
       a{color:#151515}button:focus-visible,a:focus-visible{outline:3px solid #151515;outline-offset:4px}
     </style></head><body><main><p>${BRAND}</p><h1>${title}</h1><p>${message}</p>
-    ${form}<p><a href="${escapeHtml(publicSiteUrl(env)?.href || '/')}">Browse GTA events</a></p></main></body></html>`, {
+    ${form}<p><a href="${escapeHtml(explorerUrl(env)?.href || '/explore.html')}">Browse GTA events</a></p></main></body></html>`, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -652,8 +652,13 @@ function eventBrief(candidate) {
   ].filter(Boolean).join('\n');
 }
 
+function explorerUrl(env) {
+  const site = publicSiteUrl(env);
+  return site ? new URL('explore.html', site) : null;
+}
+
 function searchUrl(env, filters) {
-  const url = publicSiteUrl(env);
+  const url = explorerUrl(env);
   if (filters.mode !== 'opportunities') url.searchParams.set('mode', 'calendar');
   if (filters.mode === 'opportunities' && filters.opportunityType) url.searchParams.set('type', filters.opportunityType);
   if (filters.query) url.searchParams.set('q', filters.query);

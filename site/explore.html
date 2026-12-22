@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find Greater Toronto Area festivals, markets, shows, and summits for outreach, exhibits, and local partnerships. Browse upcoming events and organizer links.">
+  <meta name="subscriptions-endpoint" content="/api/subscriptions">
+  <meta name="theme-color" content="#ffffff">
+  <title>Explore GTA events | Local GTA Event Scraper</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#explore">Skip to event finder</a>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="brand" href="./" aria-label="Local GTA Event Scraper, home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 19 19 5M7 5h12v12M5 12v7h7"/></svg></span>
+        <span>Local GTA <strong>Event Scraper</strong></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="explore.html#explore" data-view="opportunities">Opportunities</a>
+        <a href="explore.html?mode=calendar#explore" data-view="calendar">Calendar</a>
+        <a href="saved.html">Saved</a>
+        <a href="how-to.html">How to</a>
+        <a href="#email-alerts">Alerts</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="explore" class="guide shell" aria-labelledby="explore-title" tabindex="-1">
+      <header class="explore-head">
+        <div>
+          <h1 id="explore-title">Explore GTA events</h1>
+          <p>Toronto, Durham, York, Peel, and Halton</p>
+        </div>
+        <fieldset id="view-mode" class="segmented">
+          <legend class="sr-only">Listing view</legend>
+          <label><input type="radio" name="mode" id="mode-opportunities" value="opportunities" checked><span>Opportunities</span></label>
+          <label><input type="radio" name="mode" id="mode-calendar" value="calendar"><span>All events</span></label>
+        </fieldset>
+      </header>
+      <form id="filters" class="filters" role="search" aria-label="Filter events">
+        <div class="main-filters">
+          <label class="search-field">
+            <span>Find an event</span>
+            <span class="input-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>
+              <input id="query" name="q" type="search" placeholder="Try a festival, market, or city" maxlength="100" autocomplete="off">
+            </span>
+          </label>
+          <label>
+            <span>Region</span>
+            <select id="region" name="region">
+              <option value="">All GTA</option>
+              <option value="Toronto">Toronto</option>
+              <option value="Durham">Durham</option>
+              <option value="York">York</option>
+              <option value="Peel">Peel</option>
+              <option value="Halton">Halton</option>
+            </select>
+          </label>
+          <label>
+            <span>When</span>
+            <select id="date-range" name="date">
+              <option value="all">Any date</option>
+              <option value="today">Today</option>
+              <option value="weekend">This weekend</option>
+              <option value="week">Next 7 days</option>
+              <option value="month">Next 30 days</option>
+            </select>
+          </label>
+          <label id="event-category-field" hidden>
+            <span>Category</span>
+            <select id="category" name="category">
+              <option value="">All categories</option>
+              <option value="arts">Arts &amp; culture</option>
+              <option value="community">Community</option>
+              <option value="family">Family</option>
+              <option value="food">Food &amp; markets</option>
+              <option value="learning">Learning</option>
+              <option value="music">Music</option>
+              <option value="outdoors">Outdoors</option>
+              <option value="sports">Sports &amp; recreation</option>
+              <option value="seasonal">Seasonal</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label id="opportunity-type-field">
+            <span>Opportunity type</span>
+            <select id="opportunity-type" name="type">
+              <option value="">All types</option>
+              <option value="cultural-festivals">Cultural &amp; religious festivals</option>
+              <option value="pet-shows">Pet shows &amp; conventions</option>
+              <option value="drive-through">Drive-through experiences</option>
+              <option value="halloween">Halloween events</option>
+              <option value="tech-accessibility">Tech &amp; accessibility summits</option>
+              <option value="holiday-markets">Holiday markets</option>
+              <option value="public-expos">Expos &amp; conventions</option>
+            </select>
+          </label>
+        </div>
+        <div class="extra-filters">
+          <label class="price-control" for="price">
+            <span>Admission</span>
+            <select id="price" name="price">
+              <option value="all">Any price</option>
+              <option value="free">Free</option>
+              <option value="paid">Paid</option>
+              <option value="unknown">Price unlisted</option>
+            </select>
+          </label>
+          <label class="checkbox-control">
+            <input id="accessibility" name="accessibility" type="checkbox">
+            <span>Accessibility details</span>
+          </label>
+          <label class="checkbox-control">
+            <input id="seasonal" name="seasonal" type="checkbox">
+            <span>Seasonal events</span>
+          </label>
+          <div class="lead-controls">
+            <label for="min-lead">Minimum planning time</label>
+            <div class="lead-fields">
+              <input id="min-lead" name="lead" type="number" inputmode="numeric" value="0" min="0" max="365" step="1" aria-describedby="lead-help">
+              <select id="lead-unit" name="unit" aria-label="Planning time unit">
+                <option value="days">Days</option>
+                <option value="weeks">Weeks</option>
+              </select>
+            </div>
+            <p id="lead-help" class="sr-only">Show events starting at least this far ahead. Set to zero for any planning time.</p>
+          </div>
+          <button id="reset-filters" class="text-button reset-button" type="reset" hidden>Clear filters</button>
+        </div>
+      </form>
+
+      <section id="event-results" class="results" aria-labelledby="result-title" tabindex="-1">
+        <div class="results-head">
+          <div>
+            <h2 id="result-title">Upcoming opportunities</h2>
+            <p id="result-count" role="status" aria-live="polite">Loading listings…</p>
+          </div>
+          <div id="freshness" class="freshness" hidden></div>
+        </div>
+        <p id="feed-warning" class="notice" hidden></p>
+        <p id="card-action-status" class="sr-only" role="status" aria-live="polite"></p>
+        <div id="event-list" class="event-grid" aria-busy="true"></div>
+        <div id="feed-message" class="empty" hidden></div>
+        <div id="pagination" class="pagination" hidden>
+          <button id="show-more" class="outline-button" type="button">Show more events <span aria-hidden="true">↓</span></button>
+        </div>
+        <noscript><p class="notice">Enable JavaScript to browse and filter upcoming events.</p></noscript>
+      </section>
+    </section>
+
+    <section id="email-alerts" class="alerts shell" aria-labelledby="alert-title">
+      <div>
+        <h2 id="alert-title">Get new matches in your inbox.</h2>
+        <p>Choose your filters above and confirm your email to receive new matches. Unsubscribe any time.</p>
+      </div>
+      <form id="subscription-form">
+        <p class="filter-summary"><strong>Included in your alert</strong> <span id="filter-summary">All outreach opportunities across the GTA</span></p>
+        <label for="subscribe-email">Email address</label>
+        <div class="subscribe-controls">
+          <input id="subscribe-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required disabled>
+          <button id="subscribe-button" type="submit" disabled>Get alerts <span aria-hidden="true">↗</span></button>
+        </div>
+        <p id="subscription-status" role="status" aria-live="polite">Checking email alert availability…</p>
+        <a id="subscription-privacy" href="/api/subscriptions/privacy" hidden>Email alert privacy</a>
+      </form>
+    </section>
+
+    <section id="sources" class="sources shell" aria-labelledby="sources-title">
+      <div>
+        <h2 id="sources-title">Where the events come from</h2>
+        <p>Listings come from public calendars and organizer pages across the GTA. Check each organizer’s page for current participation, access, and admission details.</p>
+      </div>
+      <div class="source-drawer">
+        <details>
+          <summary>Browse calendar sources <span id="source-count"></span></summary>
+          <ul id="source-list" class="source-list"><li>Loading sources…</li></ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <a class="brand footer-brand" href="./">Local GTA <strong>Event Scraper</strong></a>
+      <p>Events and outreach opportunities in Greater Toronto.</p>
+    </div>
+  </footer>
+
+  <template id="event-template">
+    <article class="event-card">
+      <div class="card-top">
+        <div class="date-tile" aria-hidden="true"><span class="month"></span><span class="day"></span></div>
+        <div class="card-tags"><span class="category"></span><span class="price-tag"></span></div>
+      </div>
+      <h3><a class="event-link"><span class="event-title"></span><span class="arrow" aria-hidden="true">↗</span></a></h3>
+      <p class="event-date"></p>
+      <p class="event-planning" hidden></p>
+      <p class="event-place"></p>
+      <p class="event-description"></p>
+      <div class="event-features"></div>
+      <div class="opportunity-info" hidden>
+        <p class="opportunity-label"></p>
+        <p class="opportunity-detail"></p>
+        <a class="opportunity-link"><span class="opportunity-action"></span><span aria-hidden="true"> ↗</span></a>
+      </div>
+      <details class="verified-contacts" hidden>
+        <summary>Organizer contacts</summary>
+        <ul class="contact-list"></ul>
+      </details>
+      <p class="event-source"></p>
+      <div class="event-actions">
+        <button type="button" class="save-event" aria-pressed="false">Save event</button>
+        <button type="button" class="copy-event">Copy event info</button>
+      </div>
+      <p class="action-feedback" aria-hidden="true" hidden></p>
+    </article>
+  </template>
+</body>
+</html>
