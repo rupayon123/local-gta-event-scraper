@@ -33,7 +33,10 @@ NON_EVENT_TITLE = re.compile(
     r"(?:[\w' .’&-]{1,50} )?(?:libraries|library|branch|office|city hall|town hall|community centre)"
     r" (?:is |are |will be )?(?:closed|closure)\b"
     r"|closed (?:for|on|all day|today)\b"
-    r"|(?:holiday|statutory holiday) closure\b"
+    r"|(?:holiday|statutory holiday|christmas|new year['’]?s?) closures?\b"
+    r"|closed\s*[-–—:]|.*\b(?:locations closed|closed for the holiday)\b"
+    r"|.*\((?:closed|cancelled|canceled|postponed)\)\s*$"
+    r"|\*+(?:cancelled|canceled|postponed)\*+"
     r"|no (?:events|programs) (?:scheduled|today)\b"
     r"|(?:cancelled|canceled|postponed)\s*[:–—-]"
     r"|\[(?:cancelled|canceled|postponed)\]"
@@ -275,6 +278,9 @@ def _normalize(raw, source, base, window_start, window_end):
     title = clean_text(raw.get("title"), 180)
     labelled_cancelled = title.startswith(("CANCELLED ", "CANCELED ", "POSTPONED "))
     if not title or start is None or labelled_cancelled or NON_EVENT_TITLE.search(title):
+        return None
+    if ("library" in source.get("name", "").lower()
+            and re.fullmatch(r"new year['’]?s? day|christmas day|boxing day", title, re.I)):
         return None
     all_day = not isinstance(start, datetime)
     if end is not None and isinstance(end, datetime) == all_day:

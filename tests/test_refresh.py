@@ -11,6 +11,18 @@ from refresh import event_opportunity, event_record, refresh, write_digest_snaps
 
 
 class RefreshTests(unittest.TestCase):
+    def test_closures_and_cancelled_programs_are_not_events(self):
+        from event_sources import _normalize
+        def listing(title, name="Public Library"):
+            return _normalize({"title": title, "start": "2026-12-25", "url": "https://example.com/holiday"},
+                              {"name": name, "url": "https://example.com/"}, "https://example.com/",
+                              datetime(2026, 12, 1).date(), datetime(2027, 1, 5).date())
+        for title in ("Christmas Closure", "HAPPY HOLIDAYS (CLOSED)", "NEW YEAR’S DAY - All Locations Closed",
+                      "New Year's Day", "*Cancelled* Teen Meetup", "Holiday Closures and Reduced Hours"):
+            self.assertIsNone(listing(title), title)
+        self.assertIsNotNone(listing("Christmas Day Concert"))
+        self.assertIsNotNone(listing("New Year Day", "Community temple"))
+
     def test_first_refresh_then_new_events_and_partial_outage(self):
         registry = [
             {"id": name, "name": name, "url": f"https://example.com/{name}", "region": region}

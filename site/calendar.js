@@ -1,3 +1,4 @@
+import { durations, eventDuration } from './calendar-duration.js';
 import { focusControls } from './focus-controls.js';
 import { eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity } from './event-focus.js';
 import { copyEvent, dateKey, safeWebUrl, savedIds, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
@@ -240,13 +241,14 @@ function makeSpanLanes(days) {
     bar.type = 'button';
     bar.setAttribute('aria-haspopup', 'dialog');
     if (right - left < 2) bar.classList.add('calendar-span-short');
-    if (event.opportunity) bar.classList.add('calendar-span-opportunity');
+    const duration = eventDuration(first, last);
+    bar.dataset.duration = duration.key;
     if (first < days[left]) bar.classList.add('calendar-span-from-earlier');
     if (last > days[right]) bar.classList.add('calendar-span-through-later');
     bar.style.gridColumn = `${left + 1} / ${right + 2}`;
     bar.style.gridRow = String(lane + 1);
     const range = rangeLabel.formatRange(utcDate(first), utcDate(last));
-    bar.title = `${event.title} · ${range}`;
+    bar.title = `${event.title} · ${range} · ${duration.days} days`;
     bar.append(node('span', 'calendar-span-name', event.title), node('span', 'calendar-span-range', range));
     bar.setAttribute('aria-label', bar.title);
     bar.addEventListener('click', () => openEntries(bar, range, [entry]));
@@ -308,7 +310,19 @@ function makeMonth(month) {
     if (lanes) group.append(lanes);
     grid.append(group);
   }
-  section.append(heading, grid);
+  const header = node('div', 'calendar-month-header');
+  header.append(heading);
+  if (grid.querySelector('.calendar-span')) {
+    const legend = node('ul', 'calendar-duration-key');
+    legend.setAttribute('aria-label', 'Multi-day event length');
+    for (const {key, label} of durations) {
+      const item = node('li', '', label);
+      item.dataset.duration = key;
+      legend.append(item);
+    }
+    header.append(legend);
+  }
+  section.append(header, grid);
   return section;
 }
 
@@ -435,7 +449,12 @@ function makeDetail({ event, first, last }, saved) {
     title.append(link);
   } else title.textContent = event.title;
   item.append(title, eventTypeBadge(event));
-  if (first !== last) item.append(' ', node('span', 'calendar-multi-day', 'Multi-day'));
+  const duration = eventDuration(first, last);
+  if (duration) {
+    const badge = node('span', 'calendar-multi-day', `${duration.days} days`);
+    badge.dataset.duration = duration.key;
+    item.append(' ', badge);
+  }
   const labels = eventFocusLabels(event);
   if (labels.length) item.append(node('p', '', labels.join(' · ')));
   item.append(node('p', '', scheduleLabel(event)));
