@@ -1,8 +1,14 @@
+import {ACTIONS, EVENT_FORMATS} from './event-focus.js';
+
 export function selectedOpportunityTypes(select) {
   return Array.from(select.selectedOptions, (option) => option.value).filter(Boolean);
 }
 
 export function enhanceOpportunityTypes(select) {
+  // The picker is about how to participate. Older links used event formats.
+  const previous = new URLSearchParams(location.search).getAll('type');
+  const options = [...ACTIONS, ...[...EVENT_FORMATS].filter(([slug]) => previous.includes(slug))];
+  select.replaceChildren(...options.map(([slug, label]) => new Option(label, slug)));
   const name = select.getAttribute('aria-label') || 'Opportunity types';
   const disclosure = document.createElement('details');
   disclosure.className = 'opportunity-picker';

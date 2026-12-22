@@ -1,3 +1,5 @@
+import { eventFocusLabels } from './event-focus.js';
+
 export const savedStorageKey = 'gta-events:saved:v1';
 
 const torontoZone = 'America/Toronto';
@@ -19,6 +21,7 @@ const opportunityTypes = {
   'tech-accessibility': 'Tech & accessibility summits',
   'holiday-markets': 'Holiday markets',
   'public-expos': 'Expos & conventions',
+  'community-events': 'Community events',
 };
 const categories = {
   arts: 'Arts & culture', community: 'Community', family: 'Family', food: 'Food & markets', learning: 'Learning',
@@ -119,6 +122,9 @@ function tidySnapshot(event) {
     price: Object.hasOwn(admission, event.price) ? event.price : 'unknown',
     accessibility: cleanFeature(event.accessibility),
     seasonal: cleanFeature(event.seasonal),
+    audiences: Array.isArray(event.audiences) ? event.audiences.slice(0, 5).map((tag) => oneLine(tag, 40)) : [],
+    winterHoliday: event.winterHoliday === true,
+    interests: Array.isArray(event.interests) ? event.interests.slice(0, 16).map((tag) => oneLine(tag, 40)) : [],
     description: oneLine(event.description, 1000),
     source: oneLine(event.sourceName || event.source, 180),
     sourceUrl: safeWebUrl(event.sourceUrl),
@@ -200,7 +206,8 @@ export function formatEventBrief(event, now = new Date()) {
   if (!row) return '';
   const { opportunity, contacts } = row;
   const access = featureLabel(row.accessibility, 'Organizer mentions accessibility');
-  const season = featureLabel(row.seasonal, 'Seasonal event');
+  const season = row.winterHoliday ? 'Winter holidays' : featureLabel(row.seasonal, 'Seasonal event');
+  const interests = eventFocusLabels(row).filter((label) => label !== season);
   const location = [...new Set([row.venue, row.municipality, row.region].filter(Boolean))].join(', ');
   const contactLines = contacts.map(({ name, role, email, phone, url }) => [
     [name, role].filter(Boolean).join(' — ') || 'Organizer contact', email, phone, url,
@@ -213,6 +220,7 @@ export function formatEventBrief(event, now = new Date()) {
     `Category: ${categories[row.category]}`,
     `Admission: ${admission[row.price]}`,
     `Accessibility: ${access || 'Details unlisted. Check with the organizer.'}`,
+    interests.length && 'Interests: ' + interests.join(', '),
     season && `Season: ${season}`,
     row.source && `Organizer or source: ${row.source}`,
     row.description && `Event details: ${row.description}`,

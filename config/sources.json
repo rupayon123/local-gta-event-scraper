@@ -1088,5 +1088,444 @@
     "region": "York",
     "discoveryPlatform": "Luma",
     "preferVenueCity": true
+  },
+  {
+    "id": "social-dark-arts-market",
+    "name": "Toronto Dark Arts Market on Bluesky",
+    "kind": "bluesky",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://bsky.app/profile/torontodarkarts.bsky.social",
+    "pageUrl": "https://bsky.app/profile/torontodarkarts.bsky.social",
+    "actor": "did:plc:7gttieilmt25ob2fyhjjrhvn",
+    "allowedHosts": [
+      "torontodarkartsmarket.com",
+      "www.torontodarkartsmarket.com"
+    ],
+    "recentDays": 90,
+    "maxDetails": 5
+  },
+  {
+    "id": "social-studio-180",
+    "name": "Studio 180 Theatre on Bluesky",
+    "kind": "bluesky",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://bsky.app/profile/studio180theatre.bsky.social",
+    "pageUrl": "https://bsky.app/profile/studio180theatre.bsky.social",
+    "actor": "did:plc:fiquyrd7o2alfhnkwbac2jqz",
+    "allowedHosts": [
+      "studio180theatre.com",
+      "www.studio180theatre.com"
+    ],
+    "recentDays": 90,
+    "maxDetails": 5
+  },
+  {
+    "id": "luma-aiintoronto",
+    "name": "AI in Toronto · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-ga4xvGUa9Za5WKP",
+    "pageUrl": "https://luma.com/AIInToronto",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "windowDays": 365,
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "interests": [
+      "technology"
+    ]
+  },
+  {
+    "id": "luma-ambitiontoronto",
+    "name": "Ambition Labs · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-JFq3LUKbN1t8fIa",
+    "pageUrl": "https://luma.com/ambitiontoronto",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-amcob",
+    "name": "AMCOB · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-4rtPKgHu7q7sVg1",
+    "pageUrl": "https://luma.com/AMCOB",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Peel",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-ascentvalley",
+    "name": "Ascent Valley Community Events · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-EGketBV0F9ykq1j",
+    "pageUrl": "https://luma.com/ascentvalley",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-careerintechevents",
+    "name": "Careerin Tech Society · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-gUADv2P40s4rWOB",
+    "pageUrl": "https://luma.com/careerintechevents",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "interests": [
+      "technology"
+    ]
+  },
+  {
+    "id": "luma-centreforsocialinnovation",
+    "name": "Centre for Social Innovation · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-y0dX0Fgdba9IOXG",
+    "pageUrl": "https://luma.com/CentreforSocialInnovation",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-dsi",
+    "name": "University of Toronto Data Sciences Institute · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-CRjA3cUzyOBOdhU",
+    "pageUrl": "https://luma.com/dsi",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "windowDays": 365,
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "interests": [
+      "technology"
+    ]
+  },
+  {
+    "id": "luma-edt",
+    "name": "Ecstatic Dance Toronto · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-yVjPYWmwxp2f2OF",
+    "pageUrl": "https://luma.com/EDT",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-exp-city",
+    "name": "EXP. · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-IEMOCPxCtzSLDvS",
+    "pageUrl": "https://luma.com/exp.city",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "windowDays": 365,
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-happytown",
+    "name": "happy town · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-r7n2QUhNMWl9MoH",
+    "pageUrl": "https://luma.com/happytown",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-optoevents",
+    "name": "OnePeopleTO Community · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-v0Xu2LcPRiZKA5V",
+    "pageUrl": "https://luma.com/optoevents",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-plutotoronto",
+    "name": "Pluto Toronto · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-pOL7IIih7M6dyIR",
+    "pageUrl": "https://luma.com/plutotoronto",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-supercollider-tech-community",
+    "name": "SUPERCOLLIDER Toronto · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-pCYHxFjHr6u6cRl",
+    "pageUrl": "https://luma.com/supercollider-tech-community",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "interests": [
+      "technology"
+    ]
+  },
+  {
+    "id": "luma-thekindredsociety",
+    "name": "The Kindred Society · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-aZrqCbnnFuRABR2",
+    "pageUrl": "https://luma.com/thekindredsociety",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-tocareerservices",
+    "name": "Northeastern University Toronto Career Services · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-6jxWVr1FlqLhMdb",
+    "pageUrl": "https://luma.com/tocareerservices",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "audiences": [
+      "post-secondary students"
+    ]
+  },
+  {
+    "id": "luma-wab",
+    "name": "Wine About Books · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-oxnQnVNNKJAxin1",
+    "pageUrl": "https://luma.com/wab",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true
+  },
+  {
+    "id": "luma-wise-26-27",
+    "name": "Women in Science and Engineering at U of T · Luma",
+    "url": "https://api.luma.com/ics/get?entity=calendar&id=cal-HkwfI7SX1257oT0",
+    "pageUrl": "https://luma.com/wise-26-27",
+    "kind": "ics",
+    "icalLinkStyle": "luma",
+    "region": "Toronto",
+    "discoveryPlatform": "Luma",
+    "preferVenueCity": true,
+    "requireKnownCity": true,
+    "audiences": [
+      "post-secondary students"
+    ]
+  },
+  {
+    "kind": "togather",
+    "pageUrl": "https://togather.foundation/",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "requireKnownCity": true,
+    "attribution": "Togather Shared Events Library",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "id": "togather-arts",
+    "url": "https://staging.toronto.togather.foundation/api/v1/events?domain=arts",
+    "name": "Togather · Arts and meetups"
+  },
+  {
+    "kind": "togather",
+    "pageUrl": "https://togather.foundation/",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "requireKnownCity": true,
+    "attribution": "Togather Shared Events Library",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "id": "togather-community",
+    "url": "https://staging.toronto.togather.foundation/api/v1/events?domain=community",
+    "name": "Togather · Community programs"
+  },
+  {
+    "kind": "togather",
+    "pageUrl": "https://togather.foundation/",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "requireKnownCity": true,
+    "attribution": "Togather Shared Events Library",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "id": "togather-music",
+    "url": "https://staging.toronto.togather.foundation/api/v1/events?domain=music",
+    "name": "Togather · Concerts and shows"
+  },
+  {
+    "kind": "togather",
+    "pageUrl": "https://togather.foundation/",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "requireKnownCity": true,
+    "attribution": "Togather Shared Events Library",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "id": "togather-culture",
+    "url": "https://staging.toronto.togather.foundation/api/v1/events?domain=culture",
+    "name": "Togather · Culture and festivals"
+  },
+  {
+    "id": "toronto-festivals",
+    "name": "City of Toronto Festivals & Events",
+    "kind": "toronto-festivals",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/9201059e-43ed-4369-885e-0b867652feac/resource/8900fdb2-7f6c-4f50-8581-b463311ff05d/download/file.json",
+    "pageUrl": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/",
+    "descriptionAllowed": true,
+    "licenseUrl": "https://open.toronto.ca/open-data-licence/",
+    "attribution": "Contains information licensed under the Open Government Licence – Toronto."
+  },
+  {
+    "id": "ajax-pickering-board-of-trade",
+    "name": "Ajax-Pickering Board of Trade",
+    "region": "Durham",
+    "municipality": "Ajax",
+    "url": "https://www.apboardoftrade.com/events",
+    "pageUrl": "https://www.apboardoftrade.com/events",
+    "eventPath": "^/events/[^/]+/?$",
+    "maxDetails": 10,
+    "kind": "jsonld",
+    "preferVenueCity": true
+  },
+  {
+    "id": "toronto-region-board-of-trade",
+    "name": "Toronto Region Board of Trade",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "url": "https://bot.com/Events",
+    "pageUrl": "https://bot.com/Events",
+    "eventPath": "^/Events/[^/]+/?$",
+    "maxDetails": 10,
+    "kind": "jsonld"
+  },
+  {
+    "id": "experience-brampton",
+    "name": "Experience Brampton",
+    "kind": "experience-brampton",
+    "region": "Peel",
+    "municipality": "Brampton",
+    "url": "https://experiencebrampton.ca/events/",
+    "pageUrl": "https://experiencebrampton.ca/events/"
+  },
+  {
+    "id": "ukraineinfo-oshawa",
+    "name": "UkraineInfo – Oshawa",
+    "url": "https://ukraineinfo.ca/events/?lang=en&city=oshawa",
+    "kind": "jsonld",
+    "region": "Durham",
+    "municipality": "Oshawa",
+    "interests": [
+      "culture"
+    ],
+    "category": "community"
+  },
+  {
+    "id": "ukraineinfo-oakville",
+    "name": "UkraineInfo – Oakville",
+    "url": "https://ukraineinfo.ca/events/?lang=en&city=oakville",
+    "kind": "jsonld",
+    "region": "Halton",
+    "municipality": "Oakville",
+    "interests": [
+      "culture"
+    ],
+    "category": "community"
+  },
+  {
+    "id": "ukraineinfo-mississauga",
+    "name": "UkraineInfo – Mississauga",
+    "url": "https://ukraineinfo.ca/events/?lang=en&city=mississauga",
+    "kind": "jsonld",
+    "region": "Peel",
+    "municipality": "Mississauga",
+    "interests": [
+      "culture"
+    ],
+    "category": "community"
+  },
+  {
+    "id": "ukraineinfo-toronto",
+    "name": "UkraineInfo – Toronto",
+    "url": "https://ukraineinfo.ca/events/?lang=en&city=toronto",
+    "kind": "jsonld",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "interests": [
+      "culture"
+    ],
+    "category": "community"
+  },
+  {
+    "id": "jaffari",
+    "name": "Islamic Shia Ithna-Asheri Jamaat of Toronto",
+    "url": "https://jaffari.org/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
+    "region": "York",
+    "municipality": "Vaughan",
+    "interests": [
+      "religion"
+    ],
+    "pageUrl": "https://jaffari.org/",
+    "requireKnownCity": true,
+    "category": "community"
+  },
+  {
+    "id": "vishnu-mandir-festivals",
+    "name": "Vishnu Mandir",
+    "url": "https://vishnumandir.com/wp-json/tribe/events/v1/events?categories=21",
+    "kind": "tribe",
+    "region": "York",
+    "municipality": "Richmond Hill",
+    "interests": [
+      "religion"
+    ],
+    "pageUrl": "https://vishnumandir.com/calendar/",
+    "venue": "Vishnu Mandir, 8640 Yonge Street",
+    "category": "community"
+  },
+  {
+    "id": "xenia-adaptive-concerts",
+    "name": "Xenia Concerts",
+    "url": "https://xeniaconcerts.com/wp-json/tribe/events/v1/events/",
+    "pageUrl": "https://xeniaconcerts.com/",
+    "region": "Toronto",
+    "municipality": "Toronto",
+    "requireKnownCity": true,
+    "kind": "tribe",
+    "interests": [
+      "accessibility"
+    ],
+    "category": "music"
   }
 ]

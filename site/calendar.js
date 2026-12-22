@@ -1,4 +1,6 @@
-import { dateKey, safeWebUrl, scheduleLabel } from './event-tools.js';
+import { focusControls } from './focus-controls.js';
+import { eventFocusLabels, matchesFocus, extraKeywords, matchesOpportunity } from './event-focus.js';
+import { copyEvent, dateKey, safeWebUrl, savedIds, savedStorageKey, scheduleLabel, toggleSaved } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
@@ -14,6 +16,7 @@ const weeks = [
   ['Sun', 'Sunday'], ['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Wed', 'Wednesday'],
   ['Thu', 'Thursday'], ['Fri', 'Friday'], ['Sat', 'Saturday'],
 ];
+const interests = focusControls(document.querySelector('.event-focus'));
 const el = (id) => document.getElementById(id);
 const tools = el('calendar-tools');
 const monthsRoot = el('calendar-months');
@@ -34,7 +37,8 @@ const lead = el('calendar-lead');
 const leadUnit = el('calendar-lead-unit');
 const clear = el('calendar-clear');
 const selects = [dateRange, category, price, region];
-const checkboxes = [accessibility, seasonal];
+const social = el('calendar-social');
+const checkboxes = [accessibility, seasonal, social];
 const alertLink = el('calendar-alerts-link');
 const previous = el('calendar-prev');
 const next = el('calendar-next');
@@ -115,7 +119,7 @@ function readEvent(event) {
   const searchText = normalize([
     event.title, event.description, event.venue, event.municipality, event.region, eventCategory,
     event.sourceName || event.source, event.opportunity?.label, String(event.opportunity?.type || '').replaceAll('-', ' '),
-    event.audienceKeywords, ...words(event.audiences), ...words(event.accessibility), ...words(event.seasonal),
+    event.audienceKeywords, extraKeywords(event), ...words(event.audiences), ...words(event.accessibility), ...words(event.seasonal),
   ].filter(Boolean).join(' '));
   return { event, first, last: last >= first ? last : first, eventCategory, verifiedAccess, verifiedSeasonal, searchText };
 }
@@ -144,16 +148,19 @@ function rebuildIndex() {
   const earliest = planningDays ? dateShift(today, planningDays) : '';
   const terms = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
   const types = selectedOpportunityTypes(opportunityType);
+  const focus = interests.selected();
   const selected = events.filter((entry) => {
     const { event, eventCategory, verifiedAccess, verifiedSeasonal, searchText } = entry;
     const admission = event.price === 'free' || event.price === 'paid' ? event.price : 'unknown';
     return entry.last >= first && entry.first <= last && (!earliest || entry.first >= earliest)
+      && matchesFocus(event, focus)
       && (!region.value || event.region === region.value)
-      && (!opportunityOnly.checked || (event.opportunity && (!types.length || types.includes(event.opportunity.type))))
+      && (!opportunityOnly.checked || matchesOpportunity(event.opportunity, types))
       && (category.disabled || !category.value || eventCategory === category.value)
       && (price.value === 'all' || price.value === admission)
       && (!accessibility.checked || verifiedAccess)
       && (!seasonal.checked || verifiedSeasonal)
+      && (!social.checked || event.discoveryPlatform)
       && terms.every((term) => searchText.includes(term));
   });
   for (const entry of selected) {
@@ -290,6 +297,13 @@ function makeMonth(month) {
 
 function render() {
   const count = rebuildIndex();
+  interests.showCount(count, () => {
+    const first = [...dayIndex.keys()].sort().find((day) => day >= today);
+    if (!first) return;
+    filterPanel.open = false;
+    jump(first.slice(0, 7));
+    moveFocus(first);
+  });
   const [singular, plural] = opportunityOnly.checked ? ['opportunity', 'opportunities'] : ['event', 'events'];
   status.textContent = count
     ? `${count.toLocaleString('en-CA')} ${count === 1 ? singular : plural} across ${months.length} ${months.length === 1 ? 'month' : 'months'}`
@@ -356,7 +370,43 @@ function moveFocus(day) {
   if (top < toolbarInset() || bottom > window.innerHeight) scrollBelowToolbar(button);
 }
 
-function makeDetail({ event, first, last }) {
+function setSaved(button, saved) {
+  button.setAttribute('aria-pressed', String(saved));
+  button.textContent = saved ? 'Saved' : 'Save event';
+}
+
+function addEventActions(item, event, saved) {
+  const actions = node('div', 'event-actions');
+  const save = node('button', 'save-event');
+  const copy = node('button', 'copy-event', 'Copy event info');
+  const feedback = node('p', 'action-feedback');
+  feedback.setAttribute('role', 'status');
+  save.type = copy.type = 'button';
+  save.dataset.eventId = event.id;
+  save.setAttribute('aria-label', 'Save event: ' + event.title);
+  copy.setAttribute('aria-label', 'Copy event info: ' + event.title);
+  setSaved(save, saved.has(event.id));
+  save.addEventListener('click', () => {
+    try {
+      setSaved(save, toggleSaved(event));
+      feedback.textContent = '';
+    } catch {
+      feedback.textContent = 'The saved list is unavailable in this browser.';
+    }
+  });
+  copy.addEventListener('click', async () => {
+    try {
+      await copyEvent(event);
+      feedback.textContent = 'Event info copied.';
+    } catch {
+      feedback.textContent = 'Could not copy the event info.';
+    }
+  });
+  actions.append(save, copy);
+  item.append(actions, feedback);
+}
+
+function makeDetail({ event, first, last }, saved) {
   const item = node('li');
   const title = node('h3');
   const url = safeWebUrl(event.url) || safeWebUrl(event.opportunity?.actionUrl);
@@ -369,6 +419,8 @@ function makeDetail({ event, first, last }) {
   } else title.textContent = event.title;
   item.append(title, eventTypeBadge(event));
   if (first !== last) item.append(' ', node('span', 'calendar-multi-day', 'Multi-day'));
+  const labels = eventFocusLabels(event);
+  if (labels.length) item.append(node('p', '', labels.join(' · ')));
   item.append(node('p', '', scheduleLabel(event)));
   const place = [event.venue, event.municipality].filter(Boolean).join(' · ') || event.region;
   if (place) item.append(node('p', '', place));
@@ -388,13 +440,15 @@ function makeDetail({ event, first, last }) {
     links.append(link);
   }
   if (links.childElementCount) item.append(links);
+  addEventActions(item, event, saved);
   return item;
 }
 
 function showMore(focusNew = false) {
   const entries = dayIndex.get(activeDay) || [];
   const batch = entries.slice(visibleCount, visibleCount + 32);
-  const items = batch.map(makeDetail);
+  const saved = savedIds();
+  const items = batch.map((entry) => makeDetail(entry, saved));
   dayList.append(...items);
   visibleCount += batch.length;
   more.hidden = visibleCount >= entries.length;
@@ -424,6 +478,7 @@ function openDay(button) {
 
 function filterParams() {
   const params = new URLSearchParams();
+  interests.write(params);
   if (query.value.trim()) params.set('q', query.value.trim());
   for (const field of selects) {
     if (!field.disabled && field.selectedIndex > 0) params.set(field.name, field.value);
@@ -459,7 +514,7 @@ function syncFilters({ write = false } = {}) {
   const params = filterParams();
   if (write) {
     const url = new URL(location.href);
-    for (const key of ['q', 'region', 'date', 'category', 'type', 'price', 'accessibility', 'seasonal', 'opportunities', 'lead', 'unit']) {
+    for (const key of ['q', 'region', 'date', 'category', 'type', 'focus', 'price', 'accessibility', 'seasonal', 'social', 'opportunities', 'lead', 'unit']) {
       url.searchParams.delete(key);
     }
     for (const [key, value] of params) url.searchParams.append(key, value);
@@ -478,6 +533,7 @@ function syncFilters({ write = false } = {}) {
 
 function readFilters() {
   const params = new URLSearchParams(location.search);
+  interests.restore(params);
   query.value = (params.get('q') || '').slice(0, query.maxLength);
   for (const field of selects) {
     const chosen = params.get(field.name);
@@ -539,6 +595,13 @@ monthsRoot.addEventListener('keydown', (event) => {
   moveFocus(dateShift(button.dataset.date, offsets[event.key]));
 });
 dialog.addEventListener('close', () => dialogOrigin?.focus({ preventScroll: true }));
+window.addEventListener('storage', (event) => {
+  if (!dialog.open || (event.key !== null && event.key !== savedStorageKey)) return;
+  const saved = savedIds();
+  for (const button of dayList.querySelectorAll('.save-event')) {
+    setSaved(button, saved.has(button.dataset.eventId));
+  }
+});
 more.addEventListener('click', () => showMore(true));
 retry.addEventListener('click', load);
 el('calendar-today').addEventListener('click', () => {
@@ -556,7 +619,7 @@ query.addEventListener('input', () => {
   searchTimer = setTimeout(applyFilters, 150);
 });
 filterForm.addEventListener('change', (event) => {
-  if (![...selects, ...checkboxes, opportunityType, lead, leadUnit].includes(event.target)) return;
+  if (event.target.name !== 'focus' && ![...selects, ...checkboxes, opportunityType, lead, leadUnit].includes(event.target)) return;
   if ([lead, leadUnit].includes(event.target)) setLeadLimit();
   applyFilters();
 });

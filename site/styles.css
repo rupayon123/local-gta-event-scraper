@@ -578,3 +578,94 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 @media (max-width: 650px) {
   .opportunity-type-field { grid-column: 1 / -1; }
 }
+/* Keep every audience and the winter option in view, including on a narrow phone. */
+.event-focus {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  container-type: inline-size;
+}
+.focus-heading { display: flex; align-items: center; gap: .5rem; min-height: 2.2rem; }
+.focus-heading strong { font-size: .86rem; font-weight: 660; letter-spacing: -.01em; }
+.focus-heading span { color: var(--soft-ink); font-size: .8rem; }
+.focus-heading button { margin-left: auto; border: 0; padding: 0 .35rem; min-width: 44px; min-height: 44px; font-size: .84rem; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; color: var(--ink); background: none; }
+.focus-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.focus-options label { position: relative; min-width: 0; display: flex; }
+.focus-options input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; }
+.focus-options span {
+  display: flex; align-items: center; gap: .42rem; min-height: 44px; width: 100%;
+  padding: .45rem .95rem; border: 1px solid #c9c9cb; border-radius: 2rem;
+  color: var(--ink); background: var(--paper); font-size: .875rem; font-weight: 540;
+  line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere;
+}
+.focus-options svg { flex: none; width: 1.13rem; height: 1.13rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.focus-options .focus-check, .focus-options :checked + span path:first-child { display: none; }
+.focus-options :checked + span .focus-check { display: block; stroke-width: 2.5; }
+.focus-options :checked + span { background: var(--ink); border-color: var(--ink); color: white; }
+.focus-options :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.alert-panel .event-focus, #calendar-filter-form .event-focus { margin-bottom: 1.1rem; }
+@container (max-width: 57rem) {
+  .focus-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .focus-options span { font-size: .84rem; padding-inline: .8rem; }
+}
+@container (max-width: 32rem) {
+  .focus-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .focus-options span { border-radius: .98rem; padding: .38rem .68rem; font-size: .83rem; }
+}
+@container (max-width: 20rem) {
+  .focus-options span { font-size: .8rem; padding: .38rem .5rem; gap: .32rem; }
+  .focus-heading { gap: .25rem; }
+  .focus-heading span { font-size: .74rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focus-options span { transition: background-color .16s, color .16s, border-color .16s; }
+}
+@media (hover: hover) { .focus-options input:hover + span { border-color: var(--ink); } }
+@media (forced-colors: active) {
+  .focus-options :checked + span { border: 2px solid Highlight; }
+  .focus-options :focus-visible + span { outline-color: Highlight; }
+}
+.focus-heading { min-height: 44px; }
+.focus-more { margin-top: .18rem; }
+.event-focus .focus-more summary {
+  display: flex; gap: .48rem; align-items: center; width: fit-content; padding: .3rem .05rem;
+  min-height: 44px; font-size: .86rem; font-weight: 590; color: #393939; list-style: none;
+}
+.focus-more summary::-webkit-details-marker { display: none; }
+.focus-more summary::after { content: ""; width: .44rem; height: .44rem; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-.1rem) rotate(45deg); }
+.focus-more[open] summary::after { transform: translateY(.12rem) rotate(225deg); }
+.focus-more[open] { margin-bottom: .6rem; }
+.calendar-filter-hint { margin-left: .4rem; color: var(--soft-ink); font-size: .82rem; font-weight: 430; }
+@container (min-width: 47rem) {
+  .event-focus > .focus-options { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
+@container (max-width: 46.99rem) {
+  .event-focus > .focus-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.alert-panel .event-focus, #calendar-filter-form .event-focus { margin-bottom: .25rem; }
+@media (max-width: 690px) {
+  .main-filters :is(input, select), .calendar-filter-fields :is(input, select), .lead-fields :is(input, select) { font-size: 1rem; }
+  .guide { padding-top: 1.5rem; }
+  .explore-head { gap: .64rem; margin-bottom: .62rem; }
+  .filters { gap: .55rem; padding-top: .22rem; }
+}
+.focus-foot { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: .3rem; }
+.focus-foot :is(button, a) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  font-size: .86rem; font-weight: 640; color: var(--ink); background: none;
+  text-decoration: none; padding: 0 .12rem; margin-top: .18rem; border: 0;
+}
+.focus-foot :is(button, a):hover { text-decoration: underline; text-underline-offset: .24em; }
+.focus-foot button:disabled { color: var(--soft-ink); text-decoration: none; }
+.focus-foot:has(details[open]) { grid-template-columns: minmax(0,1fr); }
+.focus-foot:has(details[open]) :is(button,a) { justify-self: end; margin-block-start: -.8rem; }
+#event-results:focus-visible { outline: none; }
+#event-results:focus-visible h2 { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 370px) {
+  .focus-foot :is(summary,button,a) { font-size: .78rem; }
+  .calendar-filter-panel[open] .calendar-filter-hint { display: none; }
+}
+
+.opportunity-picker-panel { max-height: min(30rem, 65svh); overflow-y: auto; overscroll-behavior: contain; }
+.opportunity-picker .opportunity-clear { position: sticky; bottom: 0; background: var(--surface); }

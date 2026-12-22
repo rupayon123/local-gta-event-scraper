@@ -1,7 +1,10 @@
+import { focusControls } from './focus-controls.js';
+import { FOCUS_LABELS, matchesFocus, extraKeywords, matchesOpportunity, EVENT_FORMATS } from './event-focus.js';
 import { dateKey, formatEventBrief, safeWebUrl } from './event-tools.js';
 import { eventTypeBadge } from './event-type-icons.js';
 import { enhanceOpportunityTypes, selectedOpportunityTypes } from './opportunity-types.js';
 
+const interests = focusControls(document.querySelector('.event-focus'));
 const form = document.querySelector('#subscription-form');
 const fields = form.elements;
 const endpoint = form.getAttribute('action');
@@ -17,6 +20,7 @@ const submit = document.querySelector('#subscribe-button');
 const status = document.querySelector('#subscription-status');
 const retry = document.querySelector('#subscription-retry');
 const privacy = document.querySelector('#subscription-privacy');
+const sendTest = document.querySelector('#send-test-email');
 const previewButton = document.querySelector('#test-email-update');
 const preview = document.querySelector('#alert-preview');
 const previewStatus = document.querySelector('#preview-status');
@@ -56,11 +60,12 @@ function prefillFilters() {
     const value = params.get(name);
     if (Array.from(field.options).some((option) => option.value === value)) field.value = value;
   }
+  interests.restore(params);
   const requestedTypes = new Set(params.getAll('type'));
   for (const option of opportunityType.options) option.selected = requestedTypes.has(option.value);
   query.value = (params.get('q') || '').slice(0, query.maxLength);
   if (params.get('mode') === 'calendar') fields.namedItem('mode').value = 'calendar';
-  for (const name of ['accessibility', 'seasonal']) {
+  for (const name of ['accessibility', 'seasonal', 'social']) {
     fields.namedItem(name).checked = params.get(name) === '1';
   }
   const startingLead = Number(params.get('lead'));
@@ -89,7 +94,7 @@ async function checkAvailability() {
     // The form stays disabled until the service responds with availability.
   }
   email.disabled = !available;
-  submit.disabled = !available;
+  submit.disabled = sendTest.disabled = !available;
   privacy.hidden = !available;
   retry.hidden = available;
   retry.disabled = false;
@@ -103,6 +108,7 @@ function selectedFilters() {
   const region = fields.namedItem('region').value;
   return {
     query: query.value.trim(),
+    focus: interests.selected(),
     regions: region ? [region] : [],
     categories: !category.disabled && category.value ? [category.value] : [],
     mode: fields.namedItem('mode').value,
@@ -111,21 +117,36 @@ function selectedFilters() {
     price: fields.namedItem('price').value,
     accessibility: fields.namedItem('accessibility').checked,
     seasonal: fields.namedItem('seasonal').checked,
+    social: fields.namedItem('social').checked,
     dateRange: fields.namedItem('date').value,
     minLeadDays: (lead.valueAsNumber || 0) * (leadUnit.value === 'weeks' ? 7 : 1),
   };
+}
+
+async function fetchMatches(filters) {
+  const response = await fetch('data/events.json', {cache: 'no-cache'});
+  if (!response.ok) throw new Error('Event listings are unavailable.');
+  const data = await response.json();
+  if (!Array.isArray(data?.events)) throw new Error('Event listings are unavailable.');
+  return previewMatches(data.events, filters, new Date());
 }
 
 async function subscribe(event) {
   event.preventDefault();
   if (submit.disabled) return;
 
+  const test = event.currentTarget === sendTest;
+  if (test && !form.reportValidity()) return;
   const payload = { email: email.value.trim(), filters: selectedFilters() };
-  submit.disabled = true;
+  submit.disabled = sendTest.disabled = true;
   email.readOnly = true;
-  report('Requesting a confirmation email…');
+  report(test ? 'Finding matches for your test email…' : 'Requesting a confirmation email…');
   try {
-    const response = await fetch(endpoint, {
+    if (test) {
+      const matches = await fetchMatches(payload.filters);
+      payload.eventIds = matches.slice(0, 4).map((item) => item.id);
+    }
+    const response = await fetch(test ? endpoint + '/test' : endpoint, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(payload),
@@ -133,8 +154,8 @@ async function subscribe(event) {
     });
     const result = await response.json().catch(() => null);
     if (response.ok && result?.ok === true) {
-      email.value = '';
-      report(result.message || 'Check your inbox for a link to confirm your email.');
+      if (!test) email.value = '';
+      report(result.message || (test ? 'Test requested for a confirmed address.' : 'Check your inbox for a link to confirm your email.'), 'success');
     } else {
       const message = typeof result?.error === 'string' ? result.error : 'Could not request a confirmation email. Try again.';
       report(message, 'error');
@@ -143,7 +164,7 @@ async function subscribe(event) {
     report('Could not connect to email alerts. Try again.', 'error');
   } finally {
     email.readOnly = false;
-    submit.disabled = false;
+    submit.disabled = sendTest.disabled = false;
   }
 }
 
@@ -178,9 +199,11 @@ function previewMatches(events, filters, now) {
   return events.filter((event) => {
     if (!event?.id || !event.title || !safeWebUrl(event.url)) return false;
     const opportunity = event.opportunity;
-    if (filters.mode === 'opportunities' && (!typeLabels.has(opportunity?.type)
+    if (filters.mode === 'opportunities' && (!EVENT_FORMATS.has(opportunity?.type)
         || !opportunityStatuses.has(opportunity.status)
-        || (filters.opportunityTypes.length && !filters.opportunityTypes.includes(opportunity.type)))) return false;
+        || !matchesOpportunity(opportunity, filters.opportunityTypes))) return false;
+    if (!matchesFocus(event, filters.focus)) return false;
+    if (filters.social && !event.discoveryPlatform) return false;
     if (filters.regions.length && !filters.regions.includes(event.region)) return false;
     if (filters.categories.length && !filters.categories.includes(event.category)) return false;
     if (filters.price !== 'all' && filters.price !== (event.price || 'unknown')) return false;
@@ -197,9 +220,9 @@ function previewMatches(events, filters, now) {
     if (filters.accessibility && event.accessibility !== true && !access.length) return false;
     if (filters.seasonal && event.seasonal !== true && !seasons.length && event.category !== 'seasonal') return false;
     if (!terms.length) return true;
-    const type = typeLabels.get(opportunity?.type);
+    const type = EVENT_FORMATS.get(opportunity?.type);
     const text = searchText([event.title, event.description, event.venue, event.municipality, event.region,
-      event.category, event.sourceName || event.source, type, event.audienceKeywords, ...access, ...seasons].filter(Boolean).join(' '));
+      event.category, event.sourceName || event.source, type, event.audienceKeywords, extraKeywords(event), ...access, ...seasons].filter(Boolean).join(' '));
     return terms.every((term) => text.includes(term));
   });
 }
@@ -212,10 +235,12 @@ function describeSettings(filters) {
   const dates = fields.namedItem('date').selectedOptions[0].label;
   const admission = fields.namedItem('price').selectedOptions[0].label;
   const refinements = [
+    filters.focus.map((key) => FOCUS_LABELS.get(key)).join(', '),
     filters.query && 'Keywords “' + filters.query + '”',
     filters.price !== 'all' && admission,
-    filters.accessibility && 'Accessibility details',
+    filters.accessibility && 'Access details listed',
     filters.seasonal && 'Seasonal events only',
+    filters.social && 'Social listings',
     filters.minLeadDays > 0 && 'At least ' + filters.minLeadDays + (filters.minLeadDays === 1 ? ' day' : ' days') + ' to plan',
   ].filter(Boolean).join(' · ');
   return {
@@ -228,6 +253,13 @@ function describeSettings(filters) {
 
 function renderSelectedSettings() {
   const settings = describeSettings(selectedFilters());
+  const footer = document.querySelector('.focus-foot');
+  if (!footer.querySelector('a')) {
+    const link = document.createElement('a');
+    link.href = '#delivery-settings';
+    link.textContent = 'Delivery ↓';
+    footer.append(link);
+  }
   for (const [key, value] of Object.entries(settings)) {
     document.querySelector('#review-' + key).textContent = value;
   }
@@ -261,13 +293,9 @@ async function openPreview() {
   previewStatus.textContent = 'Loading current matches…';
   preview.showModal();
   try {
-    const response = await fetch('data/events.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error('Event listings are unavailable.');
-    const data = await response.json();
-    if (!Array.isArray(data?.events)) throw new Error('Event listings are unavailable.');
+    const matches = await fetchMatches(filters);
     if (!preview.open || version !== previewVersion) return;
     const now = new Date();
-    const matches = previewMatches(data.events, filters, now);
     if (!matches.length) {
       previewStatus.textContent = 'No current events match these filters. Try a wider date range or fewer filters.';
       return;
@@ -297,6 +325,7 @@ form.addEventListener('change', (event) => {
   renderSelectedSettings();
 });
 form.addEventListener('submit', subscribe);
+sendTest.addEventListener('click', subscribe);
 retry.addEventListener('click', checkAvailability);
 previewButton.addEventListener('click', openPreview);
 preview.addEventListener('close', () => previewButton.focus({ preventScroll: true }));

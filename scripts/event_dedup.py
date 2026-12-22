@@ -1,0 +1,133 @@
+"""Resolve overlapping organizer, venue, tourism and social listings conservatively."""
+
+from collections import Counter, defaultdict
+import re
+
+# Alternate titles used by particular publishers. These still require matching
+# dates, place and a single eligible listing from a different source.
+_ALIASES = {
+    ("metro-toronto-convention-centre", "auto show"): "canadian international autoshow",
+    ("ask-a-punk-toronto", "toronto dark arts market winter bookish market"): "winter bookish market",
+}
+
+
+def _group(event, normalize):
+    name = normalize(event["title"])
+    title, _, year = name.rpartition(" ")
+    if title and year in {event["localStartDay"][:4], event["localEndDay"][:4]}:
+        name = title
+    name = _ALIASES.get((event["sourceId"], name), name)
+    return name, event["region"], normalize(event["municipality"])
+
+
+_STREET = re.compile(r"(?:,\s*|\s+-\s+)(?=\d+\s)")
+
+
+def _venue(event, normalize):
+    # Recognize an appended street address without stripping room numbers.
+    venue = _STREET.split(event["venue"], maxsplit=1)[0]
+    return normalize(venue).removeprefix("the ")
+
+
+def _same_venue(primary, other, normalize):
+    if _STREET.search(primary["venue"]) and _STREET.search(other["venue"]):
+        first = _STREET.split(primary["venue"], maxsplit=1)[1].split(",")[0]
+        second = _STREET.split(other["venue"], maxsplit=1)[1].split(",")[0]
+        if normalize(first) != normalize(second):
+            return False
+    a, b = _venue(primary, normalize), _venue(other, normalize)
+    if a == b:
+        return bool(a)
+    # A convention venue sometimes publishes the entire building and another
+    # source specifies its hall. Two explicitly different halls remain distinct.
+    for name in ("enercare centre", "metro toronto convention centre"):
+        if a == name + " exhibition grounds":
+            a = name
+        if b == name + " exhibition grounds":
+            b = name
+        if a == b or (a == name and b.startswith(name + " ")) or (b == name and a.startswith(name + " ")):
+            return True
+    return False
+
+
+def _covers(primary, other, normalize):
+    a, b = primary["sourceId"], other["sourceId"]
+    if a == b:
+        return False
+    same_dates = (primary["start"], primary["end"]) == (other["start"], other["end"])
+    if a.startswith("lead-") and not b.startswith("lead-"):
+        if primary["allDay"] and (other["allDay"] or b == "toronto-festivals"):
+            # City feeds can publish each day of one multi-day show separately.
+            inside = (primary["localStartDay"] <= other["localStartDay"]
+                      and other["localEndDay"] <= primary["localEndDay"])
+            return inside and _same_venue(primary, other, normalize)
+        return same_dates and _same_venue(primary, other, normalize)
+    if a == "social-oakville" and b == "visit-oakville":
+        return same_dates and (not other["venue"] or _same_venue(primary, other, normalize))
+    if a == "social-dark-arts-market" and b == "ask-a-punk-toronto":
+        return same_dates and _same_venue(primary, other, normalize)
+    if a == "burlington-performing-arts" and b in {"discover-burlington", "burlington-downtown-bia"}:
+        return (primary["start"] == other["start"]
+                and (not other["end"] or same_dates)
+                and (other["venue"] == "Burlington Performing Arts Centre" or
+                     (not other["venue"] and same_dates)))
+    if a == "toronto-festivals" and b.startswith("togather-"):
+        links = {contact.get("url") for contact in primary.get("contacts", [])}
+        return (same_dates and other["url"] in links
+                and _venue(other, normalize) in _venue(primary, normalize) and bool(other["venue"]))
+    return False
+
+
+def _merge(primary, other):
+    # Null discovery means an original baseline listing, never newly discovered.
+    primary["discoveredAt"] = min((primary.get("discoveredAt"), other.get("discoveredAt")), key=lambda d: d or "")
+    if other.get("discoveryUrl") and not primary.get("discoveryUrl"):
+        primary.update(discoveryUrl=other["discoveryUrl"], discoveryPlatform=other["discoveryPlatform"])
+    for key in ("audiences", "interests"):
+        if other.get(key):
+            primary[key] = list(dict.fromkeys(primary.get(key, []) + other[key]))
+    if other.get("audienceKeywords"):
+        primary["audienceKeywords"] = " ".join(dict.fromkeys(
+            (primary.get("audienceKeywords", "") + " " + other["audienceKeywords"]).split()))
+    for key in ("winterHoliday", "seasonal", "accessibility"):
+        if other.get(key):
+            primary[key] = True
+    contacts = list(primary.get("contacts", []))
+    if other["sourceId"] == "toronto-festivals" and not other["allDay"]:
+        # Retain the city link to verify exact opening hours on each date.
+        schedule = {"role": "Daily hours", "url": other["url"], "name": "", "email": "", "phone": ""}
+        if schedule not in contacts:
+            contacts.append(schedule)
+    for contact in other.get("contacts", []):
+        if contact not in contacts:
+            contacts.append(contact)
+    if contacts:
+        primary["contacts"] = contacts[:8]
+
+
+def deduplicate(events, normalize):
+    """Prefer a single verified listing, keeping ambiguous places and showtimes."""
+    groups = defaultdict(list)
+    for event in events:
+        groups[_group(event, normalize)].append(event)
+    for group in groups.values():
+        if len({row["sourceId"] for row in group}) < 2:
+            yield from group
+            continue
+        # Do not fold several same-day performances into one all-day listing.
+        by_day = Counter((row["sourceId"], row["localStartDay"]) for row in group)
+        matches = {}
+        for row in group:
+            if by_day[row["sourceId"], row["localStartDay"]] > 1:
+                continue
+            candidates = [p for p in group if _covers(p, row, normalize)]
+            if len(candidates) == 1:
+                matches[row["id"]] = candidates[0]
+        keep = []
+        for row in group:
+            primary = matches.get(row["id"])
+            if primary and primary["id"] not in matches:
+                _merge(primary, row)
+            else:
+                keep.append(row)
+        yield from keep

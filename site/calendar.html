@@ -38,10 +38,17 @@
 
     <details class="calendar-filter-panel" id="calendar-filter-panel" hidden>
       <summary>
-        <span>Filters</span>
+        <span>Filters</span> <span class="calendar-filter-hint">Interests, dates and more</span>
         <span id="calendar-filter-count" class="calendar-filter-count" hidden></span>
       </summary>
       <form id="calendar-filter-form" aria-label="Filter calendar events">
+        <fieldset class="event-focus">
+          <legend class="sr-only">Event interests. Match any selection.</legend>
+          <div class="focus-heading">
+            <strong>Interests</strong><span>Match any selection</span>
+            <button type="button" aria-label="Clear interests" hidden>Clear</button>
+          </div>
+        </fieldset>
         <div class="calendar-filter-fields">
           <label>
             <span>Find an event</span>
@@ -77,15 +84,7 @@
           </label>
           <div id="calendar-type-field" class="calendar-filter-control opportunity-type-field" hidden>
             <span>Opportunity types</span>
-            <select id="calendar-opportunity-type" name="type" aria-label="Opportunity types" multiple disabled>
-              <option value="cultural-festivals">Cultural &amp; religious festivals</option>
-              <option value="pet-shows">Pet shows &amp; conventions</option>
-              <option value="drive-through">Drive-through experiences</option>
-              <option value="halloween">Halloween events</option>
-              <option value="tech-accessibility">Tech &amp; accessibility summits</option>
-              <option value="holiday-markets">Holiday markets</option>
-              <option value="public-expos">Expos &amp; conventions</option>
-            </select>
+            <select id="calendar-opportunity-type" name="type" aria-label="Opportunity types" multiple disabled></select>
           </div>
           <label>
             <span>Admission</span>
@@ -98,8 +97,9 @@
           </label>
         </div>
         <div class="calendar-filter-extras">
-          <label class="calendar-toggle"><input type="checkbox" id="calendar-accessibility" name="accessibility">Accessibility details</label>
+          <label class="calendar-toggle"><input type="checkbox" id="calendar-accessibility" name="accessibility">Access details listed</label>
           <label class="calendar-toggle"><input type="checkbox" id="calendar-seasonal" name="seasonal">Seasonal events</label>
+          <label class="calendar-toggle"><input type="checkbox" id="calendar-social" name="social">Social listings</label>
           <div class="calendar-lead">
             <label for="calendar-lead">Minimum planning time</label>
             <input type="number" id="calendar-lead" name="lead" value="0" min="0" max="365" step="1" inputmode="numeric">
@@ -162,7 +162,7 @@
   </dialog>
   <footer class="site-footer">
     <div class="shell">
-      <a class="text-button" href="https://rupayon-mission-control.rupayon123.chatgpt.site/report?project=local-gta-events&amp;source=web&amp;context=Calendar" rel="noreferrer">Report an issue</a>
+      <a class="text-button" href="mailto:local-gta-events@agentmail.to?subject=Local%20GTA%20Event%20Scraper%20issue%20-%20Calendar" rel="noreferrer">Report an issue</a>
     </div>
   </footer>
 </body>

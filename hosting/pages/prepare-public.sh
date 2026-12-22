@@ -17,3 +17,5 @@ mkdir -p "$public_dir/downloads"
     local-gta-events/SKILL.md \
     local-gta-events/scripts/search_events.py
 )
+
+python3 "$pages_dir/prepare-samples.py"

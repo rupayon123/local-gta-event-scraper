@@ -1,10 +1,12 @@
 # Local GTA Event Scraper
 
-The welcome page opens a separate explorer for upcoming GTA outreach, exhibit and partnership leads. Filter by region, opportunity type, date, admission, accessibility details, and season. Follow the organizer’s exhibitor, vendor, sponsorship, or event link to check fit and capacity. Open **Calendar** to browse upcoming events on scrollable month grids.
+The welcome page opens a separate explorer for upcoming GTA outreach, exhibit and partnership leads. Filter by region, date, admission, access details, minimum notice, and discovery channel. Interests cover audiences and themes, from first responders to winter holidays. Opportunity types describe ways to participate, such as sponsoring or exhibiting. Choices within either group match any selection, and the groups narrow one another. Follow the organizer’s exhibitor, vendor, sponsorship, or event link to check fit and capacity. Open **Calendar** to browse upcoming events on scrollable month grids.
 
 The collector checks [public calendars and organizer announcement feeds](config/sources.json) daily and looks for matching titles such as cultural festivals, seasonal markets and technology expos. Most feeds use a rolling 90-day window. Selected venue calendars look further ahead. [Dated organizer listings](config/opportunities.json) add longer-range opportunities with individually reviewed event links and participation details. An organizer link is a route to inquire or apply. Eligibility and open space vary. Curated listings age out after their dates, while scheduled scans continue discovering new listings from connected sources.
 
-Social discovery reads published Luma iCalendar subscriptions and selected public Bluesky organizer feeds. A Bluesky announcement becomes a listing only when its linked event page confirms a date and GTA location. Published listings retain the event link and, when available, the original public announcement link.
+Social discovery checks Luma calendars and selected public Bluesky organizer feeds. A Bluesky listing needs a dated, local event page. The [Togather](https://togather.foundation/) Toronto API, currently in staging, adds public CC0 listings linking to Meetup, Facebook, Eventbrite and event organizers. City of Toronto submissions can include organizer Instagram and Facebook profiles as contacts. The social filter requires a discovery platform. A profile alone does not qualify. The service does not monitor private posts, private groups or logged-in feeds.
+
+[Download the AI agent skill](https://local-gta-event-scraper.pages.dev/downloads/local-gta-events.zip) for read-only searches by audience, interest, participation option, source, region or planning time. Its command-line script needs Python 3.9 or newer.
 
 The calendar serves Toronto, Durham, York, Peel, and Halton. It retains upcoming listings during temporary source outages and reports the source’s last successful refresh. Price and accessibility filters depend on organizer information.
 
@@ -43,11 +45,15 @@ A successful run advances the snapshot timestamp and commits the refreshed data.
 
 The [public event directory](https://local-gta-event-scraper.pages.dev/) uses Direct Upload. The scheduled workflow publishes the generated site with the account-scoped Pages deployment token. Enable `PUBLISH_CLOUDFLARE_PAGES=true` and set the `CLOUDFLARE_ACCOUNT_ID` repository variable plus the `CLOUDFLARE_PAGES_TOKEN` encrypted secret when installing the project elsewhere. The Pages service binding routes `/api/subscriptions` to the private email Worker. [Cloudflare Pages CI documentation](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
 
-## Optional email alerts
+## Email alerts
 
-Email remains disabled until the Worker, D1, and a mail provider are configured. On the Alerts page, subscribers choose their filters and email frequency, then confirm a link sent to their address. They can choose daily, weekly on Mondays, or monthly on the first day of the month. Digests contain newly discovered matching events, including organizer links and published contacts where available. Lead time is counted from the Toronto calendar date when the digest runs. To change alerts, set the new filters, enter the same address, and confirm again. Readers can also unsubscribe from any digest.
+The hosted site sends from a verified project inbox through AgentMail. The owner address is used for account verification only. On the Alerts page, subscribers choose their filters and email frequency, then confirm a link sent to their address. They can choose daily, weekly on Mondays, or monthly on the first day of the month. Digests contain newly discovered matching events, including organizer links and published contacts where available. Lead time is counted from the Toronto calendar date when the digest runs. To change alerts, set the new filters, enter the same address, and confirm again. Readers can also unsubscribe from any digest.
 
-1. For a generic project identity without an owned domain, verify a dedicated project mailbox as an individual sender in Brevo and create a Brevo API key. The app uses **Local GTA Event Scraper** as the display name. Brevo can rewrite the From address to a provider-managed sending domain and may require transactional sending to be activated on new accounts. Its free plan includes 300 sends per day. For an owned, verified sending domain, Resend remains an option. This app limits itself to 65 active subscribers and 25 confirmations per UTC day. [Verify a Brevo sender](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email) · [Brevo sender rewriting](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders) · [Brevo free plan](https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans) · [Resend sender domains](https://resend.com/docs/dashboard/domains/introduction)
+The hosted site caps active subscriptions at 65. It reserves up to 25 confirmation attempts and 10 sample emails per UTC day. Previewing uses no quota. Send test email requires a confirmed address and allows one sample per address each clock hour. The browser supplies up to four public event IDs. The Worker validates the matches against the latest published data before sending.
+
+### Deploy your own copy
+
+1. Verify a project inbox on [AgentMail](https://docs.agentmail.to/knowledge-base/agent-sign-up-limits) and issue a send-only key scoped to it. The [free plan](https://docs.agentmail.to/knowledge-base/rate-limits) allows 100 messages per day. Temporary new-recipient limits apply. If you use a different sender, update the report links on the public pages too.
 2. Create a [Cloudflare D1 database](https://developers.cloudflare.com/d1/get-started/) named `local-gta-event-subscriptions`. Add the database ID to `wrangler.toml` and configure the production origin and sender details.
 
    ```toml
@@ -60,7 +66,7 @@ Email remains disabled until the Worker, D1, and a mail provider are configured.
    [vars]
    SITE_URL = "https://local-gta-event-scraper.pages.dev/"
    PUBLIC_SITE_URL = "https://local-gta-event-scraper.pages.dev/"
-   MAIL_PROVIDER = "brevo"
+   MAIL_PROVIDER = "agentmail"
    MAIL_FROM = "<verified generic project email address>"
    MAIL_CONTACT = "<public project contact details>"
    ```
@@ -72,10 +78,10 @@ Email remains disabled until the Worker, D1, and a mail provider are configured.
    ```sh
    npx --yes wrangler@4.177.0 d1 migrations apply local-gta-event-subscriptions --remote
    npx --yes wrangler@4.177.0 deploy
-   npx --yes wrangler@4.177.0 secret put BREVO_API_KEY
+   npx --yes wrangler@4.177.0 secret put AGENTMAIL_API_KEY
    openssl rand -hex 32 | npx --yes wrangler@4.177.0 secret put SUBSCRIPTION_SECRET
    ```
 
-   For Resend, use `MAIL_PROVIDER = "resend"`, set `MAIL_FROM` to the verified sender, and store `RESEND_API_KEY` instead.
+   For Brevo, use `MAIL_PROVIDER = "brevo"` with a verified sender and `BREVO_API_KEY`. For Resend, use `MAIL_PROVIDER = "resend"`, set `MAIL_FROM` to the verified sender, and store `RESEND_API_KEY` instead.
 
-5. Verify `GET /api/subscriptions` returns `{"enabled":true}` on the configured Worker. Use an inbox you control to confirm, receive a matching digest, and unsubscribe. The Worker schedules its digest at 14:43 UTC, after the event refresh.
+5. Verify `GET /api/subscriptions` returns `{"enabled":true}` on the configured Worker. Use an inbox you control to confirm, receive a matching digest, and unsubscribe. The Worker starts at 14:43 UTC. Three additional hourly invocations finish batches or retry incomplete sends, using the same delivery keys. Each invocation sends up to 24 AgentMail digests. Keep the public fetch compatibility flag enabled so the Worker can read the Pages snapshots. Subscriber details stay in D1 and never enter public event data.

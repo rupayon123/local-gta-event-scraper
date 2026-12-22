@@ -12,7 +12,9 @@ import unicodedata
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from event_dedup import deduplicate
 from event_sources import fetch_source
+from participation import label_actions
 
 TORONTO = ZoneInfo("America/Toronto")
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,10 +52,11 @@ NEGATION = re.compile(r"\b(?:no|not|without|never|isn't|aren't|unavailable|non-)
 OPPORTUNITY_RULES = (
     ("drive-through", "Drive-through event", r"drive[- ](?:thru|through).{0,40}(?:light|holiday|christmas)|(?:light|holiday|christmas).{0,40}drive[- ](?:thru|through)"),
     ("pet-shows", "Pet or animal show", r"(?:pet|cat|dog|reptile|aquatic|animal) (?:shows?|expos?|conventions?|festivals?)"),
-    ("holiday-markets", "Seasonal market", r"(?:holiday|christmas|winter|spring|fall|autumn|seasonal) (?:night |pop[- ]up )?(?:markets?|fairs?)|home for the holidays|santa claus parade"),
+    ("holiday-markets", "Seasonal market", r"(?:holiday|christmas|winter|spring|fall|autumn|seasonal) (?:night |bookish |artisan |craft |pop[- ]up )?(?:markets?|fairs?)|home for the holidays|santa claus parade"),
     ("halloween", "Halloween event", r"halloween (?:festival|parade|market|haunt|walk|night|event)|trunk[- ]or[- ]treat|pumpkin (?:festival|parade)|haunted (?:trail|walk|houses?)"),
     ("tech-accessibility", "Technology or accessibility event", r"(?:technology|tech|accessibility|disability|assistive tech|adaptive|innovation|mobility|ai) (?:summits?|expos?|conferences?|conventions?|trade shows?|fairs?|forums?)|(?:summit|expo|conference) (?:on |for )?(?:accessibility|disability|assistive tech)"),
     ("cultural-festivals", "Cultural festival", r"durga puja|diwali (?:mela|festival|celebration)|(?:lunar new year|ramadan|eid|holi|vaisakhi|navratri|caribana|cultural|heritage|multicultural|south asian) (?:festival|fair|mela|parade|celebration|expo)|(?:greek|italian|filipino|indigenous|ukrainian|polish|caribbean|arab) (?:street )?festival"),
+    ("community-events", "Community event", r"alumni gala|career fair|employer showcase|university job fair|holiday lights by the lake|winter lights$|winter (?:music|craft beer|roots music) festival|tea festival|science fair|fire (?:&|and) ice festival|chinese new year gala"),
     ("public-expos", "Public show or convention", r"(?:trade|home|garden|sportsmen|outdoor|motorcycle|auto|car|boat|craft|outdoor adventure|travel) (?:and [a-z]+ )?(?:show|expo|convention|fair)|street festival|community fair|(?<!job )expo\b|comic con|fan expo"),
 )
 OPPORTUNITY_TYPES = {kind for kind, _, _ in OPPORTUNITY_RULES}
@@ -65,6 +68,96 @@ AUDIENCE_KEYWORDS = {
     "teachers": "educators teaching education",
     "post-secondary students": "postsecondary post secondary college university",
 }
+
+# Match a named audience, not a venue (e.g. "Durham College") or an incidental
+# speaker. Curated listings and specialist calendars can supply explicit labels.
+AUDIENCE_TERMS = {
+    "first responders": r"(?:first|emergency) responders?|paramedics?|fire ?fighters?|police officers?|emergency services",
+    "doctors": r"physicians?|doctors?|surgeons?|family practitioners?",
+    "nurses": r"nurses?|nurse practitioners?|nursing(?! (?:mothers?|students?))",
+    "teachers": r"teachers?|educators?",
+    "post-secondary students": r"(?:post ?secondary|college|university|undergraduate|graduate|nursing|medical) students?",
+}
+AUDIENCE_PATTERNS = {
+    label: re.compile(
+        rf"\b(?:for (?:all )?(?:{terms})|(?:{terms}) (?:s )?(?:annual )?"
+        r"(?:conference|summit|symposium|expo|convention|networking|forum|training|"
+        r"workshop|appreciation|career fair|career expo|job fair|orientation|open house))\b"
+    )
+    for label, terms in AUDIENCE_TERMS.items()
+}
+WINTER_HOLIDAY = re.compile(
+    r"\b(?:christmas|xmas|hanukkah|chanukah|kwanzaa|yuletide|boxing day|"
+    r"new years?|nye|winter ?fest(?:ival)?|winterlit|winter (?:break|carnival|village|"
+    r"wonderland|wonders|wonderlearn festival|solstice|lights|light show|holidays?|(?:\w+ )?market)|"
+    r"fire (?:and )?ice festival|"
+    r"santa claus|holiday (?:markets?|fairs?|lights?)|tree lighting)\b"
+)
+WINTER_DATED = re.compile(
+    r"\b(?:holidays?(?! inn\b)|santa|festive|(?:festival|fantasy|cavalcade) of lights|"
+    r"(?:walk|drive) (?:through|thru) light(?:s| show))\b"
+)
+INTERESTS = (
+    "halloween", "religion", "technology", "accessibility", "pets", "culture", "light-shows",
+    "markets", "conventions", "seasonal",
+)
+FAITH_FESTIVAL = re.compile(
+    r"\b(?:durga ?puj[ao]|durgotsav|(?:saraswati|kali|lakshmi|ganesh|durga maa) (?:puj[ao]|pooja)|"
+    r"diwali|deepavali|holi|navra?tri|janmashtami|maha shivratri|vaisakhi|baisakhi|gurpurab|"
+    r"nagar kirtan|vesak|ramadan|ramzan|iftar|eid(?:ul)?|chand raat|hanukkah|chanukah|"
+    r"passover|purim|rosh hashanah|yom kippur|sukkot|good friday|easter|holy week|"
+    r"christmas (?:eve )?(?:carols|mass|service|worship)|nativity)\b"
+)
+FAITH_GATHERING = re.compile(
+    r"\b(?:inter ?faith|multi ?faith|religio(?:n|us)|faith based|faith (?:festival|gathering|conference)|"
+    r"worship|prayer(?:s)?|bible study|torah|quran|shabbat|puj[ao]|pooja|kirtan|aarti|"
+    r"temple festival|church (?:service|picnic|fair|festival)|mosque open house|"
+    r"(?:christian|catholic|muslim|islamic|jewish|hindu|sikh|buddhist|jain|bahai) "
+    r"(?:(?:community|spirit|youth|cultural) )?(?:convention|conference|gathering|festival|"
+    r"celebration|service|mass|expo|summit|retreat|gala|mela|fair))\b"
+)
+SHOWCASE = re.compile(
+    r"\b(?:conferences?|summits?|showcases?|conventions?|expos?|exhibitions?|forums?|trade shows?|"
+    r"symposi(?:um|a)|hackathons?|demo day|festivals?|fairs?|networking|events?|week)\b"
+)
+TECH_TOPIC = re.compile(
+    r"\b(?:tech|technology|technologies|assistive tech|innovation|ai|artificial intelligence|"
+    r"machine learning|data science|software|robotics|cyber ?security|digital health|"
+    r"virtual reality|fintech|open banking|signal processing|computing|stem|hackathons?)\b"
+)
+ACCESS_TOPIC = re.compile(
+    r"\b(?:accessibility(?! (?:details|information|requests|accommodations))|disabilit(?:y|ies)|"
+    r"disabled|assistive (?:tech|technology|technologies|devices)|"
+    r"accessible (?:design|technology|living|program|transit|housing|transportation|workplaces?)|"
+    r"adaptive (?:sports?|equipment|concert|technology)|para ?sports?|paralympic|"
+    r"neurodiver(?:sity|gent)|autism|autistic|deaf|hard of hearing|low vision|"
+    r"visual impairments?|blindness|guide dogs?|dog guides?|wheelchair (?:sports?|basketball))\b"
+)
+TOPIC_PATTERNS = {
+    "halloween": r"halloween|tr(?:ick|unk) or treat|pumpkin ?fest(?:ival)?|pumpkin parade|haunted (?:trail|walk|forest|house)",
+    "pets": r"(?:pets?|dogs?|cats?|reptiles?|animals?) (?:adoption|shows?|expo|festival|convention|fair|training|rescue|assisted)|"
+            r"therapy dogs?|dog guides?|guide dogs?|pawsitively pets|pet care|pet friendly (?:market|festival)|veterinary conference",
+    "culture": r"cultures?|cultural|multicultural|heritage month|black history month|(?:lunar|chinese) new year|"
+               r"kwanzaa|pow ?wow|caribana|(?:latin|caribbean|south asian|indigenous|italian|greek|filipino) festival",
+    "light-shows": r"lights? (?:shows?|festivals?|displays?|trails?|experience)|(?:fantasy|festival|cavalcade) of lights|"
+                   r"(?:holiday|winter|christmas) lights|winterlit|tree lighting|(?:drive|walk) (?:through|thru) lights?",
+    "markets": r"(?<!job )(?<!housing )(?<!stock )(?<!labour )(?<!financial )markets?(?! (?:research|trends|analysis))|"
+               r"bazaars?|craft fairs?|vendor fairs?",
+    "conventions": r"conventions?(?! cent(?:re|er))|expos?|trade shows?|comic ?con|comicon|auto ?show|"
+                   r"(?:home|boat|sportsmen s|motorcycle|powersport) (?:super)?show|conference and exhibition",
+    "seasonal": r"(?:fall|autumn|spring|summer) (?:market|fair|festival)|family day|march break",
+}
+TOPIC_PATTERNS = {label: re.compile(rf"\b(?:{pattern})\b") for label, pattern in TOPIC_PATTERNS.items()}
+
+
+def winter_holiday(title, month):
+    if 4 <= month <= 9:
+        return False
+    if re.search(r"\b(?:closed|closures?|reduced hours|tree drop off)\b", title):
+        return False
+    if re.fullmatch(r"(?:christmas|new year(?: s|s)?|boxing) (?:day|eve)", title):
+        return False  # Holiday placeholders on municipal calendars.
+    return bool(WINTER_HOLIDAY.search(title) or (month in (11, 12, 1, 2) and WINTER_DATED.search(title)))
 
 
 def clean(value, limit=500):
@@ -171,10 +264,22 @@ def event_opportunity(raw, source, title, category, link):
     at_library = re.search(r"\blibrar(?:y|ies)\b", source.get("name", ""), re.I)
     public_show = re.search(r"\b(?:fair|market|festival|parade|expo|convention)\b", title, re.I)
     restricted = re.search(r"\(for (?:newcomer|registered|school|library|[a-z]+ seniors?)|\bprivate event\b", title, re.I)
+    if at_library and re.search(r"\bscience fair(?: how to| prep| workshop| registration)?\b", title, re.I):
+        return None
     if restricted or (is_program and (category == "family" or at_library)) or (at_library and not public_show):
         return None
+    name = normalized(title)
+    suggested = source.get("opportunityType")
+    if not suggested and (re.search(r"\b(?:startup pitch events?|\w+hacks build your startup)\b", name)
+                          or (source.get("id") == "luma-dsi" and "talent showcase" in name)):
+        suggested = "tech-accessibility"
+    if not suggested and SHOWCASE.search(name):
+        if TECH_TOPIC.search(name) or ACCESS_TOPIC.search(name):
+            suggested = "tech-accessibility"
+        elif FAITH_FESTIVAL.search(name) or FAITH_GATHERING.search(name):
+            suggested = "cultural-festivals"
     for kind, label, pattern in OPPORTUNITY_RULES:
-        if source.get("opportunityType") == kind or re.search(rf"\b(?:{pattern})\b", title, re.I):
+        if suggested == kind or re.search(rf"\b(?:{pattern})\b", title, re.I):
             return {
                 "type": kind, "status": "review", "label": label,
                 "detail": "Review the organizer’s event page for participation options.",
@@ -192,10 +297,54 @@ def set_audiences(event, labels):
         event["audienceKeywords"] = " ".join(f"{label} {AUDIENCE_KEYWORDS[label]}" for label in audiences)
 
 
+def set_interests(event, labels):
+    event["interests"] = [label for label in INTERESTS if label in labels]
+    if "seasonal" in event["interests"]:
+        event["seasonal"] = True
+
+
+def label_focus(event, declared):
+    title = normalized(event["title"])
+    labels = declared.get("audiences")
+    inferred = [label for label, pattern in AUDIENCE_PATTERNS.items() if pattern.search(title)]
+    set_audiences(event, (labels if isinstance(labels, list) else []) + inferred)
+    if declared.get("winterHoliday") is True or winter_holiday(title, int(event["localStartDay"][5:7])):
+        event.update(winterHoliday=True, seasonal=True)
+    # Use event topics, never the venue name or an accessibility accommodation.
+    # Composite opportunity types cannot tell us which of their topics applies.
+    interests = {label for label, pattern in TOPIC_PATTERNS.items() if pattern.search(title)}
+    explicit = declared.get("interests")
+    if isinstance(explicit, list):
+        interests.update(label for label in INTERESTS if label in explicit)
+    kind = (event.get("opportunity") or {}).get("type")
+    if kind == "halloween":
+        interests.add("halloween")
+    if kind == "pet-shows":
+        interests.add("pets")
+    if kind == "cultural-festivals":
+        interests.add("culture")
+    if FAITH_FESTIVAL.search(title):
+        interests.update(("religion", "culture", "seasonal"))
+    if FAITH_GATHERING.search(title):
+        interests.add("religion")
+    if ACCESS_TOPIC.search(title):
+        interests.add("accessibility")
+    if (event.get("sourceId") == "techto" or "assistive tech" in title
+            or re.search(r"\b(?:startup pitch events?|\w+hacks build your startup)\b", title)
+            or (TECH_TOPIC.search(title) and (SHOWCASE.search(title) or kind == "tech-accessibility"))):
+        interests.add("technology")
+    if ("halloween" in interests or event.get("seasonal") or event.get("category") == "seasonal"
+            or kind == "holiday-markets"):
+        interests.add("seasonal")
+    set_interests(event, interests)
+
+
 def event_record(raw, source, start_day, end_day):
     title = clean(raw.get("title"), 240)
     link = website(raw.get("url")) or website(source.get("pageUrl") or source.get("site") or source["url"])
     if not title or not link:
+        return None
+    if source.get("discoveryPlatform") == "Luma" and re.search(r"\binterest list$", title, re.I):
         return None
     try:
         begins, date_only = parse_time(raw.get("start"))
@@ -264,9 +413,10 @@ def event_record(raw, source, start_day, end_day):
     if contacts:
         result["contacts"] = contacts
     declared = raw if source.get("kind") == "curated" else source
-    set_audiences(result, declared.get("audiences"))
+    label_focus(result, declared)
+    label_actions(result, curated=source.get("kind") == "curated" and bool(raw.get("opportunity")))
     platform = clean(raw.get("discoveryPlatform") or source.get("discoveryPlatform"), 30)
-    if platform in {"Bluesky", "Luma", "Mastodon", "Meetup"}:
+    if platform in {"Bluesky", "Luma", "Mastodon", "Meetup", "Facebook", "Eventbrite"}:
         result["discoveryPlatform"] = platform
         result["discoveryUrl"] = website(raw.get("discoveryUrl")) or link
     return result
@@ -303,7 +453,8 @@ def write_digest_snapshots(path, events, now):
     timestamp = now.isoformat(timespec="seconds")
     fields = ("id", "title", "start", "end", "allDay", "localStartDay", "localEndDay", "region",
               "municipality", "venue", "url", "source", "sourceUrl", "category", "price", "description",
-              "accessibility", "seasonal", "audiences", "audienceKeywords", "opportunity", "contacts",
+              "accessibility", "seasonal", "winterHoliday", "interests", "audiences", "audienceKeywords",
+              "opportunity", "contacts",
               "discoveryPlatform", "discoveryUrl", "discoveredAt")
     candidates = [
         {key: event[key] for key in fields if key in event}
@@ -354,6 +505,9 @@ def refresh(registry, output, digest_output, now, window_days):
                     and event["localEndDay"] >= today.isoformat()
                     and event["localStartDay"] < (today + timedelta(days=source.get("windowDays", window_days))).isoformat()
                 ]
+                for row in rows:
+                    label_focus(row, row)
+                    label_actions(row, curated=source.get("kind") == "curated")
                 details.update(status="stale" if "lastSuccessAt" in old else "unavailable")
                 if "lastSuccessAt" in old:
                     details["lastSuccessAt"] = old["lastSuccessAt"]
@@ -374,12 +528,16 @@ def refresh(registry, output, digest_output, now, window_days):
                         winner, event = event, winner
                     if event.get("audiences"):
                         set_audiences(winner, winner.get("audiences", []) + event["audiences"])
+                    if event.get("winterHoliday"):
+                        winner.update(winterHoliday=True, seasonal=True)
+                    set_interests(winner, winner.get("interests", []) + event.get("interests", []))
                     if event.get("discoveryUrl") and not winner.get("discoveryUrl"):
                         winner.update(discoveryUrl=event["discoveryUrl"], discoveryPlatform=event["discoveryPlatform"])
                     chosen[key] = winner
     if not any(source["status"] == "ok" and not source["id"].startswith("lead-") for source in status):
         raise RuntimeError("Every source failed. The last public snapshot is retained.")
-    events = sorted(chosen.values(), key=lambda event: (event["start"], event["region"], event["title"].casefold()))
+    unique = deduplicate(chosen.values(), normalized)
+    events = sorted(unique, key=lambda event: (event["start"], event["region"], event["title"].casefold()))
     event_counts = {region: sum(event["region"] == region for event in events) for region in REGIONS}
     envelope = {
         "generatedAt": timestamp, "updatedAt": timestamp, "events": events, "sources": status,

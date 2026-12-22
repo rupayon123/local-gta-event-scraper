@@ -1,6 +1,7 @@
 name = "local-gta-event-scraper"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
+compatibility_flags = ["global_fetch_strictly_public"]
 workers_dev = false
 preview_urls = false
 
@@ -10,8 +11,7 @@ binding = "ASSETS"
 run_worker_first = ["/api/*", "/subscriptions/*"]
 
 [triggers]
-crons = ["43 14 * * *"]
+crons = ["43 14,15,16,17 * * *"]
 
-# To enable email, add a D1 binding named SUBSCRIPTIONS, set MAIL_FROM,
-# MAIL_CONTACT and SITE_URL, and provision RESEND_API_KEY and
-# SUBSCRIPTION_SECRET as Worker secrets. See README.md.
+# AgentMail deliveries resume in batches of up to 24 per invocation.
+# Configure the D1 binding, sender and secrets as described in README.md.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
+import {FOCUS_LABELS} from '../site/event-focus.js';
 import {handleSubscriptionRequest, normalizeFilters, sendDailyDigests} from '../worker/subscriptions.js';
 
 const origin = 'https://gta-events.example.net';
@@ -81,6 +82,13 @@ function signup(env, filters = {}) {
   }), env);
 }
 
+function requestSample(env, input = {}, ip = '192.0.2.1', caller = origin) {
+  return handleSubscriptionRequest(new Request(`${endpoint}/test`, {
+    method: 'POST', headers: {'Content-Type': 'application/json', Origin: caller, 'CF-Connecting-IP': ip},
+    body: JSON.stringify({email: inbox, filters: {}, eventIds: [], ...input}),
+  }), env);
+}
+
 function buttonPost(url, token, env) {
   return handleSubscriptionRequest(new Request(url, {
     method: 'POST',
@@ -141,6 +149,212 @@ test('availability, confirmation, scanner-safe GET, sign-up cooldown and one-cli
   const removed = await handleSubscriptionRequest(new Request(unsubscribe, {method: 'POST', body: mailForm}), env);
   assert.equal(removed.status, 204);
   assert.equal(sqlite.prepare('SELECT count(*) AS count FROM subscriptions').get().count, 0);
+});
+
+test('focus selections survive confirmation, match any selected group within other filters and reopen in Explore', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  t.mock.method(Date, 'now', () => now);
+  const focus = ['first-responders', 'students', 'teachers', 'winter-holidays'];
+  const response = await signup(env, {
+    focus: [...focus, 'teachers'], regions: ['York'], opportunityTypes: ['public-expos'],
+  });
+  assert.equal(response.status, 202);
+  for (const key of focus) assert.ok(mail[0].data.text.includes(FOCUS_LABELS.get(key)));
+  const token = mail[0].data.text.match(/confirm\?token=([a-f0-9]+)/)[1];
+  assert.equal((await buttonPost(`${endpoint}/confirm`, token, env)).status, 200);
+  const row = sqlite.prepare('SELECT filters_json FROM subscriptions').get();
+  assert.deepEqual(JSON.parse(row.filters_json).focus, focus);
+  sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?').run(now - 10000);
+
+  const base = {
+    region: 'York', start: '2026-12-24', allDay: true, url: 'https://event.example.net',
+    opportunity: {type: 'public-expos', status: 'review'}, discoveredAt: new Date(now - 5000).toISOString(),
+  };
+  const events = [
+    {title: 'Teaching expo', audiences: ['teachers']},
+    {title: 'Campus fair', audiences: ['post-secondary students']},
+    {title: 'Rescue expo', audiences: ['first responders']},
+    {title: 'Light show', winterHoliday: true},
+    {title: 'Winter semester', seasonal: true},
+    {title: 'Healthcare expo', audiences: ['doctors', 'nurses']},
+    {title: 'Toronto teaching expo', audiences: ['teachers'], region: 'Toronto'},
+    {title: 'Holiday market', winterHoliday: true, opportunity: {type: 'holiday-markets', status: 'review'}},
+  ].map((event) => ({...base, ...event, id: event.title}));
+  await sendDailyDigests(env, {updatedAt: new Date(now).toISOString(), events});
+  const text = mail[1].data[0].text;
+  assert.match(text, /4 new events match/);
+  for (const key of focus) assert.ok(text.includes(FOCUS_LABELS.get(key)));
+  for (const [i, event] of events.entries()) assert.equal(text.includes(event.title), i < 4, event.title);
+  const browse = new URL(text.match(/https:\/\/[^\n]+\/explore\.html\?[^\n]+/)[0]);
+  assert.deepEqual(browse.searchParams.getAll('focus'), focus);
+  assert.equal(browse.searchParams.get('type'), 'public-expos');
+  assert.equal(browse.searchParams.get('region'), 'York');
+});
+
+test('calendar alerts target doctors and nurses separately without requiring opportunity listings', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  t.mock.method(Date, 'now', () => now);
+  const insert = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  const events = ['doctors', 'nurses'].map((key) => {
+    const filters = normalizeFilters({mode: 'calendar', focus: [key]});
+    insert.run(crypto.randomUUID(), `${key}@example.net`, JSON.stringify(filters), now - 10000);
+    return {id: key, title: `Conference for ${key}`, audiences: [key], url: 'https://event.example.net',
+      start: '2026-12-24', allDay: true, discoveredAt: new Date(now - 5000).toISOString()};
+  });
+  const snapshot = {updatedAt: new Date(now).toISOString(), events};
+  assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'sent', sent: 2});
+  for (const message of mail[0].data) {
+    const key = message.to[0].split('@')[0];
+    assert.match(message.text, /1 new event matches/);
+    assert.ok(message.text.includes(`Conference for ${key}`));
+    assert.ok(message.text.includes(`?mode=calendar&focus=${key}`));
+  }
+});
+
+test('AgentMail tests only send revalidated published events and leave the actual subscription untouched', async (t) => {
+  const {env, sqlite} = environment(t);
+  t.mock.method(Date, 'now', () => now);
+  Object.assign(env, {
+    MAIL_PROVIDER: 'agentmail', MAIL_FROM: 'events@agentmail.to', AGENTMAIL_API_KEY: 'mock',
+    PUBLIC_SITE_URL: 'https://public.example.net/gta/',
+  });
+  const insert = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  insert.run(crypto.randomUUID(), inbox, JSON.stringify(normalizeFilters({cadence: 'monthly'})), now - 100);
+  const original = sqlite.prepare('SELECT * FROM subscriptions').get();
+  const events = [
+    {id: 'aa' + '1'.repeat(22), title: 'Campus gathering', audiences: ['post-secondary students']},
+    {id: 'aa' + '2'.repeat(22), title: 'Faculty gathering', audiences: ['teachers'], discoveredAt: '2026-10-01'},
+    {id: 'bb' + '1'.repeat(22), title: 'Lights gathering', winterHoliday: true},
+    {id: 'bb' + '2'.repeat(22), title: 'Unrequested gathering', winterHoliday: true},
+  ].map((event) => ({
+    ...event, start: '2026-12-28', allDay: true, region: 'York', url: 'https://events.example.net/fair',
+    opportunity: {type: 'public-expos', status: 'review'}, contacts: [{email: 'contact@example.net'}],
+  }));
+  const fetched = [];
+  const delivered = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (init.method === 'POST') {
+      delivered.push({url, body: JSON.parse(init.body), key: init.headers['Idempotency-Key']});
+      return Response.json({message_id: 'test-1'});
+    }
+    fetched.push(url.href);
+    const prefix = url.pathname.split('/').at(-1).slice(0, 2);
+    return Response.json({updatedAt: new Date(now), events: events.filter((event) => event.id.startsWith(prefix))});
+  });
+  const input = {
+    email: inbox.toUpperCase(), eventIds: [events[2].id, events[1].id, events[0].id],
+    filters: {regions: ['York'], minLeadDays: 2, focus: ['students', 'teachers', 'winter-holidays'], query: 'gath'},
+    text: 'Untrusted input', subject: 'Untrusted input', events: [{title: 'Untrusted input'}],
+  };
+  const result = await requestSample(env, input, '192.0.2.1', 'https://public.example.net');
+  assert.equal(result.status, 202);
+  assert.equal(result.headers.get('Access-Control-Allow-Origin'), 'https://public.example.net');
+  assert.deepEqual(fetched.sort(), ['aa', 'bb'].map((id) => `${env.PUBLIC_SITE_URL}data/by-id/${id}.json`));
+  assert.equal(delivered.length, 1);
+  const [{body, key, url}] = delivered;
+  assert.equal(url, 'https://api.agentmail.to/v0/inboxes/events%40agentmail.to/messages/send');
+  assert.match(key, /^test-[a-f0-9-]+$/);
+  assert.deepEqual(body.to, [inbox]);
+  assert.match(body.subject, /Test email/);
+  assert.match(body.text, /Lights gathering[\s\S]+Faculty gathering[\s\S]+Campus gathering/);
+  assert.match(body.text, /contact@example.net/);
+  assert.doesNotMatch(JSON.stringify(body), /Untrusted input|Unrequested gathering/);
+  const unsubscribe = body.text.match(/https:\/\/[^\n]+\/unsubscribe\?token=[^\n]+/)[0];
+  const unsubscribePage = await handleSubscriptionRequest(new Request(unsubscribe), env);
+  assert.match(await unsubscribePage.text(), /Unsubscribe from event alerts/);
+  assert.deepEqual(sqlite.prepare('SELECT * FROM subscriptions').get(), original);
+  for (const table of ['pending_subscriptions', 'digest_batches', 'digest_event_receipts']) {
+    assert.equal(sqlite.prepare(`SELECT count(*) AS count FROM ${table}`).get().count, 0);
+  }
+});
+
+test('test emails reject cross-site requests, malformed IDs, partial matches, stale shards and insufficient lead time', async (t) => {
+  const {env, sqlite} = environment(t);
+  t.mock.method(Date, 'now', () => now);
+  sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)').run(crypto.randomUUID(), inbox, '{}', now - 100);
+  const event = {
+    id: 'a'.repeat(24), title: 'Campus gathering', start: '2026-12-23', allDay: true,
+    url: 'https://events.example.net/fair', audiences: ['teachers'],
+  };
+  const calls = [];
+  let updatedAt = new Date(now);
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    calls.push(String(url));
+    return Response.json({updatedAt, events: [event]});
+  });
+  const route = `${endpoint}/test`;
+  assert.equal((await handleSubscriptionRequest(new Request(route), env)).status, 405);
+  assert.equal((await requestSample(env, {}, '192.0.2.1', 'https://other.example.net')).status, 403);
+  for (const eventIds of [null, event.id, ['../events'], [event.id, event.id], [123],
+    ['1', '2', '3', '4', '5'].map((id) => id.repeat(24))]) {
+    assert.equal((await requestSample(env, {eventIds})).status, 400);
+  }
+  assert.equal(calls.length, 0);
+  const filters = {mode: 'calendar'};
+  const eventIds = [event.id];
+  assert.equal((await requestSample(env, {eventIds, filters: {...filters, focus: ['nurses']}})).status, 409);
+  assert.equal((await requestSample(env, {eventIds, filters: {...filters, minLeadDays: 3}})).status, 409);
+  assert.equal((await requestSample(env, {eventIds: [event.id, 'aa' + '1'.repeat(22)], filters})).status, 409);
+  updatedAt = new Date(now - 48 * 3600000);
+  assert.equal((await requestSample(env, {eventIds, filters})).status, 503);
+  assert.deepEqual(calls, Array(4).fill(`${origin}/data/by-id/aa.json`));
+});
+
+test('empty Brevo samples only go to confirmed addresses, with identical responses at each test quota', async (t) => {
+  const {env, sqlite} = environment(t);
+  Object.assign(env, {MAIL_PROVIDER: 'brevo', BREVO_API_KEY: 'mock'});
+  const clock = t.mock.method(Date, 'now', () => now);
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    sent.push({url, body: JSON.parse(init.body)});
+    return Response.json({messageId: 'test-2'}, {status: 201});
+  });
+  const addresses = Array.from({length: 12}, (_, i) => `confirmed-${i}@example.net`);
+  const insert = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  for (const email of addresses) insert.run(crypto.randomUUID(), email, '{}', now - 100);
+  const unknown = await requestSample(env, {email: 'unknown@example.net'}, '192.0.2.30');
+  assert.equal(unknown.status, 202);
+  const generic = await unknown.json();
+  assert.equal(generic.ok, true);
+  assert.equal(sent.length, 0);
+  const check = async (index, ip) => {
+    const result = await requestSample(env, {
+      email: addresses[index], filters: {query: 'Untrusted input', categories: ['Untrusted input']},
+    }, ip);
+    assert.equal(result.status, 202);
+    assert.deepEqual(await result.json(), generic);
+  };
+  for (let i = 0; i < 5; i++) await check(i, '192.0.2.1');
+  assert.equal(sent.length, 4);
+  assert.equal(sent[0].url, 'https://api.brevo.com/v3/smtp/email');
+  assert.deepEqual(sent[0].body.to, [{email: addresses[0]}]);
+  assert.match(sent[0].body.textContent, /No matching events/);
+  assert.ok(sent[0].body.textContent.includes(origin + '/explore.html'));
+  assert.match(sent[0].body.textContent, /\/unsubscribe\?token=/);
+  assert.doesNotMatch(JSON.stringify(sent[0]), /Untrusted input/);
+  await check(0, '192.0.2.2');
+  assert.equal(sent.length, 4);
+  clock.mock.mockImplementation(() => now + 3600000);
+  await check(0, '192.0.2.2');
+  assert.equal(sent.length, 5);
+  for (let i = 4; i < addresses.length; i++) await check(i, `192.0.2.${i}`);
+  assert.equal(sent.length, 10);
+  clock.mock.mockImplementation(() => now + 86400000);
+  await check(11, '192.0.2.11');
+  assert.equal(sent.length, 11);
+  const buckets = sqlite.prepare('SELECT bucket FROM subscription_rate_limits').all();
+  assert.doesNotMatch(JSON.stringify(buckets), /@example.net|192\.0\.2\./);
+});
+
+test('unavailable test delivery never reports provider rejection as success', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t, [503]);
+  sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)').run(crypto.randomUUID(), inbox, '{}', now - 100);
+  assert.equal((await requestSample({...env, MAIL_FROM: ''})).status, 503);
+  assert.equal((await requestSample(env)).status, 503);
+  assert.equal(mail.length, 1);
 });
 
 test('frequency and date windows follow Toronto calendar days and retain older matching discoveries', async (t) => {
@@ -317,6 +531,8 @@ test('invalid or cross-origin signup requests do not send email', async (t) => {
   const {env} = environment(t);
   const mail = mockResend(t);
   assert.equal((await signup(env, {regions: ['Mississauga']})).status, 400);
+  assert.equal((await signup(env, {focus: 'teachers'})).status, 400);
+  assert.equal((await signup(env, {focus: ['students', 'other']})).status, 400);
   assert.equal((await signup(env, {opportunityType: 'unrecognized'})).status, 400);
   assert.equal((await signup(env, {opportunityTypes: ['holiday-markets', 'unrecognized']})).status, 400);
   assert.equal((await signup(env, {minLeadDays: -1})).status, 400);
@@ -464,4 +680,40 @@ test('Brevo uses the generic sender and delivers an event brief with Toronto lea
   assert.doesNotMatch(digest.textContent, /Event starting too soon/);
   assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'already_sent', sent: 0});
   assert.equal(sent.length, 3);
+});
+
+test('participation choices narrow a topic and social filter across alerts independently of format', async (t) => {
+  const {env, sqlite} = environment(t);
+  t.mock.method(Date, 'now', () => now);
+  const mail = mockResend(t);
+  assert.throws(() => normalizeFilters({social: 'yes'}));
+  const filters = {opportunityTypes: ['sponsor', 'exhibit'], social: true, focus: ['accessibility']};
+  assert.equal((await signup(env, filters)).status, 202);
+  const message = mail[0].data.text;
+  assert.match(message, /Exhibit or book a booth, Sponsor an event/);
+  assert.match(message, /Social listings/);
+  const token = message.match(/confirm\?token=([a-f0-9]+)/)[1];
+  assert.equal((await buttonPost(`${endpoint}/confirm`, token, env)).status, 200);
+  sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?').run(now - 10000);
+  const base = {
+    start: '2027-02-12', allDay: true, url: 'https://event.example.net',
+    region: 'Toronto', discoveryPlatform: 'Luma', interests: ['accessibility'],
+    opportunity: {status: 'review', type: 'public-expos', actions: ['sponsor', 'partner']},
+    discoveredAt: new Date(now - 1000).toISOString(),
+  };
+  const events = [
+    {title: 'Inclusive expo'},
+    {title: 'Adaptive showcase', opportunity: {...base.opportunity, type: 'community-events', actions: ['exhibit']}},
+    {title: 'Inquire only', opportunity: {...base.opportunity, actions: ['inquire']}},
+    {title: 'Local newsletter', discoveryPlatform: null},
+    {title: 'Venue details', interests: [], accessibility: true},
+  ].map((item) => ({...base, ...item, id: item.title}));
+  await sendDailyDigests(env, {updatedAt: new Date(now).toISOString(), events});
+  const digest = mail[1].data[0].text;
+  assert.match(digest, /2 new events match/);
+  for (const [index, item] of events.entries()) assert.equal(digest.includes(item.title), index < 2);
+  const params = new URL(digest.match(/https:\/\/[^\n]+\/explore\.html\?[^\n]+/)[0]).searchParams;
+  assert.deepEqual(params.getAll('type'), ['exhibit', 'sponsor']);
+  assert.equal(params.get('social'), '1');
+  assert.equal(params.get('focus'), 'accessibility');
 });

@@ -1,3 +1,6 @@
+import {sendAgentMail, sendAgentMailDigest} from './agentmail.js';
+import {FOCUS_LABELS, matchesFocus, eventFocusLabels, extraKeywords, matchesOpportunity, ACTIONS, EVENT_FORMATS} from '../site/event-focus.js';
+
 const BRAND = 'Local GTA Event Scraper';
 const ROOT = '/api/subscriptions';
 const HOUR = 3600000;
@@ -5,6 +8,7 @@ const DAY = 24 * HOUR;
 const BREVO_RETRY_WINDOW = 29 * 60000;
 const MAX_SUBSCRIBERS = 65;
 const MAX_CONFIRMATIONS = 25;
+const MAX_TEST_EMAILS = 10;
 const MAX_EVENT_LINES = 8;
 // The delivery holds up to 65 entries in one D1 row (2,000,000-byte limit).
 const MAX_DIGEST_ENTRY_BYTES = 24_000;
@@ -27,15 +31,7 @@ const CADENCES = new Map([
 // Keep receipts slightly longer than the longest discovery snapshot.
 const DIGEST_RECEIPT_RETENTION = (CADENCES.get('monthly').lookbackDays + 2) * DAY;
 const MODES = new Set(['calendar', 'opportunities']);
-const OPPORTUNITY_TYPES = new Map([
-  ['cultural-festivals', 'Cultural & religious festivals'],
-  ['pet-shows', 'Pet shows & conventions'],
-  ['drive-through', 'Drive-through experiences'],
-  ['halloween', 'Halloween events'],
-  ['tech-accessibility', 'Tech & accessibility summits'],
-  ['holiday-markets', 'Holiday markets'],
-  ['public-expos', 'Expos & conventions'],
-]);
+const OPPORTUNITY_TYPES = new Map([...EVENT_FORMATS, ...ACTIONS]);
 const OPPORTUNITY_STATUSES = new Set(['organizer-invites', 'review', 'drive-through-visit']);
 const OPPORTUNITY_STATUS_LABELS = {
   'organizer-invites': 'Organizer invites participation',
@@ -98,6 +94,7 @@ function verifiedSenderAddress(env) {
 export function emailAlertsEnabled(env) {
   const provider = mailProvider(env);
   const outbound = provider === 'brevo' ? env.BREVO_API_KEY && verifiedSenderAddress(env)
+    : provider === 'agentmail' ? env.AGENTMAIL_API_KEY && EMAIL.test(env.MAIL_FROM)
     : provider === 'resend' && env.RESEND_API_KEY && env.MAIL_FROM;
   return Boolean(env.SUBSCRIPTIONS && outbound && env.SUBSCRIPTION_SECRET?.length >= 32 && getSiteOrigin(env));
 }
@@ -114,11 +111,11 @@ export function normalizeFilters(filters) {
   if (!filters || typeof filters !== 'object' || Array.isArray(filters)) {
     throw new TypeError('Choose valid filters and try again.');
   }
-  const {query = '', price = 'all', dateRange = 'all', accessibility = false, seasonal = false,
+  const {query = '', price = 'all', dateRange = 'all', accessibility = false, seasonal = false, social = false,
     mode = 'opportunities', opportunityType = '', opportunityTypes = opportunityType ? [opportunityType] : [],
     minLeadDays = 0, cadence = 'daily'} = filters;
   if (typeof query !== 'string' || query.length > 150 || !PRICES.has(price) || !DATE_RANGES.has(dateRange)
-      || typeof accessibility !== 'boolean' || typeof seasonal !== 'boolean' || !MODES.has(mode)
+      || typeof accessibility !== 'boolean' || typeof seasonal !== 'boolean' || typeof social !== 'boolean' || !MODES.has(mode)
       || (opportunityType !== '' && !OPPORTUNITY_TYPES.has(opportunityType))
       || !CADENCES.has(cadence)
       || !Number.isInteger(minLeadDays) || minLeadDays < 0 || minLeadDays > 365) {
@@ -128,9 +125,10 @@ export function normalizeFilters(filters) {
   return {
     query: query.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(),
     regions: normalizedList(filters.regions, (value) => REGIONS.has(value), REGIONS.size),
+    focus: normalizedList(filters.focus, (value) => FOCUS_LABELS.has(value), FOCUS_LABELS.size),
     categories: normalizedList(filters.categories, (value) => typeof value === 'string'
       && value.length <= 50 && !/[\u0000-\u001f\u007f]/.test(value), 20),
-    price, dateRange, accessibility, seasonal, mode, minLeadDays, cadence,
+    price, dateRange, accessibility, seasonal, social, mode, minLeadDays, cadence,
     opportunityTypes: mode === 'opportunities' ? types : [],
   };
 }
@@ -147,13 +145,15 @@ function filtersText(filters) {
   return [
     view,
     filters.regions.join(', ') || 'All GTA regions',
-    categories.join(', ') || 'All event types',
+    filters.focus?.map((key) => FOCUS_LABELS.get(key)).join(', '),
+    filters.mode === 'calendar' && (categories.join(', ') || 'All event types'),
     filters.query && `Search: ${filters.query}`,
     filters.price !== 'all' && `Admission: ${filters.price}`,
     filters.dateRange !== 'all' && DATE_RANGES.get(filters.dateRange)?.label,
     filters.minLeadDays > 0 && `At least ${filters.minLeadDays} ${filters.minLeadDays === 1 ? 'day' : 'days'} before the event`,
-    filters.accessibility && 'Organizer mentions accessibility',
+    filters.accessibility && 'Venue or program access details',
     filters.seasonal && 'Seasonal events only',
+    filters.social && 'Social listings',
     (CADENCES.get(filters.cadence) || CADENCES.get('daily')).label,
   ].filter(Boolean).join(' · ');
 }
@@ -251,6 +251,9 @@ async function consumeQuota(db, bucket, limit, expiresAt) {
 }
 
 async function sendResend(env, route, payload, key) {
+  if (mailProvider(env) === 'agentmail') {
+    return (await sendAgentMail(env, payload, key.replaceAll('/', '-'))).status;
+  }
   const response = await fetch(`https://api.resend.com/emails${route}`, {
     method: 'POST',
     headers: {
@@ -260,7 +263,7 @@ async function sendResend(env, route, payload, key) {
     },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(8000),
-    redirect: 'error',
+    redirect: 'manual',
   });
   await response.body?.cancel();
   return response.status;
@@ -279,7 +282,7 @@ async function sendBrevo(env, messages, key, batch) {
     headers: {'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json'},
     body: JSON.stringify({...payload, sender, headers: {idempotencyKey: key}}),
     signal: AbortSignal.timeout(8000),
-    redirect: 'error',
+    redirect: 'manual',
   });
   if (response.status === 400 || response.status === 409) {
     const body = await response.json().catch(() => null);
@@ -301,7 +304,7 @@ function senderFooter(env) {
   return `${BRAND}\n${publicSiteUrl(env)?.href || ''}${env.MAIL_CONTACT ? `\n${env.MAIL_CONTACT}` : ''}`;
 }
 
-async function requestSubscription(request, env) {
+async function requestSubscription(request, env, isTest) {
   if (!emailAlertsEnabled(env)) return json({error: 'Email alerts are currently unavailable.'}, 503);
   const origin = getSiteOrigin(env);
   if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
@@ -310,6 +313,7 @@ async function requestSubscription(request, env) {
 
   let email;
   let filters;
+  let eventIds;
   try {
     const body = JSON.parse(await readBody(request));
     email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -318,9 +322,17 @@ async function requestSubscription(request, env) {
       return json({error: 'Enter a valid email address.'}, 400);
     }
     filters = normalizeFilters(body.filters);
+    if (isTest) {
+      eventIds = body.eventIds;
+      if (!Array.isArray(eventIds) || eventIds.length > 4 || new Set(eventIds).size !== eventIds.length
+          || !eventIds.every((id) => typeof id === 'string' && /^[a-f0-9]{24}$/.test(id))) {
+        return json({error: 'Open a fresh event preview and try again.'}, 400);
+      }
+    }
   } catch {
     return json({error: 'Enter a valid email address and check your filters.'}, 400);
   }
+  if (isTest) return requestTestEmail(request, env, email, filters, eventIds);
   const accepted = () => json({
     ok: true,
     message: 'If this address can receive an update, a confirmation email will arrive shortly.',
@@ -371,6 +383,84 @@ async function requestSubscription(request, env) {
     }
     return json({error: 'Could not send the confirmation email. Try again later.'}, 503);
   }
+  return accepted();
+}
+
+async function sampleEvents(env, eventIds, filters, now) {
+  // The browser selects IDs, never the content or links in an outgoing message.
+  const prefixes = new Set(eventIds.map((id) => id.slice(0, 2)));
+  const records = new Map();
+  await Promise.all([...prefixes].map(async (prefix) => {
+    const url = new URL(`data/by-id/${prefix}.json`, publicSiteUrl(env));
+    const response = await fetch(url, {redirect: 'manual', signal: AbortSignal.timeout(8000)});
+    if (!response.ok) {
+      console.warn('Sample index returned', response.status);
+      throw new Error('Event listings are unavailable.');
+    }
+    const shard = await response.json();
+    const updated = Date.parse(shard?.updatedAt);
+    if (!Array.isArray(shard?.events) || !Number.isFinite(updated) || updated < now - 36 * HOUR) {
+      throw new Error('Event listings need refreshing.');
+    }
+    for (const event of shard.events) {
+      if (eventIds.includes(event?.id) && event.id.startsWith(prefix)) records.set(event.id, event);
+    }
+  }));
+
+  // Samples include existing listings, independent of consent time and digest receipts.
+  const today = torontoDay.format(now);
+  const sample = {filters, confirmed_at: 0, discoveryFloor: 0};
+  const events = eventIds.map((id) => records.get(id)).filter(Boolean)
+    .map((event) => ({...event, discoveredAt: event.discoveredAt || new Date(now).toISOString()}));
+  const candidates = prepareCandidates(events, now, today, [sample]);
+  return matchingNewEvents(candidates, sample, null, today);
+}
+
+async function requestTestEmail(request, env, email, filters, eventIds) {
+  const accepted = () => json({
+    ok: true,
+    message: 'If this address is confirmed and within the test limit, a sample email will arrive shortly.',
+  }, 202);
+  const db = env.SUBSCRIPTIONS;
+  const now = Date.now();
+  const hour = Math.floor(now / HOUR);
+  const day = Math.floor(now / DAY);
+  const key = await signingKey(env);
+  const ip = request.headers.get('CF-Connecting-IP') || 'missing';
+  const ipBucket = await sign(key, `test-ip/${hour}/${ip}`);
+  if (!await consumeQuota(db, ipBucket, 4, (hour + 1) * HOUR)) return accepted();
+
+  // Validate before looking up the address so stale previews don't reveal membership.
+  const matches = await sampleEvents(env, eventIds, filters, now);
+  if (matches.length !== eventIds.length) {
+    return json({error: 'These events have changed. Open a fresh preview and try again.'}, 409);
+  }
+  const subscriber = await db.prepare('SELECT id, email FROM subscriptions WHERE email = ?').bind(email).first();
+  if (!subscriber) return accepted();
+  const addressBucket = await sign(key, `test-address/${hour}/${email}`);
+  if (!await consumeQuota(db, addressBucket, 1, (hour + 1) * HOUR)
+      || !await consumeQuota(db, `test/${day}`, MAX_TEST_EMAILS, (day + 1) * DAY)) return accepted();
+
+  const unsubscribeUrl = urlFor(getSiteOrigin(env), 'unsubscribe',
+    `${subscriber.id}.${await sign(key, `unsubscribe/${subscriber.id}`)}`);
+  const sample = matches.length ? matches.map(eventBrief).join('\n\n')
+    : 'No matching events were available for this sample. Try a wider date range or fewer filters.';
+  const message = {
+    from: env.MAIL_FROM,
+    to: [subscriber.email],
+    subject: `Test email | ${BRAND}`,
+    text: 'This is a test of your event alerts. Your saved filters and schedule are unchanged.\n\n'
+      + `${sample}\n\nBrowse GTA events:\n${explorerUrl(env).href}\n\n`
+      + `Unsubscribe:\n${unsubscribeUrl}\n\n${senderFooter(env)}`,
+    headers: {
+      'List-Unsubscribe': `<${unsubscribeUrl}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+  };
+  const id = crypto.randomUUID();
+  const status = await (mailProvider(env) === 'brevo'
+    ? sendBrevo(env, [message], id, false) : sendResend(env, '', message, `test/${id}`));
+  if (status < 200 || status >= 300) return json({error: 'Could not send the test email. Try again later.'}, 503);
   return accepted();
 }
 
@@ -435,6 +525,7 @@ async function unsubscribe(request, env, token, oneClick) {
 }
 
 async function handleSignup(request, url, env) {
+  const isTest = url.pathname === `${ROOT}/test`;
   const workerOrigin = getSiteOrigin(env);
   const caller = request.headers.get('Origin');
   const canonical = Boolean(workerOrigin) && url.origin === workerOrigin;
@@ -443,12 +534,13 @@ async function handleSignup(request, url, env) {
     const method = request.headers.get('Access-Control-Request-Method');
     const headers = request.headers.get('Access-Control-Request-Headers') || '';
     const knownHeaders = headers.toLowerCase().split(',').every((header) => ['', 'content-type'].includes(header.trim()));
-    if (!allowedOrigin || !['GET', 'POST'].includes(method) || !knownHeaders) {
+    const methods = isTest ? ['POST'] : ['GET', 'POST'];
+    if (!allowedOrigin || !methods.includes(method) || !knownHeaders) {
       return json({error: 'Open the event site to subscribe.'}, 403);
     }
     return new Response(null, {status: 204, headers: {
       'Access-Control-Allow-Origin': caller,
-      'Access-Control-Allow-Methods': 'GET, POST',
+      'Access-Control-Allow-Methods': methods.join(', '),
       'Access-Control-Allow-Headers': 'Content-Type',
       'Access-Control-Max-Age': '600',
       'Vary': 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers',
@@ -456,13 +548,17 @@ async function handleSignup(request, url, env) {
   }
 
   let response;
-  if (request.method === 'GET') {
+  if (request.method === 'GET' && !isTest) {
     response = json({enabled: canonical && (!caller || allowedOrigin) && emailAlertsEnabled(env)});
   } else if (request.method === 'POST') {
     if (!allowedOrigin) return json({error: 'Open the event site to subscribe.'}, 403);
     try {
-      response = await requestSubscription(request, env);
-    } catch {
+      response = await requestSubscription(request, env, isTest);
+    } catch (error) {
+      // Classify the error without logging any user input, credentials or URLs.
+      const issue = ['Event listings are unavailable.', 'Event listings need refreshing.'].includes(error.message)
+        ? error.message : ['TypeError', 'SyntaxError', 'RangeError', 'TimeoutError'].includes(error.name) ? error.name : 'request';
+      console.warn(isTest ? 'Sample failed' : 'Signup failed', issue);
       response = json({error: 'Email alerts are currently unavailable. Try again later.'}, 503);
     }
   } else {
@@ -476,9 +572,9 @@ async function handleSignup(request, url, env) {
 export async function handleSubscriptionRequest(request, env) {
   const url = new URL(request.url);
   if (url.pathname !== ROOT && !url.pathname.startsWith(`${ROOT}/`)) return null;
-  if (url.pathname === ROOT) return handleSignup(request, url, env);
+  if (url.pathname === ROOT || url.pathname === `${ROOT}/test`) return handleSignup(request, url, env);
   if (url.pathname === `${ROOT}/privacy` && request.method === 'GET') {
-    const provider = mailProvider(env) === 'brevo' ? 'Brevo' : 'Resend';
+    const provider = mailProvider(env) === 'agentmail' ? 'AgentMail' : mailProvider(env) === 'brevo' ? 'Brevo' : 'Resend';
     return page(env, 'Email alert privacy', `We use your email address and event filters to deliver the alerts you confirm. ${provider} delivers the messages. Unsubscribe in any update to remove your subscription.`);
   }
   try {
@@ -581,7 +677,7 @@ function prepareCandidates(events, now, today, activeSubscribers) {
   const needsSearch = activeSubscribers.some(({filters}) => Boolean(filters.query));
   const candidates = [];
   for (const event of events) {
-    const opportunity = OPPORTUNITY_TYPES.has(event.opportunity?.type) && OPPORTUNITY_STATUSES.has(event.opportunity.status)
+    const opportunity = EVENT_FORMATS.has(event.opportunity?.type) && OPPORTUNITY_STATUSES.has(event.opportunity.status)
       ? event.opportunity : null;
     if (opportunitiesOnly && !opportunity) continue;
     const found = Date.parse(event.discoveredAt);
@@ -601,7 +697,7 @@ function prepareCandidates(events, now, today, activeSubscribers) {
       event, opportunity, found, firstDay, lastDay, url,
       search: needsSearch ? normalizeSearch([event.title, event.description, event.venue, event.municipality,
         event.region, event.category, event.sourceName || event.source, OPPORTUNITY_TYPES.get(opportunity?.type),
-        ...accessibility, ...seasons, ...featureNames(event.audienceKeywords)].filter(Boolean).join(' ')) : '',
+        ...accessibility, ...seasons, extraKeywords(event), ...featureNames(event.audienceKeywords)].filter(Boolean).join(' ')) : '',
       accessible: event.accessibility === true || accessibility.length > 0,
       seasonal: event.seasonal === true || seasons.length > 0 || event.category === 'seasonal',
     });
@@ -615,6 +711,7 @@ function matchingNewEvents(candidates, subscription, seen, today) {
   const terms = normalizeSearch(filters.query).split(/\s+/).filter(Boolean);
   const opportunitiesOnly = filters.mode === 'opportunities';
   const types = savedOpportunityTypes(filters);
+  const focus = filters.focus ?? [];
   const leadDay = filters.minLeadDays > 0 ? addDays(today, filters.minLeadDays) : '';
   return candidates.filter((candidate) => {
     const {event, opportunity} = candidate;
@@ -622,13 +719,15 @@ function matchingNewEvents(candidates, subscription, seen, today) {
       && !seen?.has(event.id)
       && candidate.firstDay <= through && candidate.lastDay >= from
       && (!leadDay || candidate.firstDay >= leadDay)
-      && (!opportunitiesOnly || (opportunity && (!types.length || types.includes(opportunity.type))))
+      && (!opportunitiesOnly || matchesOpportunity(opportunity, types))
       && (!filters.regions.length || filters.regions.includes(event.region))
       && (!filters.categories.length || filters.categories.includes(event.category))
+      && matchesFocus(event, focus)
       && (filters.price === 'all' || filters.price === (event.price || 'unknown'))
       && terms.every((term) => candidate.search.includes(term))
       && (!filters.accessibility || candidate.accessible)
-      && (!filters.seasonal || candidate.seasonal);
+      && (!filters.seasonal || candidate.seasonal)
+      && (!filters.social || event.discoveryPlatform);
   });
 }
 
@@ -684,9 +783,11 @@ function eventBrief(candidate) {
     detailText(event.title, 240),
     eventSchedule(event, firstDay, lastDay),
     place || 'Venue unlisted',
+    eventFocusLabels(event).join(' · '),
     `Admission · ${admission}`,
     `Accessibility · ${accessText}`,
     opportunity && `${OPPORTUNITY_TYPES.get(opportunity.type)} · ${OPPORTUNITY_STATUS_LABELS[opportunity.status]}`,
+    detailText(event.description, 360),
     detailText(opportunity?.detail),
     action && `${action}${opportunityUrl && opportunityUrl !== url ? ` · ${opportunityUrl}` : ''}`,
     `Event details · ${url}`,
@@ -737,11 +838,13 @@ function searchUrl(env, filters) {
   }
   if (filters.query) url.searchParams.set('q', filters.query);
   for (const region of filters.regions) url.searchParams.append('region', region);
+  for (const key of filters.focus ?? []) url.searchParams.append('focus', key);
   for (const category of filters.categories) url.searchParams.append('category', category);
   if (filters.price !== 'all') url.searchParams.set('price', filters.price);
   if (filters.dateRange !== 'all') url.searchParams.set('date', filters.dateRange);
   if (filters.accessibility) url.searchParams.set('accessibility', '1');
   if (filters.seasonal) url.searchParams.set('seasonal', '1');
+  if (filters.social) url.searchParams.set('social', '1');
   if (filters.minLeadDays > 0) {
     url.searchParams.set('lead', filters.minLeadDays);
     url.searchParams.set('unit', 'days');
@@ -847,13 +950,15 @@ export async function sendDailyDigests(env, snapshot) {
   const payload = JSON.parse(batch.payload_json);
   const batchProvider = Array.isArray(payload) ? 'resend' : payload.provider;
   if (batchProvider !== provider) throw new Error('Digest delivery provider changed while a batch was pending.');
-  if (provider === 'brevo' && now - batch.created_at >= BREVO_RETRY_WINDOW) {
+  if ((provider === 'brevo' && now - batch.created_at >= BREVO_RETRY_WINDOW)
+      || (provider === 'agentmail' && now - batch.created_at >= 23 * HOUR)) {
     return {status: 'retry_window_expired', sent: 0};
   }
 
   // Refresh membership immediately before sending. An opted-out subscriber is never added to a retry.
   const current = await db.prepare('SELECT id, email, filters_json, confirmed_at FROM subscriptions').all();
   const messages = await digestPayload(env, Array.isArray(payload) ? payload : payload.entries, current.results);
+  if (provider === 'agentmail') return sendAgentMailDigest(env, day, payload, messages, current.results);
   if (messages.length) {
     const status = await (provider === 'brevo' ? sendBrevoDigest(env, messages, payload.id)
       : sendResend(env, '/batch', messages, `digest/${day}`));

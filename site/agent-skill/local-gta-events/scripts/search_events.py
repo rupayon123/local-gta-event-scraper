@@ -20,6 +20,17 @@ CATEGORIES = (
     "outdoors", "sports", "seasonal", "other",
 )
 ADMISSION = ("free", "paid", "unknown")
+FOCUS_AUDIENCES = {
+    "teachers": "teachers",
+    "students": "post-secondary students",
+    "first-responders": "first responders",
+    "nurses": "nurses",
+    "doctors": "doctors",
+}
+FOCUS_INTERESTS = (
+    "halloween", "religion", "technology", "accessibility", "pets",
+    "culture", "light-shows", "markets", "conventions", "seasonal",
+)
 OPPORTUNITY_TYPES = {
     "cultural-festivals": "Cultural and religious festivals",
     "pet-shows": "Pet shows and conventions",
@@ -28,8 +39,13 @@ OPPORTUNITY_TYPES = {
     "tech-accessibility": "Technology, accessibility and summits",
     "holiday-markets": "Holiday markets",
     "public-expos": "Public expos, conventions and trade shows",
+    "community-events": "Community events",
 }
 OPPORTUNITY_STATUSES = ("organizer-invites", "review", "drive-through-visit")
+PARTICIPATION_ACTIONS = (
+    "exhibit", "vendor", "sponsor", "partner", "recruit", "volunteer", "present", "visit", "inquire",
+)
+SOCIAL_PLATFORMS = ("Luma", "Bluesky", "Facebook", "Eventbrite", "Meetup")
 DATE_ONLY = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 EMAIL = re.compile(r"[\w.!#$%&'*+/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)+\Z", re.ASCII)
 
@@ -152,9 +168,11 @@ def opportunity_record(value):
     status = value.get("status")
     if not isinstance(kind, str) or kind not in OPPORTUNITY_TYPES or status not in OPPORTUNITY_STATUSES:
         return None
+    actions = value.get("actions")
     return {
         "type": kind,
         "status": status,
+        "actions": [key for key in PARTICIPATION_ACTIONS if key in actions] if isinstance(actions, list) else [],
         "label": clean_text(value.get("label"), 160),
         "detail": clean_text(value.get("detail"), 750),
         "actionUrl": web_url(value.get("actionUrl")),
@@ -175,7 +193,7 @@ def contacts_for(value):
             "name": clean_text(item.get("name"), 160),
             "role": clean_text(item.get("role"), 160),
             "email": email if len(email) <= 254 and EMAIL.fullmatch(email) else "",
-            "phone": phone if re.fullmatch(r"[\d\s()+.xX#-]+", phone) else "",
+            "phone": phone if re.fullmatch(r"[\d\s()+./#-]+(?:(?:ext\.?|x)\s*\d+)?", phone, re.I) else "",
             "url": url,
         }
         if contact["email"] or contact["phone"] or url:
@@ -186,10 +204,18 @@ def contacts_for(value):
 def search_results(payload, filters, now, first_day, last_day, lead_day):
     today = toronto_day(now)
     terms = normalized(filters.query).split()
+    focus = set(filters.focus or ())
+    actions = set(filters.action or ())
+    wanted_audiences = {FOCUS_AUDIENCES[key] for key in focus if key in FOCUS_AUDIENCES}
     matches = []
     for event in payload["events"]:
         if not isinstance(event, dict):
             continue
+        platform = event.get("discoveryPlatform")
+        if platform not in SOCIAL_PLATFORMS:
+            if filters.social:
+                continue
+            platform = ""
         title = clean_text(event.get("title"), 300)
         region = clean_text(event.get("region"), 40)
         municipality = clean_text(event.get("municipality"), 100)
@@ -203,14 +229,26 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
             continue
         if filters.admission and admission != filters.admission:
             continue
+        winter_holiday = event.get("winterHoliday") is True
+        audiences = feature(event.get("audiences"))
+        tags = event.get("interests")
+        interests = [key for key in FOCUS_INTERESTS if key in tags] if isinstance(tags, list) else []
+        if focus and not (
+            ("winter-holidays" in focus and winter_holiday)
+            or (isinstance(audiences, list) and wanted_audiences.intersection(audiences))
+            or focus.intersection(interests)
+        ):
+            continue
         access = feature(event.get("accessibility"))
         seasonal = feature(event.get("seasonal")) or category == "seasonal"
         if (filters.accessibility and not access) or (filters.seasonal and not seasonal):
             continue
         opportunity = opportunity_record(event.get("opportunity"))
-        if (filters.opportunities or filters.type) and opportunity is None:
+        if (filters.opportunities or filters.type or actions) and opportunity is None:
             continue
         if filters.type and opportunity["type"] not in filters.type:
+            continue
+        if actions and not actions.intersection(opportunity["actions"]):
             continue
 
         started = as_timestamp(event.get("start"))
@@ -231,8 +269,14 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
         if terms:
             text = [title, region, municipality, venue, category, description, source,
                     clean_text(event.get("audienceKeywords"), 750)]
+            if platform:
+                text.extend(("social", platform))
+            if winter_holiday:
+                text.append("winter holidays")
+            text.extend(tag.replace("-", " ") for tag in interests)
             if opportunity:
                 text.extend((OPPORTUNITY_TYPES[opportunity["type"]], opportunity["label"], opportunity["detail"]))
+                text.extend(opportunity["actions"])
             for labels in (access, seasonal):
                 if isinstance(labels, list):
                     text.extend(labels)
@@ -254,9 +298,12 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
             "admission": admission,
             "accessibility": access,
             "seasonal": seasonal,
-            "audiences": feature(event.get("audiences")),
+            "audiences": audiences,
+            "interests": interests,
+            "winterHoliday": winter_holiday,
             "description": description,
             "source": source,
+            "discoveryPlatform": platform,
             "opportunity": opportunity,
         }
         sort_key = (max(start, first_day), start < today, started or now, end, title.casefold())
@@ -303,11 +350,18 @@ def arguments():
     parser.add_argument("--municipality", help="exact city or town, such as Mississauga")
     parser.add_argument("--query", default="", help="words to match across listing and opportunity details")
     parser.add_argument("--category", choices=CATEGORIES)
+    parser.add_argument("--focus", action="append", choices=(*FOCUS_AUDIENCES, "winter-holidays", *FOCUS_INTERESTS),
+                        help="match any selected audience or topic (repeatable). Students means post-secondary. "
+                             "Accessibility covers disability and assistive technology events.")
     parser.add_argument("--type", action="append", choices=tuple(OPPORTUNITY_TYPES),
-                        help="participation opportunity type (repeat to include more than one)")
+                        help="event format for opportunities (repeat to include more than one)")
+    parser.add_argument("--action", action="append", choices=PARTICIPATION_ACTIONS,
+                        help="match any selected way to participate (repeatable)")
+    parser.add_argument("--social", action="store_true",
+                        help="only events discovered on " + ", ".join(SOCIAL_PLATFORMS))
     parser.add_argument("--opportunities", action="store_true", help="include only entries with participation or visit details")
     parser.add_argument("--admission", choices=ADMISSION)
-    parser.add_argument("--accessibility", action="store_true", help="include only listings that mention accessibility")
+    parser.add_argument("--accessibility", action="store_true", help="require listed access features such as wheelchair access")
     parser.add_argument("--seasonal", action="store_true", help="include only listings identified as seasonal")
     parser.add_argument("--lead-days", type=number_between(0, 366), default=0, help="minimum calendar days before an event begins")
     parser.add_argument("--from", dest="first_day", type=calendar_date, help="start the search window on this day (default: today)")

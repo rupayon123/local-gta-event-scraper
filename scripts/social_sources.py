@@ -5,6 +5,7 @@ import re
 from datetime import datetime, timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from bentway_source import _section, _text, bentway_rows
 from event_sources import TORONTO, SourceError, _jsonld_parse, _load, _with_query, web_url
 
 APPVIEW = "public.api.bsky.app"
@@ -48,9 +49,9 @@ def _post_link(post, record, actor, first_day, last_day):
         return None
     try:
         timestamp = datetime.fromisoformat(record["createdAt"].replace("Z", "+00:00"))
-    except (AttributeError, KeyError, ValueError):
-        return None
-    if timestamp.tzinfo is None or not first_day <= timestamp.astimezone(TORONTO).date() <= last_day:
+        if timestamp.tzinfo is None or not first_day <= timestamp.astimezone(TORONTO).date() <= last_day:
+            return None
+    except (AttributeError, KeyError, OverflowError, TypeError, ValueError):
         return None
     prefix = f"at://{did}/app.bsky.feed.post/"
     uri = post.get("uri")
@@ -63,19 +64,17 @@ def _post_link(post, record, actor, first_day, last_day):
 
 
 def _external_links(post, record):
-    embed = record.get("embed")
-    if isinstance(embed, dict):
-        if embed.get("$type") == "app.bsky.embed.recordWithMedia":
+    for embed in (record.get("embed"), post.get("embed")):
+        if not isinstance(embed, dict):
+            continue
+        if embed.get("$type") in ("app.bsky.embed.recordWithMedia", "app.bsky.embed.recordWithMedia#view"):
             embed = embed.get("media")
-        if isinstance(embed, dict) and embed.get("$type") == "app.bsky.embed.external":
+        if isinstance(embed, dict) and embed.get("$type") in (
+            "app.bsky.embed.external", "app.bsky.embed.external#view"
+        ):
             external = embed.get("external")
             if isinstance(external, dict):
                 yield external.get("uri")
-    embed = post.get("embed")
-    if isinstance(embed, dict) and embed.get("$type") == "app.bsky.embed.external#view":
-        external = embed.get("external")
-        if isinstance(external, dict):
-            yield external.get("uri")
     facets = record.get("facets")
     if isinstance(facets, list):
         for facet in facets[:25]:
@@ -85,8 +84,17 @@ def _external_links(post, record):
                 if isinstance(feature, dict) and feature.get("$type") == "app.bsky.richtext.facet#link":
                     yield feature.get("uri")
 
+    # Some clients omit link facets. Never follow a shortened display label.
+    text = record.get("text")
+    if isinstance(text, str):
+        for match in re.finditer(r"""(?<![\w/])https://[^\s<>"']+""", text[:3000]):
+            value = match.group().rstrip(",;:!?)]}")
+            if "…" not in value and "..." not in value:
+                yield value.rstrip(".")
+
 
 def _discover_links(feed, actor, hosts, first_day, last_day):
+    candidates = {}
     for entry in feed[:POSTS]:
         if not isinstance(entry, dict) or entry.get("reason") or entry.get("reply"):
             continue
@@ -102,7 +110,107 @@ def _discover_links(feed, actor, hosts, first_day, last_day):
         for candidate in _external_links(post, record):
             link = _approved_link(candidate, hosts)
             if link:
-                yield link, provenance
+                parts = urlsplit(link)
+                if re.search(r"\.(?:pdf|jpe?g|png|gif|webp|mp4|zip)$", parts.path, re.I):
+                    continue
+                candidates.setdefault(link, provenance)
+    # Spend the small page budget on event links before newer news or fundraising.
+    def priority(link):
+        path = urlsplit(link).path.lower()
+        if re.search(r"/(?:events?|shows?|productions|concerts?|tickets|festivals?|e)/|[-/]market/?$", path):
+            return 0
+        return 1 if path.strip("/") else 2
+
+    for link in sorted(candidates, key=priority):
+        yield link, candidates[link]
+
+
+def _publisher_rows(page, resolved):
+    """Read dated, in-person listings only from known publisher templates."""
+    parts = urlsplit(resolved)
+    host = parts.hostname.removeprefix("www.")
+    if host not in {"oakville.ca", "torontodarkartsmarket.com", "studio180theatre.com", "thebentway.ca"}:
+        return
+    document = page.decode("utf-8", errors="replace")
+    if host == "oakville.ca" and parts.path.rstrip("/").endswith("/holiday-light-displays"):
+        # The page has several attractions. Only this one has a documented date range.
+        show = re.search(
+            r'<h2[^>]*>\s*(Holiday Lights by the Lake)\s*</h2>.{0,1800}?'
+            r'<p>Join us at (Coronation Park) from (\w+ \d{1,2}, \d{4}) to (\w+ \d{1,2}, \d{4})\.([^<]*)</p>',
+            document, re.S)
+        if show:
+            start, last = (datetime.strptime(show[i], "%B %d, %Y").date() for i in (3, 4))
+            if 0 <= (last - start).days <= 150:
+                yield {"title": show[1], "venue": show[2], "municipality": "Oakville",
+                       "start": start, "end": last + timedelta(days=1), "url": resolved,
+                       "price": "free" if "Admission is free" in show[5] else "unknown",
+                       "tags": ["Holiday lights", "Winter", "Family"], "seasonal": True}
+        return
+
+    header = re.search(r"<h1\b[^>]*>(.*?)</h1>", document, re.S)
+    if not header:
+        return
+    title = _text(header[1])
+    if host == "torontodarkartsmarket.com" and parts.path.rstrip("/").endswith("-market"):
+        # The publisher keeps the date, time, venue and street address in one paragraph.
+        for paragraph in re.findall(r"<p>(.{1,500}?)</p>", document, re.S):
+            lines = [_text(line) for line in re.split(r"<br\s*/?>", paragraph)]
+            if len(lines) != 4 or not lines[3].endswith(", Toronto, ON"):
+                continue
+            day = re.fullmatch(r"(\w+) (\w+ \d{1,2})(?:st|nd|rd|th)?, (\d{4})", lines[0])
+            hours = re.fullmatch(r"(\d{1,2}[ap]m)\s*[–-]\s*(\d{1,2}[ap]m)", lines[1], re.I)
+            if day and hours:
+                start, end = (datetime.strptime(f"{day[2]}, {day[3]} {hour}", "%B %d, %Y %I%p")
+                              .replace(tzinfo=TORONTO) for hour in hours.groups())
+                if start < end and start.strftime("%A") == day[1]:
+                    yield {"title": title, "venue": ", ".join(lines[2:]), "municipality": "Toronto",
+                           "start": start, "end": end, "url": resolved, "tags": ["Market", "Vendors"],
+                           "price": "free" if "Admission is free." in document else "unknown",
+                           "accessibility": ["Fully accessible venue"] if "is fully accessible" in document else []}
+                    return
+    elif host == "studio180theatre.com" and parts.path.startswith("/productions/"):
+        # Talkbacks have explicit dates. A season range alone cannot establish showtimes.
+        venue = re.search(r'<div class="location">(.*?)</div>', document, re.S)
+        session = re.search(r"<h6>(Cast and Creative Team Talkbacks)</h6>"
+                            r'((?:\s*<p class="date">[^<]{1,40}</p>)+)', document)
+        if session and venue and "Toronto, ON" in _text(venue[1]):
+            for day in re.findall(r'>(\w+ \d{1,2}, \d{4})<', session[2]):
+                yield {"title": f"{title} — {session[1]}", "venue": _text(venue[1]),
+                       "municipality": "Toronto", "start": datetime.strptime(day, "%B %d, %Y").date(),
+                       "url": resolved, "tags": ["Theatre", "Talkback"]}
+    elif host == "thebentway.ca" and parts.path.startswith("/event/"):
+        yield from bentway_rows(page, resolved)
+        schedule = _text(_section(document, "date"))
+        venue = _text(_section(document, "location"))
+        if not venue.endswith(", Toronto, ON, Canada"):
+            return
+        # Unlike weekly rentals, the skating season covers every day. Require
+        # both published hours blocks before showing one continuous date range.
+        if parts.path.rstrip("/") == "/event/winter-skating":
+            season = re.fullmatch(r"Date (\w+ \d{1,2}, \d{4}) to (\w+ \d{1,2}, \d{4})", schedule)
+            hours = _text(document).partition("Skate Trail Hours")[2][:650]
+            if season and all(item in hours for item in ("Daily ", "Monday to Friday", "Saturday, Sunday, Holidays")):
+                start, last = (datetime.strptime(day, "%b %d, %Y").date() for day in season.groups())
+                if 0 <= (last - start).days <= 150:
+                    yield {"title": title, "venue": venue.removeprefix("Location "), "municipality": "Toronto",
+                           "start": start, "end": last + timedelta(days=1), "url": resolved,
+                           "tags": ["Winter", "Recreation"], "seasonal": True,
+                           "price": "free" if "Free to skate." in document else "unknown"}
+            return
+        weekly = re.fullmatch(
+            r"Date (\w+)s, (\w+ \d{1,2}) [–-] (\w+ \d{1,2}), (\d{4})\. "
+            r"(\d{1,2}:\d{2} [ap]m) [–-] (\d{1,2}:\d{2} [ap]m)", schedule, re.I)
+        if weekly:
+            start, last, end = (datetime.strptime(f"{weekly[i]}, {weekly[4]} {weekly[j]}", "%B %d, %Y %I:%M %p")
+                                .replace(tzinfo=TORONTO) for i, j in ((2, 5), (3, 5), (2, 6)))
+            if (start.strftime("%A") == last.strftime("%A") == weekly[1] and start < end
+                    and 0 <= (last - start).days <= 150):
+                while start <= last:
+                    yield {"title": title, "venue": venue.removeprefix("Location "), "municipality": "Toronto",
+                           "start": start, "end": end, "url": resolved, "tags": ["Recreation"],
+                           "price": "free" if "free rental" in title.casefold() else "unknown"}
+                    start += timedelta(weeks=1)
+                    end += timedelta(weeks=1)
 
 
 def bluesky_rows(source, today):
@@ -126,22 +234,15 @@ def bluesky_rows(source, today):
     if not isinstance(payload, dict) or not isinstance(payload.get("feed"), list):
         raise SourceError("Bluesky returned an unexpected organizer feed")
 
-    seen = set()
+    links = list(_discover_links(payload["feed"], actor, hosts, first_day, today))[:detail_limit]
     successful = 0
-    for link, post_link in _discover_links(payload["feed"], actor, hosts, first_day, today):
-        if link in seen:
-            continue
-        if len(seen) >= detail_limit:
-            break
-        seen.add(link)
+    for link, post_link in links:
         try:
             page, resolved = _load(link, allowed_hosts=hosts)
             rows, _ = _jsonld_parse(page, resolved)
-            if not rows and urlsplit(resolved).hostname in {"thebentway.ca", "www.thebentway.ca"}:
-                from bentway_source import bentway_rows
-
-                rows = list(bentway_rows(page, resolved))
-        except SourceError:
+            if not rows:
+                rows = list(_publisher_rows(page, resolved))
+        except (SourceError, ValueError, OverflowError):
             continue
         successful += 1
         for row in rows:
@@ -153,5 +254,5 @@ def bluesky_rows(source, today):
             row["discoveryPlatform"] = "Bluesky"
             row["discoveryUrl"] = post_link
             yield row
-    if seen and not successful:
+    if links and not successful:
         raise SourceError("Bluesky event pages could not be reached")

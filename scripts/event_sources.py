@@ -316,8 +316,8 @@ def _normalize(raw, source, base, window_start, window_end):
         value = clean_text(str(raw[key]), 240) if raw.get(key) else ""
         if value:
             event[key] = value
-    if raw.get("discoveryPlatform") == "Bluesky" and (post_link := web_url(raw.get("discoveryUrl"))):
-        event["discoveryPlatform"] = "Bluesky"
+    if raw.get("discoveryPlatform") in {"Bluesky", "Meetup", "Facebook", "Eventbrite", "Luma"} and (post_link := web_url(raw.get("discoveryUrl"))):
+        event["discoveryPlatform"] = raw["discoveryPlatform"]
         event["discoveryUrl"] = post_link
     for key in ("online", "seasonal", "accessibility"):
         if isinstance(raw.get(key), bool):
@@ -564,6 +564,9 @@ def _tpl_rows(body):
             continue
         tags = [tag.strip() for tag in str(item.get("EventTypes") or "").split(",")]
         venue = item.get("LocationName")
+        # The catalog also emits closed branch aliases under the same event ID.
+        if isinstance(venue, str) and venue.strip().casefold().endswith(" - closed"):
+            continue
         yield {
             "externalId": item.get("EventID"),
             "title": item.get("Title"),
@@ -758,6 +761,18 @@ def fetch_source(source, window_start, window_end):
         from fullcalendar_source import fullcalendar_rows
 
         rows = fullcalendar_rows(source, window_start, window_end, _load)
+    elif kind == "toronto-festivals":
+        from toronto_festivals import festival_rows
+
+        rows = festival_rows(source, window_start, window_end)
+    elif kind == "togather":
+        from meetup_source import togather_rows
+
+        rows = togather_rows(source, window_start, window_end, _load)
+    elif kind == "experience-brampton":
+        from brampton_tourism import brampton_rows
+
+        rows = brampton_rows(source, _load)
     elif kind == "mississauga":
         from mississauga_source import mississauga_rows
 

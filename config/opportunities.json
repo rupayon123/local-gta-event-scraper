@@ -647,6 +647,54 @@
       "region": "Toronto",
       "municipality": "Etobicoke",
       "checkedAt": "2026-12-22T17:32:17+00:00"
+    },
+    {
+      "id": "critical-care-canada-forum-2027",
+      "name": "Critical Care Canada Forum",
+      "url": "https://criticalcarecanada.com/",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "checkedAt": "2026-12-22T18:08:04+00:00"
+    },
+    {
+      "id": "durba-foundation-puja-2027",
+      "name": "Durba Foundation",
+      "url": "https://durbafoundation.ca/",
+      "region": "Durham",
+      "municipality": "Ajax",
+      "checkedAt": "2026-12-22T18:19:24+00:00"
+    },
+    {
+      "id": "ramadan-expo-mississauga",
+      "name": "Muslim Womenpreneurs Network",
+      "url": "https://ramadanexpo.co/",
+      "checkedAt": "2026-12-22T18:29:25+00:00",
+      "region": "Peel",
+      "municipality": "Mississauga"
+    },
+    {
+      "id": "ramadan-festival-gta",
+      "name": "GTA Ramadan Festival",
+      "url": "https://gtafestival.ca/",
+      "checkedAt": "2026-12-22T18:29:25+00:00",
+      "region": "Peel",
+      "municipality": "Mississauga"
+    },
+    {
+      "id": "grand-eid-bazaar-ikon",
+      "name": "Sunshine Media Inc.",
+      "url": "https://www.gtaeidbazaar.ca/",
+      "checkedAt": "2026-12-22T18:29:25+00:00",
+      "region": "Peel",
+      "municipality": "Mississauga"
+    },
+    {
+      "name": "Toronto Caribbean Carnival",
+      "id": "caribbean-carnival-2027",
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "url": "https://torontocarnival.ca/",
+      "checkedAt": "2026-12-22T18:31:31+00:00"
     }
   ],
   "events": [
@@ -1366,6 +1414,9 @@
           "role": "Sponsorship opportunities",
           "url": "https://www.fuerzalatinaservices.org/sponsorship/"
         }
+      ],
+      "interests": [
+        "culture"
       ]
     },
     {
@@ -1423,7 +1474,10 @@
         "label": "Sponsorship inquiries and 2027 vendor updates",
         "detail": "The market runs to January 3 and closes on Christmas Day. The organizer lists a sponsorship contact. Vendor applications for this season have closed, and 2027 date announcements are pending.",
         "actionUrl": "https://thedistillerywintervillage.com/contact"
-      }
+      },
+      "interests": [
+        "markets"
+      ]
     },
     {
       "title": "Holiday Hills at STACKT",
@@ -1445,7 +1499,10 @@
         "label": "Ask about a future market partnership",
         "detail": "Runs through January 3 with holiday closures and adjusted hours. STACKT invites festival sponsors and activation inquiries. Availability for this edition is unverified.",
         "actionUrl": "https://stacktmarket.com/work-with-us/"
-      }
+      },
+      "interests": [
+        "markets"
+      ]
     },
     {
       "title": "Journey Into Enchantment · Ajax Drive-Through",
@@ -1480,6 +1537,10 @@
           "role": "Official group ticket booking",
           "url": "https://fareharbor.com/embeds/book/spooktacularlightshow/items/774050/?flow=1741891&full-items=yes"
         }
+      ],
+      "winterHoliday": true,
+      "interests": [
+        "light-shows"
       ]
     },
     {
@@ -1993,7 +2054,10 @@
         "label": "Explore a family-event collaboration",
         "detail": "The organizer confirms a Halloween-inspired family festival with a vendor market from 5–11 p.m. both days. It invites business inquiries. Specific 2027 activation availability is unverified.",
         "actionUrl": "https://www.enchanta.ca/partners"
-      }
+      },
+      "interests": [
+        "markets"
+      ]
     },
     {
       "title": "Night of the Vampire Halloween Market",
@@ -2097,7 +2161,10 @@
         "label": "Inquire about commercial sponsorship",
         "detail": "The organizer explicitly invites sponsors outside the artisan category. Use the contact on the 2027 event page because the linked sponsor form still says 2026.",
         "actionUrl": "https://www.torontoartcrawl.com/sponsors"
-      }
+      },
+      "interests": [
+        "markets"
+      ]
     },
     {
       "title": "Markham Home for the Holidays",
@@ -2119,7 +2186,10 @@
         "label": "Juried exhibitor application",
         "detail": "The 2027 application asks for product and booth photos. Ask the organizer about eligibility for a separate community partnership before applying.",
         "actionUrl": "https://homefortheholidays.ca/exhibitor-application"
-      }
+      },
+      "interests": [
+        "markets"
+      ]
     },
     {
       "title": "Aurora Christmas Market · November weekend",
@@ -2237,7 +2307,10 @@
         "label": "Ask about the 2027 winter market",
         "detail": "The City confirms this single-day waterfront winter market. The posted vendor information still refers to 2026. Ask about 2027 sponsorship or vendor intake.",
         "actionUrl": "https://www.pickering.ca/business-building-development/advertising-and-sponsorship/"
-      }
+      },
+      "interests": [
+        "markets"
+      ]
     },
     {
       "title": "Toronto Art Crawl Christmas Pop Up",
@@ -2259,7 +2332,10 @@
         "label": "Inquire about commercial sponsorship",
         "detail": "This 2027 listing invites commercial sponsorship outside the artisan category. Ask about the fit for an indoor community activation before applying.",
         "actionUrl": "https://www.torontoartcrawl.com/christmas-pop-up-december-5-2027"
-      }
+      },
+      "interests": [
+        "markets"
+      ]
     },
     {
       "title": "Pickering Winter Wonderland · December 11",
@@ -2281,7 +2357,10 @@
         "label": "Ask about the 2027 winter market",
         "detail": "The City confirms this single-day waterfront winter market. The posted vendor information still refers to 2026. Ask about 2027 sponsorship or vendor intake.",
         "actionUrl": "https://www.pickering.ca/business-building-development/advertising-and-sponsorship/"
-      }
+      },
+      "interests": [
+        "markets"
+      ]
     },
     {
       "title": "SCWIST STEM Career Expo",
@@ -2296,7 +2375,7 @@
       "sourceId": "society-for-canadian-women-in-science-and-technology",
       "category": "learning",
       "price": "free",
-      "accessibility": false,
+      "accessibility": true,
       "opportunity": {
         "type": "tech-accessibility",
         "status": "organizer-invites",
@@ -2317,6 +2396,9 @@
           "url": "https://stemexpo.scwist.ca/about",
           "email": "educators@scwist.ca"
         }
+      ],
+      "audiences": [
+        "teachers"
       ]
     },
     {
@@ -2391,6 +2473,9 @@
           "email": "whynot@cfpdp.com",
           "phone": "+1 416-760-7351"
         }
+      ],
+      "interests": [
+        "accessibility"
       ]
     },
     {
@@ -2427,6 +2512,9 @@
           "email": "volunteer@firstinspires.org",
           "phone": "+1 800-871-8326"
         }
+      ],
+      "interests": [
+        "technology"
       ]
     },
     {
@@ -2463,6 +2551,10 @@
           "url": "https://www.oc-innovation.ca/about/contact-us/",
           "phone": "+1 416-861-1092"
         }
+      ],
+      "interests": [
+        "technology",
+        "conventions"
       ]
     },
     {
@@ -2572,6 +2664,14 @@
           "url": "https://luma.com/enable-ogt7",
           "email": "jeby@enabledtalent.com"
         }
+      ],
+      "audiences": [
+        "teachers",
+        "post-secondary students"
+      ],
+      "interests": [
+        "technology",
+        "accessibility"
       ]
     },
     {
@@ -2646,6 +2746,9 @@
           "url": "https://design905.com/event-sponsorship/",
           "phone": "+1 647-290-3273"
         }
+      ],
+      "interests": [
+        "accessibility"
       ]
     },
     {
@@ -2674,6 +2777,9 @@
           "url": "https://paralympic.ca/foundation/paratough-cup/",
           "email": "paratoughcup@paralympic.ca"
         }
+      ],
+      "interests": [
+        "accessibility"
       ]
     },
     {
@@ -2702,6 +2808,9 @@
           "url": "https://www.deafontario.ca/contact",
           "email": "office@deafontario.ca"
         }
+      ],
+      "interests": [
+        "accessibility"
       ]
     },
     {
@@ -2770,6 +2879,9 @@
           "url": "https://www.peelsciencefair.ca/",
           "email": "info@peelsciencefair.ca"
         }
+      ],
+      "interests": [
+        "technology"
       ]
     },
     {
@@ -2797,6 +2909,9 @@
           "role": "Event and participation inquiries",
           "url": "https://frc-events.firstinspires.org/2027/ONSCA"
         }
+      ],
+      "interests": [
+        "technology"
       ]
     },
     {
@@ -2824,6 +2939,9 @@
           "role": "Event and participation inquiries",
           "url": "https://frc-events.firstinspires.org/2027/ONOSH"
         }
+      ],
+      "interests": [
+        "technology"
       ]
     },
     {
@@ -2851,6 +2969,9 @@
           "role": "Event and participation inquiries",
           "url": "https://frc-events.firstinspires.org/2027/ONTOR"
         }
+      ],
+      "interests": [
+        "technology"
       ]
     },
     {
@@ -2879,6 +3000,9 @@
           "url": "https://www.ohmra.ca/summit",
           "email": "summit@ohmra.ca"
         }
+      ],
+      "audiences": [
+        "first responders"
       ]
     },
     {
@@ -2961,6 +3085,9 @@
           "role": "Event and participation inquiries",
           "url": "https://www.torontosciencefair.ca/"
         }
+      ],
+      "interests": [
+        "technology"
       ]
     },
     {
@@ -2988,6 +3115,9 @@
           "role": "Event and participation inquiries",
           "url": "https://www.durhamsciencefair.ca/when.html"
         }
+      ],
+      "interests": [
+        "technology"
       ]
     },
     {
@@ -3308,6 +3438,9 @@
           "email": "info@accessola.com",
           "phone": "+18773401730"
         }
+      ],
+      "interests": [
+        "conventions"
       ]
     },
     {
@@ -3323,7 +3456,9 @@
       "category": "learning",
       "price": "unknown",
       "audiences": [
-        "nurses"
+        "nurses",
+        "teachers",
+        "post-secondary students"
       ],
       "opportunity": {
         "type": "public-expos",
@@ -3336,8 +3471,12 @@
         {
           "name": "CGNA2027 conference organizers",
           "role": "Exhibits and sponsorship",
-          "url": "https://cgna2027.ca/prospectus"
+          "url": "https://cgna2027.ca/prospectus",
+          "email": "conference@cgna.net"
         }
+      ],
+      "interests": [
+        "conventions"
       ]
     },
     {
@@ -3418,6 +3557,545 @@
           "name": "International Dyslexia Association Ontario",
           "role": "Conference and exhibitor inquiries",
           "url": "https://conference.idaontario.com/contact/"
+        }
+      ],
+      "interests": [
+        "conventions"
+      ]
+    },
+    {
+      "title": "Critical Care Canada Forum 2027",
+      "start": "2027-12-01",
+      "end": "2027-12-04",
+      "allDay": true,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Sheraton Centre Toronto",
+      "url": "https://criticalcarecanada.com/",
+      "source": "critical-care-canada-forum-2027",
+      "category": "learning",
+      "price": "unknown",
+      "audiences": [
+        "doctors",
+        "nurses",
+        "post-secondary students"
+      ],
+      "opportunity": {
+        "type": "public-expos",
+        "status": "organizer-invites",
+        "label": "Ask about critical care exhibits and sponsorship",
+        "detail": "The forum brings together physicians, nurses and trainees. The organizer invites inquiries for 2027. Confirm exhibitor eligibility, fees and space before planning a display.",
+        "actionUrl": "https://criticalcarecanada.com/sponsors-exhibitors/"
+      },
+      "contacts": [
+        {
+          "name": "Rebecca Darling",
+          "role": "2027 sponsorship and exhibit inquiries",
+          "url": "https://criticalcarecanada.com/sponsors-exhibitors/",
+          "email": "rebecca@bayleygroup.com"
+        },
+        {
+          "name": "The Bayley Group",
+          "role": "Sponsorship and exhibits team",
+          "url": "https://criticalcarecanada.com/contact-us/",
+          "email": "exhibitors@criticalcarecanada.com",
+          "phone": "519-657-7678"
+        },
+        {
+          "name": "Critical Care Canada Forum",
+          "role": "General information",
+          "url": "https://criticalcarecanada.com/contact-us/",
+          "email": "info@criticalcarecanada.com",
+          "phone": "888-527-3434"
+        }
+      ],
+      "interests": [
+        "conventions"
+      ]
+    },
+    {
+      "title": "Saraswati Puja 2027 · Durba Foundation",
+      "start": "2027-02-14T10:00:00-05:00",
+      "end": "2027-02-14T21:00:00-05:00",
+      "allDay": false,
+      "region": "Durham",
+      "municipality": "Ajax",
+      "venue": "Pickering High School, 180 Church Street North",
+      "url": "https://banglaevents.ca/events/220",
+      "source": "durba-foundation-puja-2027",
+      "category": "community",
+      "price": "free",
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Check community participation with Durba Foundation",
+        "detail": "Public listings announce worship and music in Ajax. Confirm timing and whether community partnerships are welcome before planning a visit.",
+        "actionUrl": "https://durbafoundation.ca/"
+      },
+      "contacts": [
+        {
+          "name": "Durba Foundation",
+          "role": "Event organizer",
+          "url": "https://durbafoundation.ca/"
+        },
+        {
+          "name": "Saraswati Puja 2027",
+          "role": "Additional published event schedule",
+          "url": "https://stayhappening.com/e/saraswati-puja-2027-E2IT04A8BQU"
+        }
+      ]
+    },
+    {
+      "title": "ENABLE Canada: Shine for Access — NAAW 2027 Reception",
+      "start": "2027-05-31T17:00:00-04:00",
+      "end": "2027-05-31T19:00:00-04:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Toronto, venue shared with approved attendees",
+      "url": "https://luma.com/4ziusvvr",
+      "source": "ENABLE Canada",
+      "sourceId": "enable-canada",
+      "category": "community",
+      "price": "free",
+      "accessibility": true,
+      "opportunity": {
+        "type": "tech-accessibility",
+        "status": "organizer-invites",
+        "label": "Ask about sponsorship",
+        "detail": "The organizer welcomes sponsorship and institutional partnership inquiries for this accessibility reception. Attendance is by invitation with an approved RSVP and photo ID. Request accommodations during registration.",
+        "actionUrl": "https://luma.com/4ziusvvr"
+      },
+      "contacts": [
+        {
+          "name": "ENABLE Canada General and Institutional Desk",
+          "role": "Sponsorship and partnership inquiries",
+          "url": "https://luma.com/4ziusvvr",
+          "email": "aman@enablecanada.ca"
+        },
+        {
+          "name": "Amandipp Singh",
+          "role": "Additional organizer contact",
+          "url": "https://luma.com/4ziusvvr",
+          "email": "aman@enabledtalent.com"
+        },
+        {
+          "name": "Jeby",
+          "role": "Event inquiries",
+          "url": "https://luma.com/4ziusvvr",
+          "email": "jeby@enabledtalent.com"
+        },
+        {
+          "name": "Sahil",
+          "role": "Event inquiries",
+          "url": "https://luma.com/4ziusvvr",
+          "email": "sahil@enabledtalent.ca"
+        }
+      ],
+      "interests": [
+        "accessibility"
+      ]
+    },
+    {
+      "title": "Ramadan Expo Mississauga 2027",
+      "start": "2027-01-29",
+      "end": "2027-02-01",
+      "allDay": true,
+      "venue": "The International Centre, Mississauga",
+      "url": "https://ramadanexpo.co/",
+      "sourceId": "ramadan-expo-mississauga",
+      "source": "Muslim Womenpreneurs Network",
+      "category": "seasonal",
+      "seasonal": true,
+      "price": "unknown",
+      "interests": [
+        "culture",
+        "religion",
+        "seasonal",
+        "markets",
+        "conventions"
+      ],
+      "contacts": [
+        {
+          "name": "Muslim Womenpreneurs Network",
+          "role": "Event enquiries",
+          "url": "https://ramadanexpo.co/vendors/",
+          "phone": "+19054621304",
+          "email": "info@ramadanexpo.co"
+        },
+        {
+          "name": "Ramadan Expo",
+          "role": "Sponsorship options",
+          "url": "https://ramadanexpo.co/sponsors/"
+        },
+        {
+          "name": "Muslim Womenpreneurs Network",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/muslimwomenpreneurs/"
+        },
+        {
+          "name": "Muslim Womenpreneurs Network",
+          "role": "Organizer on Facebook",
+          "url": "https://www.facebook.com/muslimwomenpreneurs/"
+        }
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Ask about a booth or sponsorship",
+        "detail": "Select Mississauga on the vendor page. Confirm space, load-in rules and whether your display fits before reserving a booth. A separate sponsorship page lists promotional options.",
+        "actionUrl": "https://ramadanexpo.co/vendors/"
+      },
+      "region": "Peel",
+      "municipality": "Mississauga"
+    },
+    {
+      "title": "GTA Ramadan Festival · Jashan-e-Chand Raat 2027",
+      "start": "2027-03-06",
+      "end": "2027-03-09",
+      "allDay": true,
+      "venue": "Red Rose Convention Centre, 1233 Derry Road East",
+      "url": "https://gtafestival.ca/",
+      "sourceId": "ramadan-festival-gta",
+      "source": "GTA Ramadan Festival",
+      "category": "seasonal",
+      "seasonal": true,
+      "price": "unknown",
+      "interests": [
+        "culture",
+        "religion",
+        "seasonal",
+        "markets"
+      ],
+      "contacts": [
+        {
+          "name": "GTA Ramadan Festival",
+          "role": "Event enquiries",
+          "url": "https://gtafestival.ca/contact-us/",
+          "phone": "+14165201372",
+          "email": "info@gtafestival.ca"
+        },
+        {
+          "name": "GTA Ramadan Festival",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/gtaramadanfestival/"
+        },
+        {
+          "name": "GTA Ramadan Festival",
+          "role": "Organizer on Facebook",
+          "url": "https://www.facebook.com/gtaramadhanfestival/"
+        }
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Check stall availability",
+        "detail": "The organizer lists noon to 11 p.m. for the three-day market. Ask about stall sizes, power and any restrictions on product displays.",
+        "actionUrl": "https://gtafestival.ca/vendor/"
+      },
+      "region": "Peel",
+      "municipality": "Mississauga"
+    },
+    {
+      "title": "Grand Eid Bazaar 2027 at IKON",
+      "start": "2027-02-20",
+      "end": "2027-02-22",
+      "allDay": true,
+      "venue": "IKON Event Space, 6887 Dixie Road",
+      "url": "https://www.gtaeidbazaar.ca/",
+      "sourceId": "grand-eid-bazaar-ikon",
+      "source": "Sunshine Media Inc.",
+      "category": "seasonal",
+      "seasonal": true,
+      "price": "unknown",
+      "interests": [
+        "culture",
+        "religion",
+        "seasonal",
+        "markets"
+      ],
+      "contacts": [
+        {
+          "name": "Sunshine Media Inc.",
+          "role": "Event enquiries",
+          "url": "https://www.gtaeidbazaar.ca/",
+          "phone": "+14168259275"
+        },
+        {
+          "name": "Sunshine Media Inc.",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/gtaeidbazaar/"
+        }
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Call about vendor bookings",
+        "detail": "The organizer lists 2 p.m. to 1 a.m. on event dates. Call or text to check booth availability for your preferred dates and the cost of participating.",
+        "actionUrl": "https://www.gtaeidbazaar.ca/vendor-opportunities"
+      },
+      "region": "Peel",
+      "municipality": "Mississauga"
+    },
+    {
+      "title": "Grand Eid Bazaar 2027 at IKON",
+      "start": "2027-02-26",
+      "end": "2027-03-01",
+      "allDay": true,
+      "venue": "IKON Event Space, 6887 Dixie Road",
+      "url": "https://www.gtaeidbazaar.ca/",
+      "sourceId": "grand-eid-bazaar-ikon",
+      "source": "Sunshine Media Inc.",
+      "category": "seasonal",
+      "seasonal": true,
+      "price": "unknown",
+      "interests": [
+        "culture",
+        "religion",
+        "seasonal",
+        "markets"
+      ],
+      "contacts": [
+        {
+          "name": "Sunshine Media Inc.",
+          "role": "Event enquiries",
+          "url": "https://www.gtaeidbazaar.ca/",
+          "phone": "+14168259275"
+        },
+        {
+          "name": "Sunshine Media Inc.",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/gtaeidbazaar/"
+        }
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Call about vendor bookings",
+        "detail": "The organizer lists 2 p.m. to 1 a.m. on event dates. Call or text to check booth availability for your preferred dates and the cost of participating.",
+        "actionUrl": "https://www.gtaeidbazaar.ca/vendor-opportunities"
+      },
+      "region": "Peel",
+      "municipality": "Mississauga"
+    },
+    {
+      "title": "Grand Eid Bazaar 2027 at IKON",
+      "start": "2027-03-05",
+      "end": "2027-03-10",
+      "allDay": true,
+      "venue": "IKON Event Space, 6887 Dixie Road",
+      "url": "https://www.gtaeidbazaar.ca/",
+      "sourceId": "grand-eid-bazaar-ikon",
+      "source": "Sunshine Media Inc.",
+      "category": "seasonal",
+      "seasonal": true,
+      "price": "unknown",
+      "interests": [
+        "culture",
+        "religion",
+        "seasonal",
+        "markets"
+      ],
+      "contacts": [
+        {
+          "name": "Sunshine Media Inc.",
+          "role": "Event enquiries",
+          "url": "https://www.gtaeidbazaar.ca/",
+          "phone": "+14168259275"
+        },
+        {
+          "name": "Sunshine Media Inc.",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/gtaeidbazaar/"
+        }
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "organizer-invites",
+        "label": "Call about vendor bookings",
+        "detail": "The organizer lists 2 p.m. to 1 a.m. on event dates. Call or text to check booth availability for your preferred dates and the cost of participating.",
+        "actionUrl": "https://www.gtaeidbazaar.ca/vendor-opportunities"
+      },
+      "region": "Peel",
+      "municipality": "Mississauga"
+    },
+    {
+      "title": "Toronto Caribbean Carnival 2027 · Official Launch",
+      "start": "2027-06-12T13:00-04:00",
+      "end": "2027-06-12T22:00-04:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Scarborough Town Centre",
+      "url": "https://torontocarnival.ca/event/official-launch-of-toronto-caribbean-carnival-2027/",
+      "source": "Toronto Caribbean Carnival",
+      "sourceId": "caribbean-carnival-2027",
+      "category": "community",
+      "price": "unknown",
+      "interests": [
+        "culture"
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask the festival organizers",
+        "detail": "Ask which Carnival dates accept community partners, whether displays are permitted and when applications close.",
+        "actionUrl": "https://torontocarnival.ca/contact-us/"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Festival enquiries",
+          "url": "https://torontocarnival.ca/contact-us/"
+        },
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/torontocarnival.ca/"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Caribbean Carnival 2027 · Junior King & Queen Showcase",
+      "start": "2027-07-10T14:00-04:00",
+      "end": "2027-07-10T20:00-04:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Scarborough Town Centre",
+      "url": "https://torontocarnival.ca/event/junior-king-queen-showcase-2027/",
+      "source": "Toronto Caribbean Carnival",
+      "sourceId": "caribbean-carnival-2027",
+      "category": "community",
+      "price": "unknown",
+      "interests": [
+        "culture"
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask the festival organizers",
+        "detail": "Ask which Carnival dates accept community partners, whether displays are permitted and when applications close.",
+        "actionUrl": "https://torontocarnival.ca/contact-us/"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Festival enquiries",
+          "url": "https://torontocarnival.ca/contact-us/"
+        },
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/torontocarnival.ca/"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Caribbean Carnival 2027 · Junior Carnival Parade",
+      "start": "2027-07-17T09:30-04:00",
+      "end": "2027-07-17T20:00-04:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Neilson Park, Scarborough",
+      "url": "https://torontocarnival.ca/event/junior-carnival-parade-2027/",
+      "source": "Toronto Caribbean Carnival",
+      "sourceId": "caribbean-carnival-2027",
+      "category": "community",
+      "price": "unknown",
+      "interests": [
+        "culture"
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask the festival organizers",
+        "detail": "Ask which Carnival dates accept community partners, whether displays are permitted and when applications close.",
+        "actionUrl": "https://torontocarnival.ca/contact-us/"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Festival enquiries",
+          "url": "https://torontocarnival.ca/contact-us/"
+        },
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/torontocarnival.ca/"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Caribbean Carnival 2027 · King & Queen Showcase",
+      "start": "2027-07-29T19:00-04:00",
+      "end": "2027-07-30T00:00-04:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Allan A. Lamport Stadium",
+      "url": "https://torontocarnival.ca/event/king-queen-showcase-2027/",
+      "source": "Toronto Caribbean Carnival",
+      "sourceId": "caribbean-carnival-2027",
+      "category": "community",
+      "price": "unknown",
+      "interests": [
+        "culture"
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask the festival organizers",
+        "detail": "Ask which Carnival dates accept community partners, whether displays are permitted and when applications close.",
+        "actionUrl": "https://torontocarnival.ca/contact-us/"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Festival enquiries",
+          "url": "https://torontocarnival.ca/contact-us/"
+        },
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/torontocarnival.ca/"
+        }
+      ]
+    },
+    {
+      "title": "Toronto Caribbean Carnival 2027 · Grand Parade",
+      "start": "2027-07-31T10:00-04:00",
+      "end": "2027-07-31T20:00-04:00",
+      "allDay": false,
+      "region": "Toronto",
+      "municipality": "Toronto",
+      "venue": "Exhibition Place",
+      "url": "https://torontocarnival.ca/event/grand-parade-2027/",
+      "source": "Toronto Caribbean Carnival",
+      "sourceId": "caribbean-carnival-2027",
+      "category": "community",
+      "price": "unknown",
+      "interests": [
+        "culture"
+      ],
+      "opportunity": {
+        "type": "cultural-festivals",
+        "status": "review",
+        "label": "Ask the festival organizers",
+        "detail": "Ask which Carnival dates accept community partners, whether displays are permitted and when applications close.",
+        "actionUrl": "https://torontocarnival.ca/contact-us/"
+      },
+      "contacts": [
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Festival enquiries",
+          "url": "https://torontocarnival.ca/contact-us/"
+        },
+        {
+          "name": "Toronto Caribbean Carnival",
+          "role": "Organizer on Instagram",
+          "url": "https://www.instagram.com/torontocarnival.ca/"
         }
       ]
     }

@@ -43,6 +43,13 @@
         </fieldset>
       </header>
       <form id="filters" class="filters" role="search" aria-label="Filter events">
+        <fieldset class="event-focus">
+          <legend class="sr-only">Event interests. Match any selection.</legend>
+          <div class="focus-heading">
+            <strong>Interests</strong><span>Match any selection</span>
+            <button type="button" aria-label="Clear interests" hidden>Clear</button>
+          </div>
+        </fieldset>
         <div class="main-filters">
           <label class="search-field">
             <span>Find an event</span>
@@ -92,15 +99,7 @@
           </label>
           <div id="opportunity-type-field" class="opportunity-type-field">
             <span>Opportunity types</span>
-            <select id="opportunity-type" name="type" multiple aria-label="Opportunity types">
-              <option value="cultural-festivals">Cultural &amp; religious festivals</option>
-              <option value="pet-shows">Pet shows &amp; conventions</option>
-              <option value="drive-through">Drive-through experiences</option>
-              <option value="halloween">Halloween events</option>
-              <option value="tech-accessibility">Tech &amp; accessibility summits</option>
-              <option value="holiday-markets">Holiday markets</option>
-              <option value="public-expos">Expos &amp; conventions</option>
-            </select>
+            <select id="opportunity-type" name="type" multiple aria-label="Opportunity types"></select>
           </div>
         </div>
         <div class="extra-filters">
@@ -115,11 +114,15 @@
           </label>
           <label class="checkbox-control">
             <input id="accessibility" name="accessibility" type="checkbox">
-            <span>Accessibility details</span>
+            <span>Access details listed</span>
           </label>
           <label class="checkbox-control">
             <input id="seasonal" name="seasonal" type="checkbox">
             <span>Seasonal events</span>
+          </label>
+          <label class="checkbox-control" title="Listings shared on Luma, Bluesky, Meetup, Eventbrite or Facebook">
+            <input id="social" name="social" type="checkbox">
+            <span>Social listings</span>
           </label>
           <div class="lead-controls">
             <label for="min-lead">Minimum planning time</label>
@@ -166,7 +169,7 @@
     <section id="sources" class="sources shell" aria-labelledby="sources-title">
       <div>
         <h2 id="sources-title">Where the events come from</h2>
-        <p>Listings come from public calendars, organizer pages, and confirmed events shared on public social accounts. Check each organizer’s page for current participation, access, and admission details.</p>
+        <p>We check public calendars and organizer pages daily. <a href="explore.html?mode=calendar&amp;social=1#event-results">Social listings</a> include Luma and Bluesky, plus public feeds linking to Meetup, Facebook and Eventbrite. Check organizer pages for availability.</p>
       </div>
       <div class="source-drawer">
         <details>
@@ -181,7 +184,7 @@
     <div class="shell">
       <a class="brand footer-brand" href="./">Local GTA <strong>Event Scraper</strong></a>
       <p>Events and outreach opportunities in Greater Toronto.</p>
-      <a class="text-button" href="https://rupayon-mission-control.rupayon123.chatgpt.site/report?project=local-gta-events&amp;source=web&amp;context=Explore" rel="noreferrer">Report an issue</a>
+      <a class="text-button" href="mailto:local-gta-events@agentmail.to?subject=Local%20GTA%20Event%20Scraper%20issue%20-%20Explore" rel="noreferrer">Report an issue</a>
     </div>
   </footer>
 

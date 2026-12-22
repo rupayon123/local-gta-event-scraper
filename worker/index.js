@@ -31,7 +31,7 @@ export default {
         throw new Error("PUBLIC_SITE_URL must be an HTTPS site.");
       }
       if (!site.pathname.endsWith("/")) site.pathname += "/";
-      response = await fetch(new URL(path, site), { redirect: "error" });
+      response = await fetch(new URL(path, site), { redirect: "manual" });
     } else {
       response = await env.ASSETS.fetch(`https://assets.local/${path}`);
     }

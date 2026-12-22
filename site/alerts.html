@@ -32,7 +32,7 @@
   <main id="alerts-main" class="shell alerts-page" tabindex="-1">
     <header class="alert-heading">
       <h1>Email alerts</h1>
-      <p>Set up or change the emails you get for new GTA event matches.</p>
+      <p>Get new matches daily, weekly or monthly. Change your filters anytime.</p>
     </header>
 
     <form id="subscription-form" class="alert-form" method="post" action="/api/subscriptions">
@@ -42,6 +42,13 @@
           <legend class="sr-only">Listings to match</legend>
           <label><input type="radio" name="mode" id="mode-opportunities" value="opportunities" checked><span>Opportunities</span></label>
           <label><input type="radio" name="mode" id="mode-calendar" value="calendar"><span>All events</span></label>
+        </fieldset>
+        <fieldset class="event-focus">
+          <legend class="sr-only">Event interests. Match any selection.</legend>
+          <div class="focus-heading">
+            <strong>Interests</strong><span>Match any selection</span>
+            <button type="button" aria-label="Clear interests" hidden>Clear</button>
+          </div>
         </fieldset>
         <div class="alert-fields">
           <label class="alert-field alert-wide">
@@ -73,15 +80,7 @@
           </label>
           <div id="opportunity-type-field" class="alert-field opportunity-type-field">
             <span>Opportunity types</span>
-            <select id="opportunity-type" name="type" multiple aria-label="Opportunity types">
-              <option value="cultural-festivals">Cultural &amp; religious festivals</option>
-              <option value="pet-shows">Pet shows &amp; conventions</option>
-              <option value="drive-through">Drive-through experiences</option>
-              <option value="halloween">Halloween events</option>
-              <option value="tech-accessibility">Tech &amp; accessibility summits</option>
-              <option value="holiday-markets">Holiday markets</option>
-              <option value="public-expos">Expos &amp; conventions</option>
-            </select>
+            <select id="opportunity-type" name="type" multiple aria-label="Opportunity types"></select>
           </div>
           <label id="event-category-field" class="alert-field" hidden>
             <span>Category</span>
@@ -121,12 +120,13 @@
           </div>
         </div>
         <div class="alert-toggles">
-          <label class="checkbox-control"><input id="accessibility" name="accessibility" type="checkbox"><span>Accessibility details</span></label>
+          <label class="checkbox-control"><input id="accessibility" name="accessibility" type="checkbox"><span>Access details listed</span></label>
           <label class="checkbox-control"><input id="seasonal" name="seasonal" type="checkbox"><span>Seasonal events only</span></label>
+          <label class="checkbox-control"><input id="social" name="social" type="checkbox"><span>Social listings</span></label>
         </div>
       </section>
 
-      <section class="alert-panel alert-delivery" aria-labelledby="alert-delivery">
+      <section id="delivery-settings" class="alert-panel alert-delivery" aria-labelledby="alert-delivery">
         <h2 id="alert-delivery">Delivery and confirmation</h2>
         <div class="alert-field">
           <label for="subscribe-cadence">Email frequency</label>
@@ -135,7 +135,7 @@
             <option value="weekly">Weekly</option>
             <option value="monthly">Monthly</option>
           </select>
-          <p id="cadence-help" class="alert-help">Emails go out only when new listings match. Delivery follows Toronto time.</p>
+          <p id="cadence-help" class="alert-help">Only new matches are sent. Schedules follow Toronto time.</p>
         </div>
         <section class="alert-review" aria-labelledby="alert-review-title">
           <h3 id="alert-review-title">Selected settings</h3>
@@ -153,6 +153,10 @@
         <div class="alert-actions">
           <button id="subscribe-button" class="primary-button" type="submit" disabled>Send confirmation link</button>
           <button id="test-email-update" class="secondary-button" type="button">Preview email</button>
+        </div>
+        <div class="alert-test-area">
+          <button id="send-test-email" type="button" class="text-button" disabled>Send test email</button>
+          <p class="alert-help">For confirmed addresses. Try these filters once without changing your subscription.</p>
         </div>
         <p id="subscription-status" class="alert-help" role="status">Checking email alert availability…</p>
         <button id="subscription-retry" class="text-button" type="button" hidden>Retry availability check</button>
@@ -186,7 +190,7 @@
   </main>
   <footer class="site-footer">
     <div class="shell">
-      <a class="text-button" href="https://rupayon-mission-control.rupayon123.chatgpt.site/report?project=local-gta-events&amp;source=web&amp;context=Email%20alerts" rel="noreferrer">Report an issue</a>
+      <a class="text-button" href="mailto:local-gta-events@agentmail.to?subject=Local%20GTA%20Event%20Scraper%20issue%20-%20Email%20alerts" rel="noreferrer">Report an issue</a>
     </div>
   </footer>
 </body>
