@@ -45,6 +45,14 @@ class PublicDirectoryTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assert_report_dialog((ROOT / f"site/{name}.html").read_text(), context)
 
+    def test_help_explains_traffic_counts_and_browser_opt_out(self):
+        guide = (ROOT / "site/how-to.html").read_text()
+        privacy = re.search(r'<section id="privacy".*?</section>', guide, re.S)
+        self.assertIsNotNone(privacy)
+        for detail in ("ticket form", "five-minute totals", "30 days", "no cookies",
+                       "no page URLs", "Do Not Track", "Global Privacy Control"):
+            self.assertIn(detail, privacy.group())
+
     def test_canonical_sitemap_and_links_stay_in_sync(self):
         registry = json.loads((ROOT / "config/sources.json").read_text())
         self.assertEqual(set(REGIONS), {s["region"] for s in registry})

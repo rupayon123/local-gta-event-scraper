@@ -242,6 +242,23 @@
   font-size: .92rem;
 }
 
+.site-privacy {
+  border-top: 1px solid var(--rule);
+  padding-top: 1.15rem;
+  scroll-margin-top: 1rem;
+}
+
+.site-privacy h2 {
+  color: var(--ink);
+  font-size: 1.15rem;
+  letter-spacing: -.02em;
+}
+
+.site-privacy p {
+  max-width: 76ch;
+  margin-bottom: .5rem;
+}
+
 @media (max-width: 730px) {
   .how-to-paths {
     grid-template-columns: 1fr;

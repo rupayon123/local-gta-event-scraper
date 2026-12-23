@@ -628,10 +628,42 @@
     document.body.append(host);
     dialog.showModal();
     heading.focus();
+    count('open');
+  }
+
+  // One anonymous count per document, plus one per popup opening. Never send
+  // a page URL, ticket, visitor identifier or browser storage to this endpoint.
+  function trafficSite() {
+    if (location.origin === hub) return /^\/report\/?$/.test(location.pathname) ? 'mission-control' : null;
+    if (location.origin === 'https://rupayon123.github.io') {
+      const project = location.pathname.split('/')[1];
+      return ['project-dex','sakura','weekzer0'].includes(project) ? project : null;
+    }
+    return new Map([
+      ['https://local-gta-event-scraper.pages.dev', 'local-gta-events'],
+      ['https://gta-free-stem.pages.dev', 'gta-free-stem'],
+      ['https://weekzer0-frosh-live.vercel.app', 'frosh-demo'],
+      ['https://lassonde-frosh.vercel.app', 'lassonde'],
+      ['https://lassonde-frosh-2026.vercel.app', 'lassonde-2026'],
+      ['https://piphacklup.vercel.app', 'piphacklup'],
+      ['https://all-in-one-resume-builder-job-assis.vercel.app', 'resume-assistant']
+    ]).get(location.origin);
+  }
+  function count(kind) {
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+    const site = trafficSite();
+    if (!site) return;
+    void fetch(hub + '/api/traffic/' + site + '/' + kind, {
+      method:'POST', mode:'cors', credentials:'omit', referrerPolicy:'no-referrer',
+      redirect:'error', keepalive:true
+    }).catch(() => {});
   }
 
   // Ordinary links remain usable without JavaScript, in new tabs and in native wrappers.
-  if (location.origin === hub || !/^https?:$/.test(location.protocol) || window.Capacitor?.isNativePlatform?.()) return;
+  if (!/^https?:$/.test(location.protocol) || window.Capacitor?.isNativePlatform?.()) return;
+  if (document.prerendering) document.addEventListener('prerenderingchange', () => count('view'), {once:true});
+  else count('view');
+  if (location.origin === hub) return;
   document.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = event.composedPath().find(node => node instanceof HTMLAnchorElement);
