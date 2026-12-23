@@ -1,5 +1,20 @@
 # Local GTA & Ontario Event Hunter
 
+[Explore events](https://local-gta-event-scraper.pages.dev/explore) · [Open the calendar](https://local-gta-event-scraper.pages.dev/explore?mode=calendar)
+
+## Screenshots
+
+[![Desktop event results with attendance estimates, organizer participation details, and save actions](docs/screenshots/event-attendance-desktop.png)](https://local-gta-event-scraper.pages.dev/explore)
+
+<details>
+<summary>Calendar and mobile event details</summary>
+
+| Calendar | Mobile event details |
+| --- | --- |
+| <img src="docs/screenshots/event-calendar.jpg" width="560" alt="Month calendar with day counts and multi-day event spans"> | <img src="docs/screenshots/event-attendance-mobile.png" width="250" alt="Mobile event card with a source-linked attendance estimate and organizer contact options"> |
+
+</details>
+
 [Browse by region](https://local-gta-event-scraper.pages.dev/events) includes the five Greater Toronto regions, Hamilton, London, Guelph, Kitchener, Waterloo, Kingston, Ottawa, Huron, Muskoka, Niagara, Simcoe and Sudbury. Choose GTA only to keep a local search. New regional sources use a one-year window where the publisher provides dates that far ahead.
 
 Each publication builds static HTML for regional calendars, interests and individual opportunities. It includes a public sitemap and a 404 page for expired listings. Only specific in-person events with published location details have Event structured data. Saved lists stay local. After verifying the hosted files, the release workflow notifies IndexNow of changed, new and removed public URLs. Set the repository variable `INDEXNOW_ENABLED` to `false` to disable notifications. Submission does not guarantee search placement.
