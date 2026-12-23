@@ -29,6 +29,14 @@ MAX_PAGES = 12
 CAMPUS_PARTNERS = {"utsc-welcome", "waterloo-university", "gta-campus", "waterloo-colleges", "hamilton-campus", "guelph-campus"}
 USER_AGENT = "AroundTheGTA-Events/1.0 (public events index)"
 CANCELLED = {"canceled", "cancelled", "postponed", "eventcancelled", "eventpostponed"}
+# THEMUSEUM mixes opening schedules with public programs in the same iCal.
+# Match whole titles so shows such as "Noon Year" and after-hours programs stay.
+MUSEUM_NOTICE = re.compile(
+    r"(?:themuseum\s+)?(?:(?:is |will be )?closed(?: today| for .+)?"
+    r"|(?:(?:winter|spring|march|summer|fall)(?: break)? |holiday |special |regular |extended |operating |opening )?hours"
+    r"|(?:new year['’]?s? (?:day|eve)|christmas (?:day|eve)|boxing day|canada day)(?: hours)?)"
+    r"[.!]?", re.I,
+)
 NON_EVENT_TITLE = re.compile(
     r"^(?:"
     r"(?:[\w' .’&-]{1,50} )?(?:libraries|library|branch|office|city hall|town hall|community centre)"
@@ -280,6 +288,8 @@ def _normalize(raw, source, base, window_start, window_end):
     title = clean_text(raw.get("title"), 180)
     labelled_cancelled = title.startswith(("CANCELLED ", "CANCELED ", "POSTPONED "))
     if not title or start is None or labelled_cancelled or NON_EVENT_TITLE.search(title):
+        return None
+    if source.get("id") == "kitchener-themuseum" and MUSEUM_NOTICE.fullmatch(title):
         return None
     if ("library" in source.get("name", "").lower()
             and re.fullmatch(r"new year['’]?s? day|christmas day|boxing day", title, re.I)):

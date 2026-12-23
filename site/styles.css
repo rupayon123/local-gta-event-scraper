@@ -412,7 +412,7 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .welcome-copy h1 {
   width: fit-content;
   margin-bottom: .95rem;
-  font-size: clamp(3.05rem, 5.45vw, 5rem);
+  font-size: clamp(2.1rem, 4.1vw, 3.8rem);
   font-weight: 680;
   line-height: 1;
   letter-spacing: -.062em;
@@ -526,7 +526,7 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
     padding-block: 1rem;
   }
   .welcome-copy { max-width: 27rem; padding: 0; text-align: center; }
-  .welcome-copy h1 { margin: 0 auto .55rem; font-size: clamp(2.45rem, 10.5vw, 3.5rem); }
+  .welcome-copy h1 { margin: 0 auto .55rem; font-size: clamp(1.78rem, 9.1vw, 2.85rem); }
   .welcome-copy p { margin: 0 auto .9rem; font-size: 1.02rem; }
   .welcome-actions { justify-content: center; }
 }
@@ -814,4 +814,15 @@ details[open] > summary::after { transform: rotate(180deg); }
 p.event-attendance[data-kind="unknown"] {
   color: var(--soft-ink);
   font-weight: 450;
+}
+
+/* Keep the two parts of the name together as navigation contracts. */
+.masthead .brand span { line-height: 1.12; }
+.brand strong { white-space: nowrap; }
+@media (max-width: 65rem) {
+  .masthead .brand { white-space: normal; font-size: 1rem; }
+  .masthead .brand strong { display: block; }
+}
+@media (max-width: 380px) {
+  .welcome-copy h1 { font-size: 8.8vw; }
 }

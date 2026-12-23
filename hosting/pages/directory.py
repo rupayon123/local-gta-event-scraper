@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from event_details import attendance_line, detail, event_ld, event_path
 
 BASE = "https://local-gta-event-scraper.pages.dev"
-BRAND = "Local GTA Event Scraper"
+BRAND = "Local GTA & Ontario Event Hunter"
 CORE = ["/", "/explore", "/calendar", "/alerts", "/how-to"]
 REGIONS = ["Toronto", "York", "Peel", "Durham", "Halton",
            "Guelph", "Hamilton", "Huron", "Kingston", "London", "Muskoka", "Niagara", "Ottawa", "Simcoe", "Sudbury", "Waterloo"]
@@ -91,7 +91,7 @@ def frame(header, path, title, description, content, schema=None, event=False):
 {head}
 <meta property="og:locale" content="en_CA">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="{BRAND}">
+<meta property="og:site_name" content="{esc(BRAND)}">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
@@ -110,7 +110,7 @@ def frame(header, path, title, description, content, schema=None, event=False):
 {header}
 <main id="directory" class="shell directory" tabindex="-1">{content}</main>
 <footer class="site-footer"><div class="shell">
-<a class="brand footer-brand" href="/">Local GTA <strong>Event Scraper</strong></a>
+<a class="brand footer-brand" href="/">Local GTA &amp; Ontario <strong>Event Hunter</strong></a>
 <a class="text-button" href="/events">Browse events by region</a>
 <a class="text-button" href="/explore#sources">Calendar sources</a>
 <a class="text-button" href="/alerts">Get email alerts</a>
@@ -188,6 +188,8 @@ def build(root, feed):
     regions, interests = defaultdict(list), defaultdict(list)
     for row in events:
         regions[row["region"]].append(row)
+        if row["region"] == "Waterloo" and (row.get("municipality") or "").strip().casefold() == "kitchener":
+            regions["Kitchener"].append(row)
         for tag in topics(row):
             interests[tag].append(row)
 
@@ -219,13 +221,13 @@ def build(root, feed):
             publish(page_url(slug, page), title, description, body)
 
     cards, links = [], []
-    for name in REGIONS:
+    for name in [*REGIONS[:5], *sorted([*REGIONS[5:], "Kitchener"])]:
         if not regions[name]:
             continue
         slug = name.lower()
         area = {"Simcoe": "Barrie and Innisfil", "Huron": "Goderich and Huron County", "Ottawa": "Ottawa and Nepean",
                 "Muskoka": "Huntsville and Muskoka", "Niagara": "St. Catharines and Niagara", "Sudbury": "Greater Sudbury",
-                "Waterloo": "Kitchener and Waterloo", "London": "London, Ontario"}.get(name, name)
+                "Waterloo": "Waterloo Region", "London": "London, Ontario"}.get(name, name)
         heading = area + (" Region" if name in ("Peel", "Durham", "York", "Halton") else "") + " events"
         collection(slug, heading, regions[name], "?mode=calendar&region=" + name)
         cards.append(f'<li><a href="/events/{slug}"><strong>{name}</strong><span>{len(regions[name]):,} listings</span></a></li>')

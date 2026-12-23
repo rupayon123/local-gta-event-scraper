@@ -344,7 +344,7 @@ async function openPreview() {
     const samples = matches.slice(0, 4).map((event) => previewEvent(event, now)).filter(Boolean);
     const subject = document.createElement('p');
     subject.className = 'preview-subject';
-    subject.textContent = 'Sample subject: GTA event matches | Local GTA Event Scraper';
+    subject.textContent = 'Sample subject: Event matches | Local GTA & Ontario Event Hunter';
     previewStatus.textContent = `Showing ${samples.length} of ${matches.length.toLocaleString('en-CA')} current matches.`;
     previewContent.replaceChildren(subject, settings, ...samples);
   } catch {

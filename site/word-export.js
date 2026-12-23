@@ -131,7 +131,7 @@ export function wordFile(events) {
     'word/styles.xml': styles,
     'word/footer1.xml': `<w:ftr xmlns:w="${word}"><w:p><w:pPr><w:pStyle w:val="Metadata"/>
       <w:tabs><w:tab w:val="right" w:pos="9360"/></w:tabs></w:pPr>
-      ${run('Local GTA Event Scraper')}<w:r><w:tab/></w:r><w:fldSimple w:instr="PAGE"/></w:p></w:ftr>`,
+      ${run('Local GTA & Ontario Event Hunter')}<w:r><w:tab/></w:r><w:fldSimple w:instr="PAGE"/></w:p></w:ftr>`,
     'word/_rels/document.xml.rels': relationships(links),
   }, {
     'word/document.xml': docx + '.document.main+xml',

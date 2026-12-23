@@ -1,8 +1,8 @@
 import {sendAgentMail, sendAgentMailDigest} from './agentmail.js';
-import {matchesCampus, validCampus, matchesRegion, REGIONS, campusLabel} from '../site/campus.js';
+import {matchesCampus, validCampus, matchesRegion, REGION_FILTERS, campusLabel} from '../site/campus.js';
 import {FOCUS_LABELS, matchesFocus, eventFocusLabels, extraKeywords, matchesOpportunity, ACTIONS, EVENT_FORMATS} from '../site/event-focus.js';
 
-const BRAND = 'Local GTA Event Scraper';
+const BRAND = 'Local GTA & Ontario Event Hunter';
 const ROOT = '/api/subscriptions';
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -16,7 +16,7 @@ const MAX_DIGEST_ENTRY_BYTES = 24_000;
 // Preserve the narrower scope of existing subscriptions until the owner
 // confirms a change. New forms offer a single healthcare selection.
 const ALERT_FOCUS = new Map([...FOCUS_LABELS, ['doctors', 'Doctors'], ['nurses', 'Nurses']]);
-const REGION_OPTIONS = new Set([...REGIONS, 'GTA']);
+const REGION_OPTIONS = new Set(REGION_FILTERS);
 const PRICES = new Set(['all', 'free', 'paid', 'unknown']);
 const DATE_RANGES = new Map([
   ['all', {label: 'Any date'}],
@@ -148,7 +148,7 @@ function filtersText(filters) {
     ? opportunityLabels.join(', ') || 'All community opportunities' : 'Full event calendar';
   return [
     view,
-    filters.regions.map(v => v === 'GTA' ? 'GTA only' : v).join(', ') || 'All areas',
+    filters.regions.map(v => v === 'GTA' ? 'GTA only' : v === 'Waterloo' ? 'Waterloo Region' : v).join(', ') || 'All areas',
     campusLabel(filters.campus),
     filters.focus?.map((key) => ALERT_FOCUS.get(key)).join(', '),
     filters.mode === 'calendar' && (categories.join(', ') || 'All event types'),
@@ -181,7 +181,7 @@ function page(env, title, message, {path, token, action, status = 200} = {}) {
       button{font:inherit;background:#151515;color:#fff;padding:.65rem 1rem;border:0;border-radius:.35rem;cursor:pointer}
       a{color:#151515}button:focus-visible,a:focus-visible{outline:3px solid #151515;outline-offset:4px}
     </style></head><body><main><p>${BRAND}</p><h1>${title}</h1><p>${message}</p>
-    ${form}<p><a href="${escapeHtml(explorerUrl(env)?.href || '/explore.html')}">Browse GTA events</a></p></main></body></html>`, {
+    ${form}<p><a href="${escapeHtml(explorerUrl(env)?.href || '/explore.html')}">Browse Ontario events</a></p></main></body></html>`, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -413,8 +413,8 @@ async function sendConfirmation(env, origin, email, filters, now, accepted) {
   const message = {
     from: env.MAIL_FROM,
     to: [email],
-    subject: `Confirm your GTA event alerts | ${BRAND}`,
-    text: `Confirm to receive newly listed GTA events that match your filters on your chosen schedule.\n\n`
+    subject: `Confirm your event alerts | ${BRAND}`,
+    text: `Confirm to receive newly listed events that match your filters on your chosen schedule.\n\n`
       + `${filtersText(filters)}\n\nConfirm your filters:\n${confirmUrl}\n\n`
       + `This link expires in 24 hours. If you didn’t request these alerts, you can ignore this message.\n\n`
       + senderFooter(env),
@@ -498,7 +498,7 @@ async function requestTestEmail(request, env, email, filters, eventIds) {
     to: [subscriber.email],
     subject: `Test email | ${BRAND}`,
     text: 'This is a test of your event alerts. Your saved filters and schedule are unchanged.\n\n'
-      + `${sample}\n\nBrowse GTA events:\n${explorerUrl(env).href}\n\n`
+      + `${sample}\n\nBrowse Ontario events:\n${explorerUrl(env).href}\n\n`
       + `Unsubscribe:\n${unsubscribeUrl}\n\n${senderFooter(env)}`,
     headers: {
       'List-Unsubscribe': `<${unsubscribeUrl}>`,
@@ -568,7 +568,7 @@ async function unsubscribe(request, env, token, oneClick) {
   const id = await unsubscribeId(env, token);
   if (!id) return invalidLink(env);
   if (request.method === 'GET') {
-    return page(env, 'Unsubscribe from event alerts', 'Turn off email updates from Local GTA Event Scraper.', {
+    return page(env, 'Unsubscribe from event alerts', 'Turn off email updates from Local GTA & Ontario Event Hunter.', {
       action: 'Unsubscribe', path: `${ROOT}/unsubscribe`, token,
     });
   }
@@ -939,7 +939,7 @@ async function digestPayload(env, staged, subscribers) {
     return {
       from: env.MAIL_FROM,
       to: [subscriber.email],
-      subject: `${count} new GTA ${count === 1 ? 'event' : 'events'} | ${BRAND}`,
+      subject: `${count} new ${count === 1 ? 'event' : 'events'} | ${BRAND}`,
       text: `${countLine}\n${filtersText(filters)}\n\n${entry.lines.join('\n\n')}\n\n`
         + `${browse}\n${searchUrl(env, filters)}\n\n`
         + `Unsubscribe:\n${unsubscribeUrl}\n\n${senderFooter(env)}`,

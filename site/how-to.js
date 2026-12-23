@@ -55,3 +55,13 @@ download.addEventListener('click', async () => {
     download.disabled = false;
   }
 });
+
+document.querySelector('#copy-agent-prompt').addEventListener('click', async () => {
+  const message = document.querySelector('#agent-prompt-status');
+  try {
+    await copyText(document.querySelector('.how-to-skill-example p').textContent);
+    message.textContent = 'Example copied';
+  } catch {
+    message.textContent = 'Select and copy the text above.';
+  }
+});

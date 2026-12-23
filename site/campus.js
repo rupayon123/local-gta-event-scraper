@@ -63,7 +63,13 @@ export function populateCampuses(select) {
 
 export const GTA_REGIONS = ['Toronto', 'Durham', 'York', 'Peel', 'Halton'];
 export const REGIONS = [...GTA_REGIONS, 'Guelph', 'Hamilton', 'Huron', 'Kingston', 'London', 'Muskoka', 'Niagara', 'Ottawa', 'Simcoe', 'Sudbury', 'Waterloo'];
+// Selectors also include geographic subsets of the source regions.
+export const REGION_FILTERS = [...REGIONS, 'GTA', 'Kitchener'];
 export function matchesRegion(event, region) {
+  if (region === 'Kitchener') {
+    return event.region === 'Waterloo' && typeof event.municipality === 'string'
+      && event.municipality.trim().toLowerCase() === 'kitchener';
+  }
   return !region || (region === 'GTA' ? GTA_REGIONS.includes(event.region) : event.region === region);
 }
 export function campusLabel(campus) {

@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Guide to Alerts, Exports &amp; Copilot | Local GTA Event Scraper</title>
+  <title>Guide to Alerts, Exports &amp; Copilot | Local GTA &amp; Ontario Event Hunter</title>
   <meta name="description" content="Learn to set up event alerts, organize a shortlist and export events to Excel or Word. Use Microsoft 365 Copilot or an AI agent to plan outreach.">
   <link rel="canonical" href="https://local-gta-event-scraper.pages.dev/how-to">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Local GTA Event Scraper">
+  <meta property="og:site_name" content="Local GTA &amp; Ontario Event Hunter">
   <meta property="og:locale" content="en_CA">
-  <meta property="og:title" content="Guide to Alerts, Exports &amp; Copilot | Local GTA Event Scraper">
+  <meta property="og:title" content="Guide to Alerts, Exports &amp; Copilot | Local GTA &amp; Ontario Event Hunter">
   <meta property="og:description" content="Learn to set up event alerts, organize a shortlist and export events to Excel or Word. Use Microsoft 365 Copilot or an AI agent to plan outreach.">
   <meta property="og:url" content="https://local-gta-event-scraper.pages.dev/how-to">
   <meta property="og:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="128">
   <meta property="og:image:height" content="128">
-  <meta property="og:image:alt" content="Local GTA Event Scraper logo">
+  <meta property="og:image:alt" content="Local GTA &amp; Ontario Event Hunter logo">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Guide to Alerts, Exports &amp; Copilot | Local GTA Event Scraper">
+  <meta name="twitter:title" content="Guide to Alerts, Exports &amp; Copilot | Local GTA &amp; Ontario Event Hunter">
   <meta name="twitter:description" content="Learn to set up event alerts, organize a shortlist and export events to Excel or Word. Use Microsoft 365 Copilot or an AI agent to plan outreach.">
   <meta name="twitter:image" content="https://local-gta-event-scraper.pages.dev/assets/local-gta-logo.png">
-  <meta name="twitter:image:alt" content="Local GTA Event Scraper logo">
+  <meta name="twitter:image:alt" content="Local GTA &amp; Ontario Event Hunter logo">
   <link rel="icon" type="image/png" sizes="128x128" href="assets/local-gta-logo.png">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
@@ -34,9 +34,9 @@
   <a class="skip-link" href="#how-to">Skip to the guide</a>
   <header class="site-header">
     <div class="shell masthead">
-      <a class="brand" href="./" aria-label="Local GTA Event Scraper, home">
+      <a class="brand" href="./" aria-label="Local GTA &amp; Ontario Event Hunter, home">
         <img class="brand-mark" src="assets/local-gta-logo.png" alt="" width="32" height="32">
-        <span>Local GTA <strong>Event Scraper</strong></span>
+        <span>Local GTA &amp; Ontario <strong>Event Hunter</strong></span>
       </a>
       <nav class="site-nav" aria-label="Main">
         <a href="explore.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/></svg><span>Explore</span></a>
@@ -125,13 +125,13 @@
         <div class="skill-intro"><h2 id="skill-heading">AI agents &amp; Copilot</h2><a class="text-button" href="#copilot">Jump to Microsoft 365 Copilot ↓</a></div>
         <section class="agent-install" aria-labelledby="agent-heading">
           <h3 id="agent-heading">Agent Skill</h3>
-          <p>Search by region, date and event type from Codex, Claude Code, Cursor, Grok or Google Antigravity.</p>
+          <p>Find events near your business with Codex, Claude Code, Cursor, Grok or Google Antigravity. Rank them by audience, lead time and how you want to participate.</p>
           <div class="how-to-skill-download">
             <a class="primary-button" href="downloads/local-gta-events.zip" download>
               Download the Agent Skill
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
             </a>
-            <p>ZIP file · Requires Python 3.9+ and internet access</p>
+            <p>ZIP file · Python 3.9+ and internet access</p>
           </div>
           <ol class="how-to-skill-steps">
             <li>
@@ -153,11 +153,21 @@
               </dl>
             </li>
             <li>
-              <h4>Ask for events</h4>
-              <p>Start a new local agent session and name the skill in your request.</p>
+              <h4>Plan your outreach</h4>
+              <p>Start a new session and adapt this example. Distances are approximate, measured between town centres.</p>
               <blockquote class="how-to-skill-example">
-                <p>Use local-gta-events to find exhibitor opportunities in Toronto and York over the next four weeks. Include dates, organizer contacts, and application links where available.</p>
+                <p>Use local-gta-events and our campaign brief to find exhibitor opportunities within 60 km of Kitchener over the next eight weeks. Give us two weeks to prepare. Show attendance, deadlines and contacts. Check our outreach history and draft a first email for the best new match. Leave it unsent.</p>
               </blockquote>
+              <button type="button" class="text-button" id="copy-agent-prompt">Copy example</button>
+              <span role="status" id="agent-prompt-status"></span>
+            </li>
+            <li>
+              <h4>Choose a reminder</h4>
+              <p>Ask your agent for a daily, weekly or monthly briefing, or pick your own schedule. An agent with scheduling can run the search for you. Otherwise, ask for a calendar reminder to run it yourself.</p>
+            </li>
+            <li>
+              <h4>Keep your skill up to date</h4>
+              <p>Every search uses the live calendar. Searches also check for skill updates. Approve an update in your agent to install it. If your copy predates update checks, download the new folder once.</p>
             </li>
           </ol>
         </section>
@@ -192,7 +202,7 @@
 
   <footer class="site-footer">
     <div class="shell">
-      <a class="brand footer-brand" href="./">Local GTA <strong>Event Scraper</strong></a>
+      <a class="brand footer-brand" href="./">Local GTA &amp; Ontario <strong>Event Hunter</strong></a>
       <a class="text-button" href="/events">Browse events by region</a>
       <a class="primary-button help-link" href="https://rupayon-mission-control.rupayon123.chatgpt.site/report?project=local-gta-events&amp;source=web&amp;context=How%20to"
          aria-haspopup="dialog" rel="noreferrer">

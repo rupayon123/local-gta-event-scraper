@@ -9,6 +9,7 @@
   X-Robots-Tag: noindex
 
 /downloads/*
+  Cache-Control: no-cache, must-revalidate
   X-Robots-Tag: noindex
 
 /agent-skill/*

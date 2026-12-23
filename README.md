@@ -1,6 +1,6 @@
-# Local GTA Event Scraper
+# Local GTA & Ontario Event Hunter
 
-[Browse by region](https://local-gta-event-scraper.pages.dev/events) includes the five Greater Toronto regions, Hamilton, London, Guelph, Waterloo, Kingston, Ottawa, Huron, Muskoka, Niagara, Simcoe and Sudbury. Choose GTA only to keep a local search. New regional sources use a one-year window where the publisher provides dates that far ahead.
+[Browse by region](https://local-gta-event-scraper.pages.dev/events) includes the five Greater Toronto regions, Hamilton, London, Guelph, Kitchener, Waterloo, Kingston, Ottawa, Huron, Muskoka, Niagara, Simcoe and Sudbury. Choose GTA only to keep a local search. New regional sources use a one-year window where the publisher provides dates that far ahead.
 
 Each publication builds static HTML for regional calendars, interests and individual opportunities. It includes a public sitemap and a 404 page for expired listings. Only specific in-person events with published location details have Event structured data. Saved lists stay local. After verifying the hosted files, the release workflow notifies IndexNow of changed, new and removed public URLs. Set the repository variable `INDEXNOW_ENABLED` to `false` to disable notifications. Submission does not guarantee search placement.
 
@@ -14,7 +14,11 @@ Social discovery checks Luma calendars and selected public Bluesky organizer fee
 
 [Microsoft 365 Copilot](https://local-gta-event-scraper.pages.dev/how-to#ai-agent) users can download the current opportunities as a single Excel table and copy an editable outreach prompt. Saved → Copy for Copilot includes only the selected events in their chosen order. Larger selections download as an Excel table with a separate prompt. The site never uploads these files to Microsoft or sends drafts. Use a work account and follow your organization’s data sharing rules.
 
-[Download the AI agent skill](https://local-gta-event-scraper.pages.dev/downloads/local-gta-events.zip) for read-only searches by audience, interest, participation option, source, region or planning time. Its command-line script needs Python 3.9 or newer.
+[Download the AI agent skill](https://local-gta-event-scraper.pages.dev/downloads/local-gta-events.zip) for read-only searches by audience, interest, participation option, source, region or planning time. Its command-line script needs Python 3.9 or newer. Use `--region Kitchener` for the city, `--region Waterloo` for the region or `--near Kitchener --radius-km 60` for approximate straight-line distances between municipalities. Add `--brief` to rank candidates and prepare unsent first-contact drafts. Scheduling depends on the agent. A local calendar reminder can prompt someone to run the next briefing.
+
+The Pages build packages the skill and computes its version from the contents. The installed search checks for updates while fetching the current public feed. Use `python3 scripts/update_skill.py --check` and, after review, `python3 scripts/update_skill.py --apply` inside the skill directory. Existing installations from before the updater require a fresh download. Keep private business information and outreach history outside the skill directory.
+
+Event cards distinguish forecasts, registrations and RSVPs from limits, venue seats, previous turnout and library program averages. Aggregate counts come from public event feeds. Reviewed editions in `config/attendance.json` must match the exact event title, URL and local start day. Library statistics in `config/library-attendance.json` use the 2025 [Ontario public library statistics](https://data.ontario.ca/en/dataset/ontario-public-library-statistics), with attendance and session counts stored in that order. No figure means that a verified count is unavailable.
 
 [Campus events](https://local-gta-event-scraper.pages.dev/explore?mode=calendar&campus=all) come from university, college and student union calendars or reviewed institutional listings. Choose one school or all campuses. Frosh & orientation includes welcome activities when dates are published. Post-secondary students also covers off-campus events aimed at students. A campus listing does not imply public admission or open sponsorship.
 

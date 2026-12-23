@@ -111,7 +111,7 @@ function utcStamp(value) {
 
 export function calendarFile(events) {
   const now = new Date();
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Local GTA Event Scraper//Saved events//EN', 'CALSCALE:GREGORIAN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Local GTA & Ontario Event Hunter//Saved events//EN', 'CALSCALE:GREGORIAN'];
   for (const event of events) {
     lines.push('BEGIN:VEVENT', 'UID:' + calendarText(event.id) + '@local-gta-event-scraper.pages.dev',
       'DTSTAMP:' + utcStamp(now), 'SUMMARY:' + calendarText(event.title));
@@ -214,7 +214,7 @@ export function printPdf(events) {
   add(report, 'style', printStyles);
   const header = add(report, 'header');
   add(header, 'h1', 'Saved events');
-  add(header, 'p', 'Local GTA Event Scraper · ' + events.length + (events.length === 1 ? ' event' : ' events') + ' · Toronto time');
+  add(header, 'p', 'Local GTA & Ontario Event Hunter · ' + events.length + (events.length === 1 ? ' event' : ' events') + ' · Toronto time');
   events.forEach((event, index) => printableEvent(report, event, index));
   document.body.append(report);
   const cleanup = () => report.remove();

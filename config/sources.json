@@ -2248,6 +2248,25 @@
     "venue": "273 Bloor Street West"
   },
   {
+    "id": "kitchener-themuseum",
+    "name": "THEMUSEUM Kitchener",
+    "kind": "ics",
+    "region": "Waterloo",
+    "municipality": "Kitchener",
+    "preferVenueCity": true,
+    "url": "https://themuseum.ca/events/ical/",
+    "pageUrl": "https://themuseum.ca/events/",
+    "contacts": [
+      {
+        "name": "THEMUSEUM",
+        "role": "General inquiries",
+        "email": "info@themuseum.ca",
+        "phone": "519-749-9387",
+        "url": "https://themuseum.ca/contact/"
+      }
+    ]
+  },
+  {
     "id": "uw-wusa",
     "name": "Waterloo Undergraduate Student Association",
     "kind": "waterloo-university",

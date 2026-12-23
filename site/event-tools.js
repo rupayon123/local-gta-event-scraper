@@ -367,7 +367,7 @@ export function formatEventBrief(event, now = new Date()) {
 
 export function formatSavedBrief(events, now = new Date()) {
   const sections = events.map((event) => formatEventBrief(event, now)).filter(Boolean);
-  return ['Local GTA Event Scraper · Saved event briefs', ...sections].join('\n\n');
+  return ['Local GTA & Ontario Event Hunter · Saved event briefs', ...sections].join('\n\n');
 }
 
 export async function copyText(text) {

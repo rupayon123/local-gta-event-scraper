@@ -23,6 +23,19 @@ class RefreshTests(unittest.TestCase):
         self.assertIsNotNone(listing("Christmas Day Concert"))
         self.assertIsNotNone(listing("New Year Day", "Community temple"))
 
+    def test_themuseum_skips_schedule_notices_and_keeps_actual_programs(self):
+        from event_sources import _normalize
+        def listing(title, source="kitchener-themuseum"):
+            return _normalize({"title": title, "start": "2026-12-31", "url": "https://example.org/event/"},
+                              {"id": source}, "https://example.org/", datetime(2026, 12, 1).date(),
+                              datetime(2027, 1, 5).date())
+        for title in ("THEMUSEUM is Closed Today", "Winter Break Hours", "New Years Eve", "New Years Day",
+                      "THEMUSEUM Holiday Hours", "March Break Hours", "Closed for maintenance"):
+            self.assertIsNone(listing(title), title)
+        for title in ("Noon Year 2027", "Museum After Hours", "New Year’s Eve Party", "StarLab Star Show"):
+            self.assertIsNotNone(listing(title), title)
+        self.assertIsNotNone(listing("New Years Eve", "city-waterfront"))
+
     def test_first_refresh_then_new_events_and_partial_outage(self):
         registry = [
             {"id": name, "name": name, "url": f"https://example.com/{name}", "region": region}

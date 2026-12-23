@@ -766,7 +766,7 @@ test('Brevo uses the generic sender and delivers an event brief with Toronto lea
   assert.deepEqual(await availability.json(), {enabled: true, capacity: {limit: 65, remaining: 65, full: false}});
   const registered = await signup(env, {dateRange: 'week', minLeadDays: 3, opportunityType: 'holiday-markets'});
   assert.equal(registered.status, 202);
-  assert.deepEqual(sent[0].sender, {name: 'Local GTA Event Scraper', email: 'project-alerts@example.net'});
+  assert.deepEqual(sent[0].sender, {name: 'Local GTA & Ontario Event Hunter', email: 'project-alerts@example.net'});
   assert.deepEqual(sent[0].to, [{email: inbox}]);
   assert.match(sent[0].headers.idempotencyKey, /^[a-f0-9-]{36}$/);
   assert.match(sent[0].textContent, /At least 3 days before the event/);
@@ -975,4 +975,27 @@ test('availability cannot advertise free spots when the database is down', async
   const availability = await handleSubscriptionRequest(new Request(endpoint), env);
   assert.equal(availability.status, 503);
   assert.deepEqual(await availability.json(), {enabled: false, capacity: null});
+});
+
+test('Kitchener subscriptions include only events in the city and preserve the filter in Explore', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  t.mock.method(Date, 'now', () => now);
+  const response = await signup(env, {mode: 'calendar', regions: ['Kitchener']});
+  assert.equal(response.status, 202);
+  assert.match(mail[0].data.text, /Kitchener/);
+  const token = mail[0].data.text.match(/confirm\?token=([a-f0-9]+)/)[1];
+  assert.equal((await buttonPost(`${endpoint}/confirm`, token, env)).status, 200);
+  sqlite.prepare('UPDATE subscriptions SET confirmed_at = ?').run(now - 10000);
+  const events = ['Kitchener', 'Waterloo', 'Cambridge'].map((municipality, index) => ({
+    region: 'Waterloo', municipality, id: String(index), title: 'Festival ' + index,
+    start: '2026-12-24', allDay: true, url: 'https://events.example.net/' + index,
+    discoveredAt: new Date(now - 5000).toISOString(),
+  }));
+  assert.deepEqual(await sendDailyDigests(env, {updatedAt: new Date(now).toISOString(), events}),
+    {status: 'sent', sent: 1});
+  const text = mail[1].data[0].text;
+  assert.match(text, /Festival 0/);
+  assert.doesNotMatch(text, /Festival [12]/);
+  assert.match(text, /[?&]region=Kitchener(?:&|\s|$)/);
 });

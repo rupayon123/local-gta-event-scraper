@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Find events in the public Local GTA Event Scraper calendar."""
+"""Find events in the public Local GTA & Ontario Event Hunter calendar."""
 
 import argparse
 import http.client
 import json
 import re
+from pathlib import Path
 import sys
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
@@ -12,10 +13,13 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from outreach import relevance, contact_plan
+
 FEED = "https://local-gta-event-scraper.pages.dev/data/events.json"
 MAX_FEED_BYTES = 64 * 1024 * 1024
 GTA = ("toronto", "durham", "york", "peel", "halton")
-REGIONS = (*GTA, "gta", "guelph", "hamilton", "huron", "kingston", "london", "muskoka", "niagara", "ottawa", "simcoe", "sudbury", "waterloo")
+REGIONS = (*GTA, "gta", "guelph", "hamilton", "huron", "kingston", "kitchener", "london", "muskoka", "niagara", "ottawa", "simcoe", "sudbury", "waterloo")
 CATEGORIES = (
     "arts", "community", "family", "food", "learning", "music",
     "outdoors", "sports", "seasonal", "other",
@@ -213,8 +217,14 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
     if "healthcare" in focus:
         wanted_audiences.update(("doctors", "nurses"))
     matches = []
+    omit = set(filters.exclude_id)
+    preferences = [(phrase, normalized(phrase)) for phrase in filters.prefer if normalized(phrase)]
+    if filters.near:
+        from radius import distance_km
     for event in payload["events"]:
         if not isinstance(event, dict):
+            continue
+        if clean_text(event.get("id"), 130) in omit:
             continue
         platform = event.get("discoveryPlatform")
         if platform not in SOCIAL_PLATFORMS:
@@ -227,6 +237,8 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
         category = event.get("category") if event.get("category") in CATEGORIES else "other"
         admission = event.get("price") if event.get("price") in ADMISSION else "unknown"
         if not title or (filters.region and region.casefold() not in filters.region
+                         and not ("kitchener" in filters.region and region.casefold() == "waterloo"
+                                  and municipality.casefold() == "kitchener")
                          and not ("gta" in filters.region and region.casefold() in GTA)):
             continue
         if filters.municipality and normalized(municipality) != normalized(filters.municipality):
@@ -277,7 +289,13 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
         venue = clean_text(event.get("venue"), 220)
         description = clean_text(event.get("description"), 650)
         source = clean_text(event.get("sourceName") or event.get("source"), 150)
-        if terms:
+        distance = None
+        if filters.near:
+            distance = distance_km(filters.near, event)
+            if distance is None or distance > filters.radius_km:
+                continue
+        matched_terms = []
+        if terms or preferences:
             text = [title, region, municipality, venue, category, description, source,
                     clean_text(event.get("audienceKeywords"), 750)]
             if campus:
@@ -297,7 +315,10 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
                     text.extend(labels)
                 elif isinstance(labels, str):
                     text.append(labels)
+            if isinstance(audiences, list):
+                text.extend(audiences)
             searchable = normalized(" ".join(text))
+            matched_terms = [word for word, key in preferences if " " + key + " " in " " + searchable + " "]
             if not all(term in searchable for term in terms):
                 continue
 
@@ -323,11 +344,25 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
             "opportunity": opportunity,
         }
         sort_key = (max(start, first_day), start < today, started or now, end, title.casefold())
+        if distance is not None:
+            row["distanceKm"] = distance
+        if filters.brief:
+            row["contacts"] = contacts_for(event.get("contacts"))
+            sort_key = relevance(row, matched_terms, filters.action or [], start, today) + sort_key
         matches.append((sort_key, row, event))
 
     matches.sort(key=lambda item: item[0])
     rows = []
-    for _, row, event in matches[:filters.limit]:
+    contacted = set()
+    for _, row, event in matches:
+        if len(rows) >= filters.limit:
+            break
+        if filters.brief:
+            # One approach per recurring event within a brief, with the next matching date.
+            key = (row["title"].casefold(), web_url(event.get("url")), row["municipality"].casefold())
+            if key[1] and key in contacted:
+                continue
+            contacted.add(key)
         row.update({
             "id": clean_text(event.get("id"), 130),
             "start": clean_text(event.get("start"), 40) or row["localStartDay"],
@@ -341,7 +376,9 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
                 if isinstance(event.get("attendance"), dict) else "",
             "contacts": contacts_for(event.get("contacts")),
         })
-        rows.append({key: val for key, val in row.items() if val or key == "allDay"})
+        if filters.brief:
+            contact_plan(row, filters.action or [], filters.business, filters.offer)
+        rows.append({key: val for key, val in row.items() if val or key in ("allDay", "distanceKm", "leadDays")})
     return len(matches), rows
 
 
@@ -396,11 +433,37 @@ def arguments():
     window.add_argument("--weeks", type=number_between(1, 52), help="calendar weeks to include from the start date")
     window.add_argument("--until", type=calendar_date, help="last day in the search window, inclusive")
     parser.add_argument("--limit", type=number_between(1, 25), default=8, help="maximum matches to return (default: 8)")
-    return parser, parser.parse_args()
+    parser.add_argument("--near", metavar="CITY", help="municipal centre of an approximate search radius")
+    parser.add_argument("--radius-km", type=number_between(1, 2000), help="straight-line km between municipal centres")
+    parser.add_argument("--list-centres", action="store_true", help="list supported centres without downloading the feed")
+    parser.add_argument("--brief", action="store_true", help="rank outreach matches and prepare unsent first-contact drafts")
+    parser.add_argument("--prefer", action="append", default=[], help="boost an audience, product or topic in a brief, repeatable")
+    parser.add_argument("--business", default="", help="optional public business name for a draft")
+    parser.add_argument("--offer", default="", help="optional short description of what to offer")
+    parser.add_argument("--exclude-id", action="append", default=[], help="skip an event already addressed, repeatable")
+    args = parser.parse_args()
+    if bool(args.near) != bool(args.radius_km):
+        parser.error("use --near CITY and --radius-km KM together")
+    if args.near:
+        from radius import resolve_origin
+        try:
+            args.near = resolve_origin(args.near)
+        except ValueError as exc:
+            parser.error(str(exc))
+    if not args.brief and (args.prefer or args.business or args.offer):
+        parser.error("--prefer, --business and --offer require --brief")
+    args.business = clean_text(args.business, 100)
+    args.offer = clean_text(args.offer, 280)
+    args.prefer = list(dict.fromkeys(clean_text(value, 100) for value in args.prefer))
+    return parser, args
 
 
 def main():
     parser, filters = arguments()
+    if filters.list_centres:
+        from radius import locations
+        print(json.dumps(locations(), ensure_ascii=False))
+        return 0
     now = datetime.now(timezone.utc)
     today = toronto_day(now)
     first_day = max(today, filters.first_day or today)
@@ -414,6 +477,8 @@ def main():
         parser.error("the end date must be on or after the upcoming search start")
     lead_day = today + timedelta(days=filters.lead_days) if filters.lead_days else None
 
+    from update_skill import start_update_check
+    check = start_update_check()
     try:
         payload = load_feed()
     except (OSError, ValueError, http.client.HTTPException) as error:
@@ -429,7 +494,16 @@ def main():
         "totalMatches": count,
         "events": rows,
     }
-    print(json.dumps(result, indent=2))
+    if filters.near:
+        result["radius"] = {"centre":filters.near, "km":filters.radius_km,
+                            "basis":"Approximate straight-line distance between municipal centres. Unmapped locations excluded."}
+    if filters.brief:
+        result["brief"] = {"draftsOnly":True, "historyChecked":False,
+                           "review":"Check prior conversations, opt-outs, eligibility and deadlines before using drafts."}
+    notice = check()
+    if notice:
+        result["skillUpdate"] = notice
+    print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0
 
 
