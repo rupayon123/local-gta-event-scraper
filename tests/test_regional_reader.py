@@ -137,3 +137,15 @@ class RegionalReaderTests(unittest.TestCase):
         self.assertTrue(error)
         self.assertFalse(rows)
         self.assertNotIn("reader", source)
+
+
+class KitchenerCalendarTest(unittest.TestCase):
+    def test_parse_dated_museum_program(self):
+        source = dict(id="kitchener-themuseum", kind="ics", url="https://themuseum.ca/events/ical/")
+        content = ("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:1@themuseum.ca\r\n"
+                   "DTSTART;TZID=America/Toronto:20270112T133000\r\nSUMMARY:Science day\r\n"
+                   "URL:https://themuseum.ca/events/science-day/\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
+        rows = regional_rows(source, START, END, lambda path, **_: (response(source, {"ics":content}), path))
+        self.assertEqual([str(row["title"]) for row in rows], ["Science day"])
+        with self.assertRaises(SourceError):
+            regional_rows(source, START, END, lambda path, **_: (response(source, ["unknown"]), path))

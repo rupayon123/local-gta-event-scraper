@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 from event_sources import SourceError, _tribe_rows
 
 HOST = "local-gta-event-scraper.pages.dev"
-REGIONAL_IDS = {"conservation-halton", "credit-valley-terra-cotta", "halton-region",
+REGIONAL_IDS = {"kitchener-themuseum", "conservation-halton", "credit-valley-terra-cotta", "halton-region",
                 "conestoga-public-events", "uog-csa", "fanshawe-student-union", "ottawa-cohere-centre",
                 "barrie-community", "innisfil-community", "explore-huntsville-events"}
 
@@ -57,6 +57,11 @@ def regional_rows(source, start, end, load):
         return rows
 
     data = read()
+    if calendar == "kitchener-themuseum":
+        from event_sources import _ical_rows
+        if not isinstance(data, dict) or not isinstance(data.get("ics"), str):
+            raise SourceError("Invalid Kitchener schedule")
+        return list(_ical_rows(data["ics"].encode(), source, start, end))
     if calendar == "fanshawe-student-union":
         from london_campus import london_ical
         if (not isinstance(data, dict) or not isinstance(data.get("ics"), str) or not isinstance(data.get("links"), list)

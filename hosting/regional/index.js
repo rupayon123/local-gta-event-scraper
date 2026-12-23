@@ -9,6 +9,7 @@ const toronto = new Intl.DateTimeFormat('en-CA', {
 });
 const feeds = new Map([
   ['conservation-halton', 90],
+  ['kitchener-themuseum', 90],
   ['credit-valley-terra-cotta', 90],
   ['halton-region', 90],
   ['conestoga-public-events', 180],
@@ -42,6 +43,17 @@ function publicEvent(item) {
 }
 
 async function published(id, page, start, end, getText) {
+  if (id === 'kitchener-themuseum') {
+    const text = (await getText('https://themuseum.ca/events/ical/')).trim();
+    if (!text.startsWith('BEGIN:VCALENDAR') || !text.endsWith('END:VCALENDAR')
+        || !text.includes('BEGIN:VEVENT') || !text.includes('END:VEVENT')) {
+      throw new Error('Incomplete Kitchener calendar');
+    }
+    const fields = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/)
+      .filter(line => /^(?:BEGIN|END|VERSION|PRODID|TZID|X-WR-TIMEZONE|UID|DTSTART|DTEND|DTSTAMP|URL|SUMMARY|CATEGORIES|LOCATION|STATUS|RRULE|RECURRENCE-ID|EXDATE|RDATE|TZOFFSETFROM|TZOFFSETTO|TZNAME)[:;]/i.test(line));
+    if (!fields.some(line=>line.startsWith('URL:https://themuseum.ca/'))) throw new Error('Missing event links');
+    return {ics:fields.join('\r\n') + '\r\n'};
+  }
   if (id === 'fanshawe-student-union') return fanshaweRows(start, end, getText);
   if (id === 'barrie-community' || id === 'innisfil-community') return simcoeRows(id, start, end, getText);
   if (id === 'conestoga-public-events') return collegeRows(start, end, getText);

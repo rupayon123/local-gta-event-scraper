@@ -133,3 +133,17 @@ test('Conservation Halton rejects incomplete pages and missing continuation meta
     assert.equal(response.status, 503);
   }
 });
+
+test('Kitchener regional calendar is bound to the official source and limits published fields', async () => {
+  const read = request('kitchener-themuseum');
+  const body = ['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','SUMMARY:Robotics workshop',
+    'ATTENDEE:mailto:guest@example.org','URL:https://themuseum.ca/events/robotics/', 'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const result = await calendar(read, async url => {
+    assert.equal(url,'https://themuseum.ca/events/ical/');
+    return new Response(body);
+  },null,at);
+  const value=await result.json();
+  assert.match(value.data.ics,/Robotics workshop/);
+  assert.doesNotMatch(value.data.ics,/guest|ATTENDEE/);
+  assert.equal((await calendar(read,async()=>new Response('<html>unavailable</html>'),null,at)).status,503);
+});
