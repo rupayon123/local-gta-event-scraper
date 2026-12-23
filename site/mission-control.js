@@ -162,17 +162,103 @@
   const lock = glyph('M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',16);
   const copy = glyph('M9 9h11v12H9zM5 16H3V3h11v2');
   const check = glyph('m4 12 5 5L20 6');
-  const ring = `<svg class="orb" aria-hidden="true" viewBox="-80 -80 160 160" fill="none" stroke="currentColor">
-    <circle r="75" stroke-dasharray="1 4.89" opacity=".58" stroke-width="4"/>
-    <circle r="69" opacity=".45"/>
-    <g class="spin"><circle r="68" stroke-width="3" stroke-dasharray="55 5 12 34.815"/>
-      <path d="m-5-67 5 5 5-5M-5 67l5-5 5 5" fill="currentColor" stroke="none"/>
-      <circle cx="68" cy="0" r="2.5" fill="#fff"/></g>
-    <circle r="58" opacity=".6" stroke-dasharray="2 4.07" stroke-width="2"/>
-    <circle class="reverse" r="51" stroke-width="6" stroke-linecap="butt" stroke-dasharray="20 6.704" opacity=".86"/>
-    <circle r="43" stroke-width="1.5"/><circle r="39" opacity=".28"/>
-  </svg>`;
-  const core = `<div class="core" aria-hidden="true">${ring}<svg class="center" viewBox="0 0 32 32"><path d="M16 27 3 5h26Z" stroke="currentColor" fill="#62e6ff22" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 22 8 8h16Z" fill="#b2f7ff"/></svg></div>`;
+  // Hand-traced from Rupayon's family insignia. Keep both flowers stationary
+  // as the two fish travel around the common center.
+  const koi = `
+    <path fill="#0a2838" d="M351 126Q383 140 405 166Q427 178 425 193L407 186Q431 224 431 265Q438 275 437 280L426 271Q418 306 411 324Q406 362 343 382Q370 362 389 327Q374 337 342 344Q371 323 390 301Q400 285 399 265L390 278L393 247Q386 221 359 203Q361 219 372 232Q343 225 338 188L326 176Q310 163 316 142Q322 117 351 126Z"/>
+    <path d="M323 131Q336 113 355 129M319 158Q329 178 356 182Q380 189 395 218Q409 241 399 265M362 179Q404 201 417 264M392 156Q405 174 407 186M368 171Q392 182 405 201M338 188L359 203M393 247L399 265M390 301Q403 286 409 272"/>
+    <circle cx="341" cy="148" r="13.5" fill="#081824"/>
+    <path class="detail" d="M328 151Q327 134 341 135M341 192Q345 213 359 221M348 197Q352 212 363 223M403 168L420 185M398 162L414 183M406 196Q424 232 424 265M404 217Q414 237 413 248M400 294Q395 313 373 329M397 300Q389 314 360 334M407 296Q403 341 365 368M410 309Q400 347 377 359M399 308L389 327"/>
+  `;
+  const flowers = `
+    <path fill="#0b2b3c" d="M275 223Q218 219 238 119L258 124Q263 115 275 120Q286 113 293 119Q309 111 315 143Q320 184 290 220Z"/>
+    <path d="M258 124Q230 182 253 217M275 120Q232 177 254 217M275 120Q313 160 288 220M293 119Q306 133 307 150M316 156Q325 193 290 220"/>
+    <path fill="#93ecf5" fill-opacity=".22" d="M233 218Q258 218 270 225L277 213L282 222L313 216Q309 226 292 230Q278 233 279 271H274Q276 232 262 230Q240 227 233 218Z"/>
+    <path class="detail" d="M244 222Q273 222 276 246M301 221Q280 224 276 246M277 222V242"/>
+    <path fill="#0c2b40" d="M241 307Q231 303 225 286Q235 286 241 292L239 274Q260 277 274 305Q300 276 330 279L332 294L349 300Q348 313 327 324L330 347Q343 362 339 386L323 381L325 395Q308 395 292 374L268 377Q253 393 236 393L237 376L221 377Q217 358 237 344Z"/>
+    <path d="M238 289Q245 301 254 309M331 294Q309 301 300 317M323 381Q318 365 300 354M237 376Q246 367 256 355"/>
+    <g fill="#0b283a" stroke-linejoin="round">
+      <path d="M281 336Q249 359 223 356L222 345L209 327Q232 293 281 336Z"/>
+      <path d="M281 336Q311 301 349 320L341 339L353 352Q316 372 281 336Z"/>
+      <path d="M281 336Q317 372 298 407L285 398L276 409Q241 402 281 336Z"/>
+      <path d="M281 336Q244 307 267 262L281 273L294 260Q320 294 281 336Z"/>
+    </g>
+    <path class="detail" d="M229 333Q260 327 281 336Q313 330 331 337M271 285Q271 314 281 336L292 290M268 388L281 336Q292 349 295 385M244 348L281 336L318 351M264 316L298 354M260 356L302 315"/>
+    <circle cx="281" cy="336" r="6" fill="currentColor"/>
+  `;
+  const crest = `<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g class="flowers">${flowers}</g>
+    <g class="fish">${koi}<g transform="rotate(180 274 255)">${koi}</g></g>
+  </g>`;
+  const emblemStyles = `
+    :host{display:inline-grid;place-items:center;aspect-ratio:1;position:relative;pointer-events:none;color:inherit}
+    svg{display:block;width:100%;height:100%;overflow:visible;color:inherit;filter:drop-shadow(0 0 5px #36dffc42)}
+    .detail{stroke-width:2.1;opacity:.82}
+    .flowers{color:#ddfaff;transform-origin:277px 263px}
+    .fish,.seal,.plane,.badge,.trail{transform-origin:172px 172px}
+    .fish{transform-origin:277px 263px}
+    .plane,.badge,.trail{opacity:0}
+    :host([small]) .seal g{stroke-width:7.5}
+    :host([small]) .detail{display:none}
+    :host([phase="sent"]) .badge{opacity:1}
+    @media(prefers-reduced-motion:no-preference){
+      :host([phase="sending"]) .flowers{transform:scale(.71);transition:transform .28s ease-out}
+      :host([phase="sent"]) .flowers{animation:open-flower 2.25s ease-in-out both}
+      :host([phase="sending"]) .fish{animation:orbit 1.65s linear infinite}
+      :host([phase="sent"]) .fish{animation:orbit 1.18s cubic-bezier(.35,.1,.27,1) both}
+      :host([phase="sent"]) .seal{animation:fold 2.25s ease-in-out both}
+      :host([phase="sent"]) .plane{animation:send 2.25s ease-in-out both}
+      :host([phase="sent"]) .trail{animation:trail 2.25s ease-out both}
+      :host([phase="sent"]) .badge{animation:confirm 2.25s ease-out both}
+    }
+    @keyframes orbit{to{transform:rotate(-360deg)}}
+    @keyframes open-flower{0%,56%{transform:scale(.71)}90%,100%{transform:scale(1)}}
+    @keyframes fold{
+      0%,29%{opacity:1;transform:scale(1)}
+      42%{opacity:.75;transform:rotate(18deg) scale(.68,.42)}
+      47%,72%{opacity:0;transform:rotate(38deg) scale(.15,.05)}
+      73%{opacity:0;transform:scale(.7)}
+      91%{opacity:1;transform:scale(1.04)}
+      100%{transform:scale(1)}
+    }
+    @keyframes send{
+      0%,36%{opacity:0;transform:rotate(-36deg) scale(.12,.05)}
+      48%{opacity:1;transform:rotate(-6deg) scale(.95)}
+      57%{opacity:1;transform:translate(-14px,8px) rotate(5deg) scale(1.04)}
+      70%{opacity:1;transform:translate(157px,-97px) rotate(14deg) scale(.72)}
+      80%,100%{opacity:0;transform:translate(390px,-199px) rotate(22deg) scale(.35)}
+    }
+    @keyframes trail{
+      0%,53%{opacity:0;stroke-dashoffset:1}
+      65%{opacity:1;stroke-dashoffset:.42}
+      80%,100%{opacity:0;stroke-dashoffset:0}
+    }
+    @keyframes confirm{0%,79%{opacity:0;transform:scale(.8)}90%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+  `;
+  class Insignia extends HTMLElement {
+    constructor(){
+      super();
+      const shadow=this.attachShadow({mode:'open'});
+      shadow.innerHTML=`<svg aria-hidden="true" viewBox="0 0 344 344" xmlns="http://www.w3.org/2000/svg">
+        <g class="seal"><g transform="translate(-105 -91)">${crest}</g></g>
+        <path class="trail" pathLength="1" stroke-dasharray="1" stroke="currentColor" stroke-linecap="round" stroke-width="5" fill="none" d="M80 231Q229 197 476 -4"/>
+        <g class="plane" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+          <path fill="#145069" d="M54 161 292 63 195 290 156 195Z"/>
+          <path fill="#ceffff" d="M54 161 292 63 156 195Z"/>
+          <path fill="#119cb6" d="M156 195 292 63 189 209 152 244Z"/>
+          <path fill="#092236" d="M152 244 189 209 200 219Z"/>
+          <path fill="#7ce9f7" d="M292 63 195 290 174 206Z"/>
+        </g>
+        <g class="badge" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="305" cy="288" r="37" fill="#062631" stroke="currentColor" stroke-width="6"/>
+          <path d="m286 289 12 12 25-27" stroke="currentColor" stroke-width="7" fill="none"/>
+        </g>
+      </svg>`;
+      addStyles(shadow,emblemStyles);
+    }
+  }
+  customElements.define('mc-insignia', Insignia);
+  const core = '<mc-insignia small aria-hidden="true" class="core"></mc-insignia>';
   const circuit = `<svg aria-hidden="true" viewBox="0 0 155 94" fill="none" stroke="currentColor" class="circuit">
     <path opacity=".5" d="M0 16h47l25 24h83M3 60h28l14-14h110M32 80h29l26-26h68M58 9h16l25 24h33"/>
     <g fill="currentColor"><circle cx="32" cy="80" r="2"/><circle cx="58" cy="9" r="2"/><circle cx="31" cy="60" r="2"/></g>
@@ -195,12 +281,7 @@
     h2{font-size:27px;font-weight:650;line-height:1.22;letter-spacing:-.85px;margin:4px 0 0}
     h2:focus{outline:none}
     .project,.eyebrow{font:600 11px/1.45 var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--cyan);overflow-wrap:anywhere}
-    .core{width:59px;height:59px;flex:none;display:grid;place-items:center;color:var(--cyan);position:relative;background:radial-gradient(#36c9f53d 0%,transparent 65%)}
-    .core>*{grid-area:1/1;width:100%}
-    .orb{overflow:visible;filter:drop-shadow(0 0 5px #26defb72)}
-    .core .center{width:39%;filter:drop-shadow(0 0 4px #7eeaff)}
-    .spin,.reverse{transform-origin:center;transform-box:fill-box;animation:mc-rotate 18s linear infinite}
-    .reverse{animation-duration:28s;animation-direction:reverse}
+    .core{width:64px;height:64px;flex:none;display:grid;place-items:center;color:var(--cyan);position:relative;background:radial-gradient(#36c9f53d 0%,transparent 65%)}
     button,input,select,textarea{font:inherit}
     button{cursor:pointer;font-size:15px;line-height:1.25;border:0;border-radius:9px;min-height:44px;font-weight:650;padding:11px 18px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
     .close{width:44px;height:44px;position:absolute;right:10px;top:11px;padding:0;background:none;color:#b7cede;z-index:3}
@@ -224,23 +305,12 @@
     #receipt{position:relative;text-align:center}
     .stage{height:211px;display:flex;justify-content:center;align-items:center;position:relative;background-image:radial-gradient(ellipse at 50% 50%,#0c637955,transparent 70%),linear-gradient(#79e2ff08 1px,transparent 1px),linear-gradient(90deg,#79e2ff08 1px,transparent 1px);overflow:hidden}
     .stage::after{content:'';position:absolute;inset:auto 0 0;height:30px;background:linear-gradient(transparent,#091624)}
-    .stage .core{width:158px;height:158px;z-index:1}
-    .stage .center{width:30%}
-    .stage .core::before,.stage .core::after{content:'';position:absolute;inset:2%;border:1px solid currentColor;border-radius:50%;opacity:.15}
-    .stage .spin{animation-duration:4s}
-    .stage .reverse{animation-duration:8s}
-    .circuit{position:absolute;right:calc(50% + 73px);width:40%;color:var(--cyan)}
-    .circuit:last-child{left:calc(50% + 73px);transform:scaleX(-1)}
+    .stage .core{width:170px;height:170px;z-index:1}
+    .circuit{position:absolute;right:calc(50% + 81px);width:40%;color:var(--cyan)}
+    .circuit:last-child{left:calc(50% + 81px);transform:scaleX(-1)}
     .flow{stroke-dasharray:11 179;animation:mc-packet 1.1s linear infinite}
     .pending .delivered,.complete .sending{display:none!important}
-    .pending .center{animation:mc-breathe 1.2s ease-in-out infinite}
-    .complete .core::before,.complete .core::after{animation:mc-pulse 1.15s ease-out both}
-    .complete .core::after{animation-delay:.26s}
-    .complete .orb{animation:mc-lock 1s ease-out both}
     .complete .flow{animation-direction:reverse;animation-iteration-count:1}
-    .complete .spin{animation-duration:20s}
-    .complete .reverse{animation-duration:25s}
-    .complete .tick{stroke-dasharray:1;stroke-dashoffset:0;animation:mc-check .5s ease-out both}
     .complete .core,.complete .eyebrow,.complete .circuit{color:#72f5d1}
     .complete .core{background:radial-gradient(#15d6ab3d,transparent 68%)}
     .message{padding:0 26px 26px;display:grid;justify-items:center;gap:12px}
@@ -254,14 +324,9 @@
     .reference strong{color:#dcf6ff;font:600 16px/1.4 var(--mono);letter-spacing:.25px;overflow-wrap:anywhere;user-select:all}
     .copy{background:#122e41;color:var(--cyan);padding:0;width:44px;flex:none}
     .pending .message{padding-bottom:48px}
-    @keyframes mc-rotate{to{transform:rotate(360deg)}}
     @keyframes mc-packet{from{stroke-dashoffset:12}to{stroke-dashoffset:-178}}
-    @keyframes mc-pulse{from{opacity:.85;transform:scale(.62)}to{opacity:0;transform:scale(1.75)}}
-    @keyframes mc-breathe{50%{transform:translate(2px,-2px);opacity:.6}}
-    @keyframes mc-lock{from{transform:rotate(-68deg) scale(.8)}to{transform:rotate(0) scale(1)}}
-    @keyframes mc-check{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
     @media(max-width:480px){form{padding:17px 17px 18px;gap:13px}header{padding:18px 47px 17px 15px;gap:10px}.pair{gap:9px}
-      .core{width:48px;height:48px}.close{right:3px;top:7px}h2{font-size:24px}.project{font-size:10px;letter-spacing:.85px}
+      .core{width:54px;height:54px}.close{right:3px;top:7px}h2{font-size:24px}.project{font-size:10px;letter-spacing:.85px}
       textarea{min-height:93px}.message{padding:0 17px 18px}.message h2{font-size:26px}.reference strong{font-size:15px}
       .help{font-size:12px}.stage{height:200px}label small{font-size:12px}input,select,textarea{padding:10px}}
     @media(max-width:354px){.pair{grid-template-columns:1fr}h2{font-size:21px}.core{width:41px;height:41px}.reference strong{font-size:13px}}
@@ -301,11 +366,7 @@
         <div id="receipt" hidden>
           <div class="stage" aria-hidden="true">
             ${circuit}
-            <div class="core">
-              ${ring}
-              <svg class="center sending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3"/></svg>
-              <svg class="center delivered" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="tick" pathLength="1" d="m5 17 7 7 15-16"/></svg>
-            </div>
+            <mc-insignia class="core"></mc-insignia>
             ${circuit}
           </div>
           <div class="message">
@@ -340,6 +401,7 @@
       const editing = state === 'editing';
       const success = state === 'complete';
       receipt.className = state;
+      receipt.querySelector('mc-insignia').setAttribute('phase', success ? 'sent' : editing ? 'idle' : 'sending');
       receipt.hidden = editing;
       copyId.disabled = done.disabled = !success;
       form.hidden = header.hidden = !editing;
