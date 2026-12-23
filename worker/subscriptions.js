@@ -7,7 +7,7 @@ const ROOT = '/api/subscriptions';
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const BREVO_RETRY_WINDOW = 29 * 60000;
-const MAX_SUBSCRIBERS = 65;
+export const MAX_SUBSCRIBERS = 65;
 const MAX_CONFIRMATIONS = 25;
 const MAX_TEST_EMAILS = 10;
 const MAX_EVENT_LINES = 8;
@@ -309,8 +309,25 @@ function senderFooter(env) {
   return `${BRAND}\n${publicSiteUrl(env)?.href || ''}${env.MAIL_CONTACT ? `\n${env.MAIL_CONTACT}` : ''}`;
 }
 
+// Existing subscribers can change preferences even when the list is full.
+// UNION counts a priority address once, before and after it confirms.
+const EXISTING_OR_RESERVED_SQL = `
+  SELECT email FROM subscriptions
+  UNION SELECT email FROM delivery_policy WHERE mode = 'priority'`;
+
+export const USED_SLOTS_SQL = `SELECT count(*) AS active FROM (
+  ${EXISTING_OR_RESERVED_SQL}
+  EXCEPT SELECT email FROM delivery_policy WHERE mode = 'paused'
+)`;
+
+const RECIPIENTS_SQL = `
+  SELECT s.id, s.email, s.filters_json, s.confirmed_at
+  FROM subscriptions s LEFT JOIN delivery_policy p ON p.email = s.email
+  WHERE p.mode IS NOT 'paused'
+  ORDER BY (p.mode IS 'priority') DESC, s.id`;
+
 async function alertCapacity(db) {
-  const {active} = await db.prepare('SELECT count(*) AS active FROM subscriptions').first();
+  const {active} = await db.prepare(USED_SLOTS_SQL).first();
   const remaining = Math.max(0, MAX_SUBSCRIBERS - active);
   return {limit: MAX_SUBSCRIBERS, remaining, full: remaining === 0};
 }
@@ -359,9 +376,9 @@ async function requestSubscription(request, env, isTest, ctx) {
   if (!await consumeQuota(db, addressBucket, 1, (hour + 1) * HOUR)) return accepted();
   // Pending links reserve no spot. The atomic check at confirmation remains authoritative.
   if ((await alertCapacity(db)).full) {
-    // The response and its timing must not reveal whether this address is subscribed.
+    // Neither subscription status nor private reservations belong in the response.
     const update = async () => {
-      if (await db.prepare('SELECT 1 FROM subscriptions WHERE email = ?').bind(email).first()) {
+      if (await db.prepare(`SELECT 1 WHERE ? IN (${EXISTING_OR_RESERVED_SQL})`).bind(email).first()) {
         await sendConfirmation(env, origin, email, filters, now, accepted);
       }
     };
@@ -463,7 +480,10 @@ async function requestTestEmail(request, env, email, filters, eventIds) {
   if (matches.length !== eventIds.length) {
     return json({error: 'These events have changed. Open a fresh preview and try again.'}, 409);
   }
-  const subscriber = await db.prepare('SELECT id, email FROM subscriptions WHERE email = ?').bind(email).first();
+  const subscriber = await db.prepare(`
+    SELECT id, email FROM subscriptions WHERE email = ?
+      AND email NOT IN (SELECT email FROM delivery_policy WHERE mode = 'paused')
+  `).bind(email).first();
   if (!subscriber) return accepted();
   const addressBucket = await sign(key, `test-address/${hour}/${email}`);
   if (!await consumeQuota(db, addressBucket, 1, (hour + 1) * HOUR)
@@ -511,11 +531,11 @@ async function confirmSubscription(request, env, token) {
       INSERT INTO subscriptions (id, email, filters_json, confirmed_at)
       SELECT id, email, filters_json, ?2 FROM pending_subscriptions
       WHERE token_hash = ?1 AND expires_at > ?2 AND (
-        (SELECT count(*) FROM subscriptions) < ?3 OR email IN (SELECT email FROM subscriptions)
+        (${USED_SLOTS_SQL}) < ?3 OR email IN (${EXISTING_OR_RESERVED_SQL})
       )
       ON CONFLICT (email) DO UPDATE SET filters_json = excluded.filters_json,
         confirmed_at = excluded.confirmed_at
-      RETURNING id
+      RETURNING id, email IN (SELECT email FROM delivery_policy WHERE mode = 'paused') AS paused
     `).bind(tokenHash, now, MAX_SUBSCRIBERS),
     db.prepare(`
       DELETE FROM pending_subscriptions WHERE token_hash = ?1
@@ -523,6 +543,13 @@ async function confirmSubscription(request, env, token) {
     `).bind(tokenHash, now),
   ]);
   if (activated.results?.length && removed.meta.changes) {
+    const {id, paused} = activated.results[0];
+    if (paused) {
+      const signature = await sign(await signingKey(env), `unsubscribe/${id}`);
+      return page(env, 'Your filters are saved', 'Email delivery is still paused. You can unsubscribe to remove your settings.', {
+        action: 'Unsubscribe', path: `${ROOT}/unsubscribe`, token: `${id}.${signature}`,
+      });
+    }
     return page(env, 'Your alerts are active', 'You’ll receive newly listed events that match your filters on your chosen schedule.');
   }
   const pending = await db.prepare('SELECT 1 FROM pending_subscriptions WHERE token_hash = ? AND expires_at > ?')
@@ -547,6 +574,8 @@ async function unsubscribe(request, env, token, oneClick) {
   }
   await env.SUBSCRIPTIONS.batch([
     env.SUBSCRIPTIONS.prepare('DELETE FROM pending_subscriptions WHERE email = (SELECT email FROM subscriptions WHERE id = ?)')
+      .bind(id),
+    env.SUBSCRIPTIONS.prepare('DELETE FROM delivery_policy WHERE email = (SELECT email FROM subscriptions WHERE id = ?)')
       .bind(id),
     env.SUBSCRIPTIONS.prepare('DELETE FROM subscriptions WHERE id = ?').bind(id),
   ]);
@@ -610,7 +639,7 @@ export async function handleSubscriptionRequest(request, env, ctx) {
   if (url.pathname === ROOT || url.pathname === `${ROOT}/test`) return handleSignup(request, url, env, ctx);
   if (url.pathname === `${ROOT}/privacy` && request.method === 'GET') {
     const provider = mailProvider(env) === 'agentmail' ? 'AgentMail' : mailProvider(env) === 'brevo' ? 'Brevo' : 'Resend';
-    return page(env, 'Email alert privacy', `We use your email address and event filters to deliver the alerts you confirm. ${provider} delivers the messages. Unsubscribe in any update to remove your subscription.`);
+    return page(env, 'Email alert privacy', `We use your email address and event filters to deliver the alerts you confirm. The site owner can view confirmed addresses and delivery schedules, reserve spots, set delivery priority, or pause alerts. Reserving a spot does not sign you up. ${provider} delivers the messages. Unsubscribe in any update to remove your subscription.`);
   }
   try {
     const isConfirm = url.pathname === `${ROOT}/confirm`;
@@ -894,10 +923,11 @@ function searchUrl(env, filters) {
 async function digestPayload(env, staged, subscribers) {
   const origin = getSiteOrigin(env);
   const key = await signingKey(env);
-  const byId = new Map(subscribers.map((subscriber) => [subscriber.id, subscriber]));
-  const messages = await Promise.all(staged.map(async (entry) => {
-    const subscriber = byId.get(entry.id);
-    if (!subscriber || subscriber.confirmed_at !== entry.confirmedAt) return null;
+  // Current delivery order applies to the unsent portion of an earlier batch.
+  const byId = new Map(staged.map((entry) => [entry.id, entry]));
+  const messages = await Promise.all(subscribers.map(async (subscriber) => {
+    const entry = byId.get(subscriber.id);
+    if (!entry || subscriber.confirmed_at !== entry.confirmedAt) return null;
     const unsubscribeUrl = urlFor(origin, 'unsubscribe',
       `${subscriber.id}.${await sign(key, `unsubscribe/${subscriber.id}`)}`);
     const count = entry.count ?? entry.events.length;
@@ -930,7 +960,7 @@ export async function sendDailyDigests(env, source) {
   const day = today;
   const [previous, active] = await db.batch([
     db.prepare('SELECT * FROM digest_batches WHERE day = ?').bind(day),
-    db.prepare('SELECT id, email, filters_json, confirmed_at FROM subscriptions ORDER BY id'),
+    db.prepare(RECIPIENTS_SQL),
     db.prepare('DELETE FROM pending_subscriptions WHERE expires_at <= ?').bind(now),
     db.prepare('DELETE FROM subscription_rate_limits WHERE expires_at <= ?').bind(now),
     db.prepare('DELETE FROM digest_event_receipts WHERE queued_at < ?').bind(now - DIGEST_RECEIPT_RETENTION),
@@ -1001,8 +1031,8 @@ export async function sendDailyDigests(env, source) {
     return {status: 'retry_window_expired', sent: 0};
   }
 
-  // Refresh membership immediately before sending. An opted-out subscriber is never added to a retry.
-  const current = await db.prepare('SELECT id, email, filters_json, confirmed_at FROM subscriptions').all();
+  // Recheck consent, pauses and priority immediately before each send or retry.
+  const current = await db.prepare(RECIPIENTS_SQL).all();
   const messages = await digestPayload(env, Array.isArray(payload) ? payload : payload.entries, current.results);
   if (provider === 'agentmail') return sendAgentMailDigest(env, day, payload, messages, current.results);
   if (messages.length) {

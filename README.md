@@ -114,3 +114,9 @@ Use `python scripts/refresh.py --contacts-only` for a directory change against t
 The daily check starts with opportunity listings and application URLs. Then it rotates through contact pages, public announcements and the remaining event websites, giving priority to the least recently checked pages. The total request budget is 2,400 distinct URLs per day with time, concurrency and per-site limits. The collector observes robots instructions, spaces requests apart and backs off on a refusal or rate limit. It only uses public web links, validates redirects and never signs in. The separate link history stores URL hashes, check dates and results.
 
 Confirmed 404 and 410 responses and missing-page headings require a second check. A distinct public event announcement can replace the broken listing. Without another route, the listing is withheld until a later successful check. An invalid application link switches to an inquiry instead. Saved lists receive the verified URL changes when reloaded. Timeouts and automation blocks are inconclusive. A site may change or withdraw its page between checks.
+
+### Delivery priorities
+
+Mission Control's owner-only Email list manages reserved spots, priority order and paused delivery. A reservation never triggers a message. It counts toward the 65 places until released or converted to priority by an ordinary, confirmed signup. Paused addresses keep their filters without using a spot. Unsubscribing removes the address's delivery policy.
+
+Apply both D1 migrations before deploying the alerts Worker. The separate service in `hosting/delivery` needs the same `SUBSCRIPTIONS` binding and an independent high-entropy `LIST_BRIDGE_SECRET` also set on the Mission Control server. Configure its HTTPS endpoint there as `LIST_BRIDGE_URL`. The service can manage delivery state but has no sender credentials. Keep it separate from Pages, public intake and static assets. Never include secrets or address lists in this repository.

@@ -64,7 +64,7 @@
   <script src="landing.js" defer></script>
   <link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="welcome-page">
   <a class="skip-link" href="#welcome">Skip to welcome</a>
   <header class="site-header welcome-header">
     <div class="shell masthead">
@@ -93,16 +93,19 @@
       </div>
       <a class="text-button" href="/events">Browse events by region</a>
     </div>
-    <figure class="welcome-art">
-      <button class="welcome-art-button" type="button" aria-label="Animate the festival manga panel">
-        <span class="welcome-panel">
-          <img src="assets/festival-manga-english.jpg" alt="Two manga panels show a busy festival street above Anya cheering beside Yor and Loid." fetchpriority="high" width="1111" height="1416">
-        </span>
-      </button>
-    </figure>
+    <div class="welcome-frame">
+      <figure class="welcome-art">
+        <button class="welcome-art-button" type="button" aria-label="Animate the festival manga panel">
+          <span class="welcome-panel">
+            <img src="assets/festival-manga-english.jpg" alt="Two manga panels show a busy festival street above Anya cheering beside Yor and Loid." fetchpriority="high" width="1111" height="1416">
+          </span>
+        </button>
+      </figure>
+    </div>
   </main>
   <footer class="site-footer">
     <div class="shell">
+      <p class="welcome-credit">Created by <strong>RH</strong></p>
       <a class="primary-button help-link" href="https://rupayon-mission-control.rupayon123.chatgpt.site/report?project=local-gta-events&amp;source=web&amp;context=Welcome"
          aria-label="Get help and submit a ticket" aria-haspopup="dialog" rel="noreferrer">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

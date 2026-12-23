@@ -91,15 +91,15 @@ function showCapacity(capacity) {
       || remaining < 0 || remaining > limit) return;
   const full = capacity.full === true || remaining === 0;
   capacityCount.parentElement.dataset.full = String(full);
-  capacityCount.textContent = full ? `List full · ${limit} subscribers`
+  capacityCount.textContent = full ? `List full · ${limit} spots`
     : `${remaining} of ${limit} spots open`;
   document.querySelector('#alert-intro').hidden = full;
   alternatives.hidden = !full;
-  document.querySelector('#subscribe-label').textContent = full ? 'Subscribed email address' : 'Email address';
-  submit.textContent = full ? 'Send update link' : 'Send confirmation link';
+  document.querySelector('#subscribe-label').textContent = full ? 'Existing or reserved email address' : 'Email address';
+  submit.textContent = 'Send confirmation link';
   capacityHelp.textContent = full
-    ? 'The list is full. Existing subscribers can still change settings and send tests.'
-    : `We limit alerts to ${limit} confirmed subscribers to keep delivery free.`;
+    ? 'Existing subscribers can change settings. If a spot was reserved for you, confirm with that address.'
+    : `We limit alerts to ${limit} spots to keep delivery free.`;
 }
 
 async function readAvailability() {

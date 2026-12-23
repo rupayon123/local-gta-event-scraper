@@ -20,6 +20,7 @@ function setup(t, subscribers = 0) {
   const sqlite = new DatabaseSync(':memory:');
   t.after(() => sqlite.close());
   sqlite.exec(readFileSync(new URL('../migrations/0001_subscriptions.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0002_delivery_policy.sql', import.meta.url), 'utf8'));
   const filters = normalizeFilters({mode: 'calendar', focus: ['teachers']});
   for (let i = 0; i < subscribers; i++) {
     sqlite.prepare('INSERT INTO subscriptions VALUES (?,?,?,?)')
@@ -129,4 +130,38 @@ test('AgentMail limits each cron invocation and resumes a pre-existing larger ba
   assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'sent', sent: 1});
   assert.equal(new Set(outgoing.map((r) => r.body.to[0])).size, 25);
   assert.equal(outgoing.length, 25);
+});
+
+test('priority applies to the next delivery and to remaining recipients after a partial batch', async (t) => {
+  const {env, outgoing, sqlite} = setup(t, 28);
+  const addPolicy = sqlite.prepare('INSERT INTO delivery_policy VALUES (?, ?, ?)');
+  const address = n => `recipient-${n}@example.test`;
+  addPolicy.run(address(9), 'priority', now);
+  addPolicy.run(address(8), 'paused', now);
+  addPolicy.run('unconfirmed@example.test', 'priority', now);
+  assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'partial', sent: 24});
+  assert.equal(outgoing[0].body.to[0], address(9));
+  const sent = () => outgoing.map(r => r.body.to[0]);
+  const remaining = Array.from({length: 28}, (_, i) => address(i))
+    .filter(email => !sent().includes(email) && email !== address(8)).sort();
+  assert.equal(remaining.length, 3);
+  assert.equal(sqlite.prepare("SELECT 1 FROM digest_event_receipts WHERE subscription_id = 'id-8'").get(), undefined);
+  addPolicy.run(remaining[1], 'paused', now + 1);
+  addPolicy.run(remaining[2], 'priority', now + 1);
+  assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'sent', sent: 2});
+  assert.deepEqual(sent().slice(24), [remaining[2], remaining[0]]);
+  assert.equal(new Set(sent()).size, 26);
+  for (const skipped of [address(8), remaining[1], 'unconfirmed@example.test']) {
+    assert.equal(sent().includes(skipped), false);
+  }
+});
+
+test('a pause while loading a feed is checked again before dispatch', async (t) => {
+  const {env, outgoing, sqlite} = setup(t, 2);
+  const result = await sendDailyDigests(env, async () => {
+    sqlite.prepare("INSERT INTO delivery_policy VALUES (?, 'paused', ?)").run('recipient-0@example.test', now);
+    return snapshot;
+  });
+  assert.deepEqual(result, {status: 'sent', sent: 1});
+  assert.deepEqual(outgoing.map(r => r.body.to[0]), ['recipient-1@example.test']);
 });

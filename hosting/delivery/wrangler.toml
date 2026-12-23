@@ -1,0 +1,7 @@
+name = "event-delivery-control"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# The private D1 binding is appended to the deployment copy only.

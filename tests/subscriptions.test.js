@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {FOCUS_LABELS} from '../site/event-focus.js';
 import worker from '../worker/index.js';
-import {handleSubscriptionRequest, normalizeFilters, sendDailyDigests} from '../worker/subscriptions.js';
+import {handleSubscriptionRequest, normalizeFilters, sendDailyDigests, USED_SLOTS_SQL} from '../worker/subscriptions.js';
 
 const origin = 'https://gta-events.example.net';
 const endpoint = `${origin}/api/subscriptions`;
@@ -81,6 +81,7 @@ function environment(t) {
   const sqlite = new DatabaseSync(':memory:');
   t.after(() => sqlite.close());
   sqlite.exec(readFileSync(new URL('../migrations/0001_subscriptions.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0002_delivery_policy.sql', import.meta.url), 'utf8'));
 
   const db = {
     prepare(sql) {
@@ -140,11 +141,11 @@ function mockResend(t, statuses = []) {
   return outbound;
 }
 
-function signup(env, filters = {}) {
+function signup(env, filters = {}, email = inbox) {
   return handleSubscriptionRequest(new Request(endpoint, {
     method: 'POST',
     headers: {'Content-Type': 'application/json', Origin: origin, 'CF-Connecting-IP': '192.0.2.1'},
-    body: JSON.stringify({email: inbox, filters}),
+    body: JSON.stringify({email, filters}),
   }), env);
 }
 
@@ -894,6 +895,78 @@ test('last spot is atomic, pending links can retry and existing settings still w
   assert.equal((await confirm(1)).status, 200);
   assert.equal((await confirm(1)).status, 400);
   assert.equal((await query()).capacity.remaining, 0);
+});
+
+test('a reservation protects the last slot through confirmation without disclosing it or granting consent', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  const add = sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)');
+  for (let i = 0; i < 64; i++) add.run(crypto.randomUUID(), `sub${i}@example.net`, '{}', now);
+  const confirm = i => buttonPost(`${endpoint}/confirm`, mail[i].data.text.match(/confirm\?token=([a-f0-9]+)/)[1], env);
+  const slots = () => sqlite.prepare(USED_SLOTS_SQL).get().active;
+  await signup(env, {}, 'earlier@example.net');
+  assert.equal(slots(), 64);
+  sqlite.prepare("INSERT INTO delivery_policy VALUES (?, 'priority', ?)").run(inbox, now);
+  const publicStatus = await handleSubscriptionRequest(new Request(endpoint), env);
+  assert.deepEqual(await publicStatus.json(), {enabled: true, capacity: {limit: 65, remaining: 0, full: true}});
+  assert.equal((await confirm(0)).status, 429);
+  const unknown = await signup(env, {}, 'other@example.net');
+  const reserved = await signup(env, {}, inbox.toUpperCase());
+  assert.equal(unknown.status, 202);
+  assert.equal(reserved.status, 202);
+  assert.deepEqual(await unknown.json(), await reserved.json());
+  assert.equal(mail.length, 2);
+  assert.deepEqual(mail[1].data.to, [inbox]);
+  assert.equal(sqlite.prepare('SELECT 1 FROM subscriptions WHERE email = ?').get(inbox), undefined);
+  assert.equal((await requestSample(env)).status, 202);
+  assert.equal(mail.length, 2);
+
+  assert.equal((await confirm(1)).status, 200);
+  assert.equal(slots(), 65);
+  assert.equal(sqlite.prepare('SELECT mode FROM delivery_policy WHERE email = ?').get(inbox).mode, 'priority');
+  assert.equal((await requestSample(env)).status, 202);
+  const optOut = new URL(mail[2].data.headers['List-Unsubscribe'].slice(1, -1));
+  assert.equal((await buttonPost(optOut, optOut.searchParams.get('token'), env)).status, 200);
+  assert.equal(sqlite.prepare('SELECT 1 FROM delivery_policy WHERE email = ?').get(inbox), undefined);
+  assert.equal(slots(), 64);
+  assert.equal((await confirm(0)).status, 200);
+  assert.equal(slots(), 65);
+});
+
+test('a pause frees capacity and still applies after verified filter changes, including at capacity', async (t) => {
+  const {env, sqlite} = environment(t);
+  const mail = mockResend(t);
+  const addPolicy = sqlite.prepare('INSERT INTO delivery_policy VALUES (?, ?, ?)');
+  sqlite.prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?)')
+    .run(crypto.randomUUID(), inbox, JSON.stringify(normalizeFilters({})), now);
+  for (let i = 0; i < 64; i++) addPolicy.run(`sub${i}@example.net`, 'priority', now);
+  const capacity = async () => (await (await handleSubscriptionRequest(new Request(endpoint), env)).json()).capacity;
+  assert.equal((await capacity()).remaining, 0);
+  addPolicy.run(inbox, 'paused', now);
+  assert.equal((await capacity()).remaining, 1);
+  addPolicy.run('reserved@example.net', 'priority', now);
+  assert.equal((await capacity()).full, true);
+  assert.equal((await signup(env, {cadence: 'weekly'})).status, 202);
+  const token = mail[0].data.text.match(/confirm\?token=([a-f0-9]+)/)[1];
+  const verified = await buttonPost(`${endpoint}/confirm`, token, env);
+  assert.equal(verified.status, 200);
+  const html = await verified.text();
+  assert.match(html, /still paused/);
+  assert.doesNotMatch(html, /Your alerts are active/);
+  assert.equal(JSON.parse(sqlite.prepare('SELECT filters_json FROM subscriptions').get().filters_json).cadence, 'weekly');
+  assert.equal(sqlite.prepare('SELECT mode FROM delivery_policy WHERE email = ?').get(inbox).mode, 'paused');
+  assert.equal((await capacity()).full, true);
+  const paused = await requestSample(env);
+  const unknown = await requestSample(env, {email: 'unknown@example.net'});
+  assert.equal(paused.status, 202);
+  assert.deepEqual(await paused.json(), await unknown.json());
+  assert.deepEqual(await sendDailyDigests(env, () => assert.fail('No active recipient')), {status: 'empty', sent: 0});
+  assert.equal(mail.length, 1);
+  const optOut = html.match(/name="token" value="([^"]+)"/)[1];
+  assert.equal((await buttonPost(`${endpoint}/unsubscribe`, optOut, env)).status, 200);
+  assert.equal(sqlite.prepare('SELECT 1 FROM subscriptions WHERE email = ?').get(inbox), undefined);
+  assert.equal(sqlite.prepare('SELECT 1 FROM delivery_policy WHERE email = ?').get(inbox), undefined);
+  assert.equal((await capacity()).full, true);
 });
 
 test('availability cannot advertise free spots when the database is down', async (t) => {
