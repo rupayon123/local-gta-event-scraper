@@ -158,7 +158,7 @@
 
   const glyph = (path, size=18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
   const closeGlyph = glyph('M6 6l12 12M18 6 6 18',20);
-  const sendGlyph = glyph('m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3',19);
+  const sendGlyph = glyph('M12 16V3M6 9l6-6 6 6M4 15v5h16v-5',19);
   const lock = glyph('M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',16);
   const copy = glyph('M9 9h11v12H9zM5 16H3V3h11v2');
   const check = glyph('m4 12 5 5L20 6');
@@ -195,60 +195,52 @@
     svg{display:block;width:100%;height:100%;overflow:visible;color:inherit;filter:drop-shadow(0 0 5px #36dffc42)}
     .detail{stroke-width:2.1;opacity:.82}
     .flowers{color:#ddfaff;transform-origin:277px 263px}
-    .fish,.seal,.plane,.badge,.trail{transform-origin:172px 172px}
     .fish{transform-origin:277px 263px}
-    .plane,.badge,.trail{opacity:0}
+    .badge{opacity:0;transform-origin:305px 288px}
     :host([small]) .seal g{stroke-width:7.5}
     :host([small]) .detail{display:none}
     :host([phase="sent"]) .badge{opacity:1}
     @media(prefers-reduced-motion:no-preference){
-      :host([phase="sending"]) .flowers{transform:scale(.71);transition:transform .28s ease-out}
-      :host([phase="sent"]) .flowers{animation:open-flower 2.25s ease-in-out both}
-      :host([phase="sending"]) .fish{animation:orbit 1.65s linear infinite}
-      :host([phase="sent"]) .fish{animation:orbit 1.18s cubic-bezier(.35,.1,.27,1) both}
-      :host([phase="sent"]) .seal{animation:fold 2.25s ease-in-out both}
-      :host([phase="sent"]) .plane{animation:send 2.25s ease-in-out both}
-      :host([phase="sent"]) .trail{animation:trail 2.25s ease-out both}
-      :host([phase="sent"]) .badge{animation:confirm 2.25s ease-out both}
+      :host([phase="sending"]) .flowers{transform:scale(.71);transition:transform .35s ease-out}
+      :host([phase="sent"]) .flowers{animation:open-flower 2.4s ease-in-out both}
+      :host([phase="sent"]) svg{animation:resolve-color 2.4s ease-in-out both}
+      :host([phase="sent"]) .badge{animation:confirm 2.4s ease-out both}
     }
-    @keyframes orbit{to{transform:rotate(-360deg)}}
-    @keyframes open-flower{0%,56%{transform:scale(.71)}90%,100%{transform:scale(1)}}
-    @keyframes fold{
-      0%,29%{opacity:1;transform:scale(1)}
-      42%{opacity:.75;transform:rotate(18deg) scale(.68,.42)}
-      47%,72%{opacity:0;transform:rotate(38deg) scale(.15,.05)}
-      73%{opacity:0;transform:scale(.7)}
-      91%{opacity:1;transform:scale(1.04)}
-      100%{transform:scale(1)}
+    @keyframes open-flower{0%,77%{transform:scale(.71)}95%,100%{transform:scale(1)}}
+    @keyframes resolve-color{
+      0%,42%{color:#62c5ff;filter:drop-shadow(0 0 4px #56b9ff70)}
+      71%{color:#6dffcc;filter:drop-shadow(0 0 11px #52fbc2a8)}
+      100%{color:#72f5c6;filter:drop-shadow(0 0 5px #48f9c452)}
     }
-    @keyframes send{
-      0%,36%{opacity:0;transform:rotate(-36deg) scale(.12,.05)}
-      48%{opacity:1;transform:rotate(-6deg) scale(.95)}
-      57%{opacity:1;transform:translate(-14px,8px) rotate(5deg) scale(1.04)}
-      70%{opacity:1;transform:translate(157px,-97px) rotate(14deg) scale(.72)}
-      80%,100%{opacity:0;transform:translate(390px,-199px) rotate(22deg) scale(.35)}
-    }
-    @keyframes trail{
-      0%,53%{opacity:0;stroke-dashoffset:1}
-      65%{opacity:1;stroke-dashoffset:.42}
-      80%,100%{opacity:0;stroke-dashoffset:0}
-    }
-    @keyframes confirm{0%,79%{opacity:0;transform:scale(.8)}90%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+    @keyframes confirm{0%,81%{opacity:0;transform:scale(.45)}91%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
   `;
   class Insignia extends HTMLElement {
+    static get observedAttributes() {return ['phase'];}
+    attributeChangedCallback(name,oldPhase,phase) {
+      if (phase === oldPhase) return;
+      const fish = this.shadowRoot.querySelector('.fish');
+      const angle = -360 * (this.motion?.effect.getComputedTiming().progress || 0);
+      this.motion?.cancel();
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      if (reduced.matches || !fish.animate) return;
+      if (phase === 'sending') {
+        this.motion = fish.animate([{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],
+          {duration:5600, iterations:Infinity});
+      } else if (phase === 'sent') {
+        // Start at the exact angle of the pending orbit. Accelerate through
+        // the color change, ease to the original orientation, then hold.
+        this.motion = fish.animate([
+          {transform:'rotate('+angle+'deg)',offset:0,easing:'cubic-bezier(.42,.04,.74,.33)'},
+          {transform:'rotate(-820deg)',offset:.68,easing:'cubic-bezier(.28,.55,.42,1)'},
+          {transform:'rotate(-1080deg)',offset:1}
+        ], {duration:2110, iterations:1});
+      }
+    }
     constructor(){
       super();
       const shadow=this.attachShadow({mode:'open'});
       shadow.innerHTML=`<svg aria-hidden="true" viewBox="0 0 344 344" xmlns="http://www.w3.org/2000/svg">
         <g class="seal"><g transform="translate(-105 -91)">${crest}</g></g>
-        <path class="trail" pathLength="1" stroke-dasharray="1" stroke="currentColor" stroke-linecap="round" stroke-width="5" fill="none" d="M80 231Q229 197 476 -4"/>
-        <g class="plane" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
-          <path fill="#145069" d="M54 161 292 63 195 290 156 195Z"/>
-          <path fill="#ceffff" d="M54 161 292 63 156 195Z"/>
-          <path fill="#119cb6" d="M156 195 292 63 189 209 152 244Z"/>
-          <path fill="#092236" d="M152 244 189 209 200 219Z"/>
-          <path fill="#7ce9f7" d="M292 63 195 290 174 206Z"/>
-        </g>
         <g class="badge" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="305" cy="288" r="37" fill="#062631" stroke="currentColor" stroke-width="6"/>
           <path d="m286 289 12 12 25-27" stroke="currentColor" stroke-width="7" fill="none"/>
@@ -297,6 +289,7 @@
     :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
     p{margin:0;overflow-wrap:anywhere}
     .help{display:flex;align-items:flex-start;gap:8px;color:#acc0d2;font-size:13px;line-height:1.5}
+    .email-note{font-size:13px;color:#adc4d6;margin-top:-8px}
     .help svg{color:var(--cyan);margin-top:1px;flex:none}
     .error{color:#ffc1ca;font-size:14px}
     .primary{background:linear-gradient(105deg,#88efff,#62d8fa);color:#042337;min-height:48px;font-size:16px;box-shadow:0 3px 18px #35c7f621}
@@ -309,8 +302,10 @@
     .circuit{position:absolute;right:calc(50% + 81px);width:40%;color:var(--cyan)}
     .circuit:last-child{left:calc(50% + 81px);transform:scaleX(-1)}
     .flow{stroke-dasharray:11 179;animation:mc-packet 1.1s linear infinite}
-    .pending .delivered,.complete .sending{display:none!important}
-    .complete .flow{animation-direction:reverse;animation-iteration-count:1}
+    .pending .delivered{display:none!important}
+    .complete .flow{animation-direction:reverse;animation-iteration-count:2}
+    .complete .circuit,.complete .eyebrow{animation:confirm-color 2.4s both}
+    @keyframes confirm-color{0%,42%{color:#77eaff}72%,100%{color:#72f5d1}}
     .complete .core,.complete .eyebrow,.complete .circuit{color:#72f5d1}
     .complete .core{background:radial-gradient(#15d6ab3d,transparent 68%)}
     .message{padding:0 26px 26px;display:grid;justify-items:center;gap:12px}
@@ -356,6 +351,8 @@
               <option value="other">Other feedback or help</option>
             </select></label>
           </div>
+          <label><span>Email <small>(required)</small></span><input type="email" name="email" autocomplete="email" maxlength="254" required pattern=".+@.+[.].+" placeholder="you@example.com" aria-describedby="email-note"></label>
+          <div id="email-note" class="email-note">For one-way updates about this ticket only.</div>
           <label>Summary<input name="title" maxlength="120" required placeholder="What would you like to share?"></label>
           <label>Details<textarea name="description" rows="3" required placeholder="Describe your idea or the issue. Include an event link if you have one."></textarea></label>
           <mc-screenshots></mc-screenshots>
@@ -402,8 +399,8 @@
       const editing = state === 'editing';
       const success = state === 'complete';
       receipt.className = state;
-      receipt.querySelector('mc-insignia').setAttribute('phase', success ? 'sent' : editing ? 'idle' : 'sending');
       receipt.hidden = editing;
+      receipt.querySelector('mc-insignia').setAttribute('phase', success ? 'sent' : editing ? 'idle' : 'sending');
       copyId.disabled = done.disabled = !success;
       form.hidden = header.hidden = !editing;
       dialog.setAttribute('aria-labelledby', editing ? 'heading' : 'delivery');
@@ -467,6 +464,7 @@
         return;
       }
       const payload = {...Object.fromEntries(new FormData(form)),project,source,context,screenshots:images.screenshots};
+      payload.email = payload.email.trim();
       const signature = JSON.stringify(payload);
       if (signature !== previous) requestId = crypto.randomUUID();
       previous = signature;
