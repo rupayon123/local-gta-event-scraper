@@ -849,6 +849,7 @@ function eventBrief(candidate) {
     detailText(event.title, 240),
     eventSchedule(event, firstDay, lastDay),
     place || 'Venue unlisted',
+    event.attendance?.label && `Attendance · ${detailText(event.attendance.label, 150)}`,
     event.campus && `School · ${detailText(event.campus, 145)}`,
     eventFocusLabels(event).join(' · '),
     `Admission · ${admission}`,

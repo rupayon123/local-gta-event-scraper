@@ -1,3 +1,4 @@
+import { attendanceLabel } from './attendance.js';
 import { ACTIONS, EVENT_FORMATS, eventFocusLabels } from './event-focus.js';
 import {
   dateKey, eventPlace, formatEventBrief, publicContacts, safeWebUrl, scheduleLabel,
@@ -51,7 +52,7 @@ export function csvFile(events) {
     'Order', 'Event', 'Schedule (Toronto time)', 'Start date', 'Last date', 'Venue', 'Municipality',
     'Region', 'School', 'Category', 'Admission', 'Accessibility', 'Interests', 'Event website',
     'Organizer or source', 'Source website', 'Public announcement', 'Description', 'Opportunity',
-    'Participation', 'Status', 'Details', 'Action', 'Action URL',
+    'Participation', 'Status', 'Details', 'Action', 'Action URL', 'Attendance', 'Attendance source',
   ];
   for (let i = 1; i <= count; i++) {
     for (const label of ['name', 'role', 'email', 'phone', 'URL']) header.push('Contact ' + i + ' ' + label);
@@ -67,7 +68,7 @@ export function csvFile(events) {
       eventFocusLabels(event).join(', '), safeWebUrl(event.url), event.sourceName || event.source,
       safeWebUrl(event.sourceUrl), safeWebUrl(event.discoveryUrl), event.description,
       EVENT_FORMATS.get(option.type), actions(event), option.status, option.detail,
-      option.label || option.actionText, safeWebUrl(option.actionUrl),
+      option.label || option.actionText, safeWebUrl(option.actionUrl), attendanceLabel(event), safeWebUrl(event.attendance?.sourceUrl),
     ];
     for (const contact of contacts[index]) {
       row.push(contact.name, contact.role, contact.email, contact.phone, contact.url);
@@ -165,6 +166,7 @@ function printableEvent(parent, event, index) {
   add(article, 'small', [String(index + 1).padStart(2, '0'), event.region, admission(event)].filter(Boolean).join('   /   '));
   add(article, 'h2', event.title);
   add(article, 'strong', scheduleLabel(event));
+  add(article, 'p', attendanceLabel(event));
   const place = eventPlace(event);
   if (place) add(article, 'p', place);
   const topics = [...new Set([category(event), ...eventFocusLabels(event)].filter(Boolean))];

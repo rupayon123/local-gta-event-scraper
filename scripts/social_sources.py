@@ -1,8 +1,8 @@
-"""Discover event links in public Bluesky posts from configured organizers."""
+"""Public organizer listings and event-level social attendance totals."""
 
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from bentway_source import _section, _text, bentway_rows
@@ -16,6 +16,55 @@ POST_KEY = re.compile(r"[A-Za-z0-9._:~-]{1,80}")
 HOST = re.compile(r"(?:[a-z0-9-]+\.)+[a-z0-9-]+")
 POSTS = 50
 MAX_DETAILS = 15
+
+
+def _utc_start(value):
+    try:
+        if isinstance(value, str):
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if isinstance(value, datetime) and value.tzinfo is not None:
+            return value.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        return None
+
+
+def attach_luma_rsvps(rows, page_url, body=None):
+    """Use one public calendar for the whole feed. Unavailable counts leave the events intact."""
+    if not isinstance(page_url, str) or not re.fullmatch(r"https://luma\.com/[a-zA-Z0-9._-]+/?", page_url):
+        return
+    try:
+        if body is None:
+            body, _ = _load(page_url, allowed_hosts={"luma.com"})
+        script = re.search(rb'<script\b[^>]{0,512}\bid="__NEXT_DATA__"[^>]{0,512}>', body)
+        if not script:
+            return
+        end = body.find(b"</script>", script.end())
+        if end < 0:
+            return
+        data = json.loads(body[script.end():end])["props"]["pageProps"]["initialData"]["data"]
+        entries = data["events"] if "events" in data else data["upcoming"]["entries"]
+    except (SourceError, OSError, ValueError, KeyError, TypeError, RecursionError):
+        return
+    if not isinstance(entries, list):
+        return
+    totals = {}
+    for entry in entries[:250]:
+        event = entry.get("event") if isinstance(entry, dict) else None
+        if (not isinstance(event, dict) or event.get("visibility") != "public"
+                or event.get("show_guest_list") is not True or event.get("hide_rsvp") is not False):
+            continue
+        slug = event.get("url")
+        start = _utc_start(event.get("start_at"))
+        # The aggregate guest count is the event's Going figure. Neither ticket
+        # inventory nor the preview avatars or "+N" overflow badge are totals.
+        count = entry.get("guest_count")
+        if (isinstance(slug, str) and re.fullmatch(r"[a-zA-Z0-9_-]+", slug) and start
+                and type(count) is int and 0 < count < 10_000_000):
+            totals.setdefault(("https://luma.com/" + slug, start), set()).add(count)
+    for row in rows:
+        counts = totals.get((row.get("url"), _utc_start(row.get("start"))))
+        if counts and len(counts) == 1 and row.get("attendance", {}).get("kind") in {None, "capacity"}:
+            row["attendance"] = {"kind": "rsvp", "count": next(iter(counts)), "sourceUrl": row["url"]}
 
 
 def _approved_link(value, hosts):

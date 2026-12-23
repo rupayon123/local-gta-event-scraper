@@ -1,3 +1,4 @@
+import { attendanceLabel } from './attendance.js';
 import { ACTIONS, EVENT_FORMATS, eventFocusLabels } from './event-focus.js';
 import { dateKey, publicContacts, safeWebUrl, scheduleLabel } from './event-tools.js';
 import { officeFile, relationships, externalLink, xml } from './office-zip.js';
@@ -15,7 +16,7 @@ export const eventColumns = contactFields => [
   ['Participation', 29], ['Status', 32], ['Next step', 32], ['Participation details', 56],
   ['Application or inquiry', 38, 'link'], ['Category', 24], ['Event format', 28], ['Interests', 35],
   ['Admission', 19], ['Accessibility', 32], ['Season', 24], ['Description', 58], ['Source website', 38, 'link'],
-  ['Platform', 18], ['Announcement', 38, 'link'],
+  ['Platform', 18], ['Announcement', 38, 'link'], ['Attendance', 45], ['Attendance source', 42, 'link'],
 ];
 const contactColumns = [
   ['Order', 10, 'number'], ['Event', 41, 'title'], ['Contact', 15], ['Name', 32], ['Role', 33],
@@ -54,6 +55,7 @@ export function eventRow(event, order, contactFields) {
     feature(event.accessibility, 'Access details listed', 'Unlisted'),
     event.winterHoliday ? 'Winter holidays' : feature(event.seasonal, 'Seasonal'),
     event.description, safeWebUrl(event.sourceUrl), event.discoveryPlatform, safeWebUrl(event.discoveryUrl),
+    attendanceLabel(event), safeWebUrl(event.attendance?.sourceUrl),
   ];
 }
 

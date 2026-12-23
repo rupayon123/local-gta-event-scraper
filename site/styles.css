@@ -776,3 +776,41 @@ details[open] > summary::after { transform: rotate(180deg); }
   select:not([multiple]) { appearance: auto !important; background-image: none !important; padding-inline-end: .35rem !important; }
   details > summary::after { background: none; content: "⌄"; line-height: 1; }
 }
+
+/* Keep the figure and its meaning together on each card, above expandable details. */
+.event-card .event-attendance, .saved-item .event-attendance, p.event-attendance {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  color: var(--ink);
+  font-size: .87rem;
+  font-weight: 610;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  margin: 0 0 .55rem;
+  overflow-wrap: anywhere;
+}
+.event-attendance svg {
+  flex: none;
+  margin-top: .06rem;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  fill: none;
+}
+.event-attendance span { min-width: 0; }
+.event-attendance a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  margin-top: -.14rem;
+  flex: none;
+  text-underline-offset: .16em;
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--soft-ink);
+}
+p.event-attendance[data-kind="unknown"] {
+  color: var(--soft-ink);
+  font-weight: 450;
+}

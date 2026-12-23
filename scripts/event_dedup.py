@@ -113,6 +113,9 @@ def _merge(primary, other):
             primary[key] = other[key]
     if other.get("discoveryUrl") and not primary.get("discoveryUrl"):
         primary.update(discoveryUrl=other["discoveryUrl"], discoveryPlatform=other["discoveryPlatform"])
+    if (other.get("attendance") and not primary.get("attendance") and primary["start"] == other["start"]
+            and primary.get("end") == other.get("end")):
+        primary["attendance"] = {**other["attendance"], "sourceUrl": other["attendance"].get("sourceUrl") or other["url"]}
     if other.get("campus"):
         primary.setdefault("campus", other["campus"])
     for key in ("audiences", "interests"):

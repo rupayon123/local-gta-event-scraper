@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 from event_dedup import deduplicate
 from event_sources import CAMPUS_PARTNERS, fetch_source
 from participation import label_actions
+from attendance import attach_attendance, reported_count
 from published_contacts import apply_directory
 from verified_performances import correct_performances
 
@@ -467,6 +468,8 @@ def event_record(raw, source, start_day, end_day):
         "accessibility": source_accessibility(raw, access_text), "seasonal": seasonal,
         "description": clean(raw.get("description"), 360) if source.get("descriptionAllowed") else "",
     }
+    if count := reported_count(raw):
+        result["attendance"] = count
     if contacts:
         result["contacts"] = contacts
     declared = raw if source.get("kind") == "curated" else source
@@ -520,7 +523,7 @@ def write_digest_snapshots(path, events, now):
     fields = ("id", "title", "start", "end", "allDay", "localStartDay", "localEndDay", "region",
               "municipality", "venue", "url", "source", "sourceUrl", "category", "price", "description",
               "accessibility", "seasonal", "winterHoliday", "interests", "audiences", "audienceKeywords", "campus",
-              "opportunity", "contacts",
+              "opportunity", "contacts", "attendance",
               "discoveryPlatform", "discoveryUrl", "discoveredAt")
     candidates = [
         {key: event[key] for key in fields if key in event}
@@ -670,6 +673,9 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
                 else:
                     if source.get("kind") == "curated":
                         winner, event = event, winner
+                    if (event.get("attendance") and not winner.get("attendance")
+                            and event.get("localEndDay") == winner.get("localEndDay")):
+                        winner["attendance"] = {**event["attendance"], "sourceUrl": event["attendance"].get("sourceUrl") or event["url"]}
                     if event.get("campus"):
                         winner.setdefault("campus", event["campus"])
                     if event.get("audiences"):
@@ -688,6 +694,7 @@ def refresh(registry, output, digest_output, now, window_days, retry_missed=Fals
     unique = deduplicate(chosen.values(), normalized)
     unique = correct_performances(unique, today)
     events = sorted(unique, key=lambda event: (event["start"], event["region"], event["title"].casefold()))
+    attach_attendance(events)
     if directory is not None:
         apply_directory(events, directory, public_contacts)
     event_counts = {region: sum(event["region"] == region for event in events) for region in REGIONS}

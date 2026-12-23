@@ -1,3 +1,4 @@
+import { attendanceLine } from './attendance.js';
 import {
   copyEvent, copyText, dateKey, formatSavedBrief, leadTimeLabel, loadSaved, removeSaved, safeWebUrl, savedStorageKey,
   refreshSavedCopies, savedLinkResolver, scheduleLabel, validEmail,
@@ -173,7 +174,7 @@ function renderCard(event, index) {
     link.href = url;
     heading.append(link);
   } else heading.textContent = event.title;
-  detail.append(heading, eventTypeBadge(event), element('p', null, scheduleLabel(event)));
+  detail.append(heading, eventTypeBadge(event), element('p', null, scheduleLabel(event)), attendanceLine(event));
 
   if (event.campus && !event.venue?.includes(event.campus)) detail.append(element('p', null, `School · ${event.campus}`));
   const location = [...new Set([event.venue, event.municipality, event.region].filter(Boolean))].join(' · ');

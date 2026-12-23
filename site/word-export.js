@@ -1,3 +1,4 @@
+import { attendanceLabel } from './attendance.js';
 import { officeFile, xml, relationships, externalLink } from './office-zip.js';
 import { eventPlace, leadTimeLabel, publicContacts, safeWebUrl, scheduleLabel } from './event-tools.js';
 import { ACTIONS, EVENT_FORMATS, eventFocusLabels } from './event-focus.js';
@@ -70,6 +71,7 @@ function eventSection(event, links, now) {
   rows.push({ body: run(event.title), style: 'Heading1' });
   rows.push({ body: run(scheduleLabel(event), '<w:b/>') });
   line('Location', eventPlace(event) || 'Venue unlisted');
+  line('Attendance', attendanceLabel(event));
   line('Region', event.region && event.region !== event.municipality ? event.region : '');
   line('Planning time', leadTimeLabel(event, now));
   const category = String(event.category || 'other');

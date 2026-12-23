@@ -335,6 +335,10 @@ def search_results(payload, filters, now, first_day, last_day, lead_day):
             "eventUrl": web_url(event.get("url")),
             "sourceUrl": web_url(event.get("sourceUrl")),
             "discoveryUrl": web_url(event.get("discoveryUrl")),
+            "attendance": clean_text(event["attendance"].get("label"), 150)
+                if isinstance(event.get("attendance"), dict) else "Attendance not published",
+            "attendanceSource": web_url(event["attendance"].get("sourceUrl"))
+                if isinstance(event.get("attendance"), dict) else "",
             "contacts": contacts_for(event.get("contacts")),
         })
         rows.append({key: val for key, val in row.items() if val or key == "allDay"})

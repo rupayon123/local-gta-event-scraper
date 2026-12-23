@@ -320,6 +320,8 @@ def _normalize(raw, source, base, window_start, window_end):
         "description": description[:320] if source.get("descriptionAllowed") is True else "",
         "classificationText": description,
     }
+    if isinstance(raw.get("attendance"), dict):
+        event["attendance"] = raw["attendance"]
     for key in ("externalId", "municipality"):
         value = clean_text(str(raw[key]), 240) if raw.get(key) else ""
         if value:
@@ -420,6 +422,49 @@ def _tribe_contacts(item, venue, base):
     return sorted(contacts, key=lambda row: not (row["phone"] or row["email"]))
 
 
+def _library_count(registered, capacity):
+    # Libraries may publish zero registrations for externally ticketed events.
+    # In that case a stated capacity is the only reliable figure in this feed.
+    for value, kind in ((registered, "registered"), (capacity, "capacity")):
+        if re.fullmatch(r"[1-9][0-9]{0,6}", str(value)):
+            return {"kind": kind, "count": int(value)}
+    return None
+
+
+_COMMUNICO_CALENDARS = {
+    "ajaxlibrary.libnet.info", "attend.bpl.on.ca", "attend.opl.on.ca",
+    "bramlib.libnet.info", "caledon.libnet.info",
+}
+
+
+def _communico_attendance(source, window_start, window_end):
+    """The libraries' public list view supplies registration totals omitted from iCal."""
+    host = urlsplit(source.get("url") or "").hostname
+    if host not in _COMMUNICO_CALENDARS:
+        return {}
+    options = {"private": False, "date": window_start.isoformat(),
+               "days": max(0, min((window_end - window_start).days - 1, 89))}
+    query = urlencode({"event_type": "0", "req": json.dumps(options, separators=(",", ":"))})
+    try:
+        body, _ = _load(f"https://{host}/eeventcaldata?{query}", allowed_hosts={host})
+        events = json.loads(body)
+    except (SourceError, ValueError, RecursionError):
+        return {}
+    if not isinstance(events, list) or len(events) > MAX_ROWS:
+        return {}
+    counts = {}
+    for event in events:
+        if (not isinstance(event, dict) or str(event.get("private_event")) != "0"
+                or event.get("event_type") != "INPERSON" or event.get("changed") not in (None, "0", 0)):
+            continue
+        identifier = str(event.get("id"))
+        start = _date_value(event.get("event_start"))
+        count = _library_count(event.get("total_registrants"), event.get("max_attendee"))
+        if identifier.isdigit() and isinstance(start, datetime) and count:
+            counts[identifier, start] = count
+    return counts
+
+
 def _ical_rows(body, source, window_start, window_end):
     calendar = Calendar.from_ical(body)
     participants = calendar.walk("VEVENT")
@@ -458,6 +503,7 @@ def _ical_rows(body, source, window_start, window_end):
     events = recurring_ical_events.of(calendar, skip_bad_series=True).between(
         _local_instant(window_start), _local_instant(window_end)
     )
+    counts = _communico_attendance(source, window_start, window_end)
     for component in events:
         categories = component.get("CATEGORIES")
         categories = categories if isinstance(categories, list) else [categories]
@@ -481,10 +527,13 @@ def _ical_rows(body, source, window_start, window_end):
                 else:
                     city = re.search(r",\s*([^,]+),\s*(?:ON|Ontario)\b", venue, re.IGNORECASE)
                     municipality = city[1].strip() if city else ""
+        start = component.decoded("DTSTART", None)
+        attendance = counts.get((str(component.get("UID")), _date_value(start))) if counts else None
         yield {
+            **({"attendance": attendance} if attendance else {}),
             "externalId": component.get("UID"),
             "title": component.get("SUMMARY"),
-            "start": component.decoded("DTSTART", None),
+            "start": start,
             "end": component.decoded("DTEND", None),
             "status": component.get("STATUS"),
             "venue": venue,
@@ -541,6 +590,14 @@ def _rss_contacts(item, publisher):
             yield dict(name=name, role="Program inquiries", email=email, phone=phone)
 
 
+def _library_attendance(item):
+    """Use only aggregate BiblioCommons event fields, never branch numbers or attendee identities."""
+    info = _find(item, "registrationinfo")
+    if info is None:
+        return None
+    return _library_count(_xml_text(info, "numberregistered"), _xml_text(info, "capacity"))
+
+
 def _rss_rows(body, publisher=""):
     try:
         root = ElementTree.fromstring(body)
@@ -573,7 +630,9 @@ def _rss_rows(body, publisher=""):
         if not venue and location is not None:
             venue = (location.text or "").strip()
         venue = _xml_text(item, "campus") or venue
+        attendance = _library_attendance(item)
         yield {
+            **({"attendance": attendance} if attendance else {}),
             "title": _xml_text(item, "title", "summary", "name", "eventname"),
             "start": start,
             "end": end,
@@ -669,7 +728,26 @@ def _tribe_rows(source, window_start, window_end, load=None):
             break
 
 
-def _tpl_rows(body):
+def _tpl_attendance():
+    """Enrich the City catalogue with one public feed, limited to its matching sessions."""
+    counts = {}
+    try:
+        body, _ = _load("https://tpl.bibliocommons.com/events/rss/all",
+                        allowed_hosts={"tpl.bibliocommons.com"})
+        for row in _rss_rows(body):
+            if not row.get("attendance"):
+                continue
+            match = re.fullmatch(r"https://tpl\.bibliocommons\.com/(?:v2/)?events/([0-9a-f]{24})", row["url"])
+            start = _date_value(row["start"])
+            if match and isinstance(start, datetime):
+                counts[match[1], start] = row["attendance"]
+    except (SourceError, DefusedXmlException, ElementTree.ParseError, ValueError, LookupError):
+        # Registration counts are optional. The primary calendar remains usable.
+        return {}
+    return counts
+
+
+def _tpl_rows(body, counts=None):
     data = json.loads(body)
     if not isinstance(data, list):
         raise SourceError("Publisher returned an unexpected library events response")
@@ -681,10 +759,13 @@ def _tpl_rows(body):
         # The catalog also emits closed branch aliases under the same event ID.
         if isinstance(venue, str) and venue.strip().casefold().endswith(" - closed"):
             continue
+        start = item.get("StartTime") or item.get("StartDateLocal")
+        attendance = counts.get((str(item.get("EventID")), _date_value(start))) if counts else None
         yield {
+            **({"attendance": attendance} if attendance else {}),
             "externalId": item.get("EventID"),
             "title": item.get("Title"),
-            "start": item.get("StartTime") or item.get("StartDateLocal"),
+            "start": start,
             "end": item.get("EndTime"),
             "venue": venue,
             "url": item.get("EventURL"),
@@ -754,6 +835,22 @@ def _schema_contacts(node, page_url):
     return contacts[:8]
 
 
+def _schema_capacity(node):
+    """Only event-level, in-person limits are relevant for outreach."""
+    mode = str(node.get("eventAttendanceMode", "")).rsplit("/", 1)[-1].rsplit(":", 1)[-1]
+    virtual = any(isinstance(place, dict) and "VirtualLocation" in _taxons(place.get("@type"))
+                  for place in _taxons(node.get("location")))
+    if mode == "OnlineEventAttendanceMode":
+        return
+    value = node.get("maximumPhysicalAttendeeCapacity")
+    if value is None and mode in {"", "OfflineEventAttendanceMode"} and not virtual:
+        value = node.get("maximumAttendeeCapacity")
+    if isinstance(value, str) and re.fullmatch(r"[1-9][0-9]{0,6}", value.strip()):
+        value = int(value)
+    if type(value) is int and 0 < value < 10_000_000:
+        return {"kind": "capacity", "count": value}
+
+
 def _schema_events(node, page_url):
     if isinstance(node, list):
         for child in node:
@@ -787,7 +884,7 @@ def _schema_events(node, page_url):
                      if (target := web_url(offer.get("url"), page_url))),
                     page_url,
                 )
-            yield {
+            row = {
                 "title": node.get("name"),
                 "start": start,
                 "end": end,
@@ -803,6 +900,9 @@ def _schema_events(node, page_url):
                 "accessibility": accessibility,
                 "contacts": _schema_contacts(node, page_url),
             }
+            if not online and (capacity := _schema_capacity(node)):
+                row["attendance"] = capacity
+            yield row
         for key in ("@graph", "itemListElement", "item", "subEvent", "event", "mainEntity"):
             if key in node:
                 yield from _schema_events(node[key], page_url)
@@ -818,6 +918,9 @@ def _jsonld_parse(body, page_url):
         except json.JSONDecodeError:
             continue
         rows.extend(_schema_events(node, page_url))
+    if rows and urlsplit(page_url).hostname == "luma.com":
+        from social_sources import attach_luma_rsvps
+        attach_luma_rsvps(rows, page_url, body)
     return rows, reader.links
 
 
@@ -979,7 +1082,7 @@ def fetch_source(source, window_start, window_end):
         elif kind in {"rss", "xml"}:
             rows = _rss_rows(body, source.get("name", ""))
         elif kind == "tpl-json":
-            rows = _tpl_rows(body)
+            rows = _tpl_rows(body, _tpl_attendance() if source.get("id") == "toronto-public-library" else None)
         else:
             raise SourceError(f"Unsupported source kind: {kind}")
     try:
@@ -989,6 +1092,12 @@ def fetch_source(source, window_start, window_end):
                 raise SourceError("Publisher calendar contains too many records")
             if event := _normalize(raw, source, base, window_start, window_end):
                 result.append(event)
+        if result and kind == "ics" and source.get("icalLinkStyle") == "luma":
+            from social_sources import attach_luma_rsvps
+            attach_luma_rsvps(result, source.get("pageUrl"))
+        if result and kind == "togather":
+            from meetup_source import attach_meetup_rsvps
+            attach_meetup_rsvps(result, _load)
         return result
     except (DefusedXmlException, ElementTree.ParseError, ValueError, TypeError, RecursionError) as exc:
         raise SourceError("Unable to parse publisher event data") from exc

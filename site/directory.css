@@ -41,8 +41,18 @@
 .entry span span { display: block; margin-top: .2rem; color: var(--soft-ink); font-size: .92rem; }
 .entries details { margin: -.5rem 0 .3rem 4.4rem; }
 .entries summary { padding-block: .65rem; cursor: pointer; font-weight: 610; font-size: .91rem; }
-.entries details ul { display: flex; gap: .1rem 1rem; flex-wrap: wrap; }
-.entries details a { display: inline-flex; align-items: center; font-size: .88rem; min-height: 44px; }
+.entries details ul { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
+.entries details a { display: grid; align-content: center; font-size: .88rem; min-height: 44px; text-decoration: none; }
+.entries details a > span:first-child { text-decoration: underline; }
+.directory .entry-attendance {
+  display: block; margin-top: .15rem; color: var(--soft-ink); font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+.entry-attendance::before {
+  content: ""; display: inline-block; vertical-align: -.12em; margin-right: .4em;
+  width: 1.1em; height: 1.1em; background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M17 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-4'/%3E%3C/svg%3E") center/contain no-repeat;
+}
 .dir-pages { margin-top: 1.6rem; }
 .dir-pages a { min-width: 44px; padding-inline: .72rem; }
 .dir-pages [aria-current] { background: var(--ink); color: var(--paper); }
@@ -53,7 +63,7 @@
 .detail-type { font-size: .93rem; font-weight: 650; margin: 0 0 .55rem; }
 .event-detail h1 { font-size: clamp(2.1rem, 4.65vw, 3.75rem); }
 .detail-facts {
-  display: grid; grid-template-columns: 1fr 1fr .7fr; gap: 1rem;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
   border: 1px solid var(--rule); border-radius: 1.1rem; background: var(--surface);
   padding: clamp(1rem, 2.5vw, 1.45rem); margin: 1.6rem 0;
 }

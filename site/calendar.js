@@ -1,5 +1,6 @@
 import { pageSizes, defaultSize, pageBounds } from './pagination.js';
 import { dailyHighlights, previewFirst } from './calendar-highlights.js';
+import { attendanceLabel, attendanceShort, attendanceLine } from './attendance.js';
 import { durations, eventDuration } from './calendar-duration.js';
 import { matchesCampus, populateCampuses, matchesRegion } from './campus.js';
 import { focusControls } from './focus-controls.js';
@@ -243,6 +244,26 @@ function rebuildIndex() {
   return selected.length;
 }
 
+function describeHighlight({event}) {
+  return event.title + ' · ' + attendanceLabel(event);
+}
+
+// Keep attendance outside the two-line title clamp so long names cannot hide it.
+function makeHighlight(entry, agenda = false) {
+  const {event} = entry;
+  const item = node('span', agenda ? 'calendar-agenda-item' : 'calendar-preview-item');
+  item.title = describeHighlight(entry);
+  item.setAttribute('aria-hidden', 'true');
+  const title = node('span', agenda ? 'calendar-agenda-title' : 'calendar-date-preview', event.title);
+  if (!agenda && event.opportunity) title.classList.add('calendar-opportunity');
+  item.append(title);
+  const size = attendanceShort(event);
+  if (size && size !== '—') {
+    item.append(node('span', 'calendar-preview-attendance', agenda ? attendanceLabel(event) : size));
+  }
+  return item;
+}
+
 function makeDate(day, highlights) {
   const entries = dayIndex.get(day) || [];
   const multiDayCount = entries.filter(({ first, last }) => first !== last).length;
@@ -259,13 +280,8 @@ function makeDate(day, highlights) {
   top.append(node('span', 'calendar-date-number', String(Number(day.slice(-2)))));
   if (entries.length) top.append(node('span', 'calendar-count', String(entries.length)));
   button.append(top);
-  if (highlights.length) button.setAttribute('aria-description', highlights.map(row => row.event.title).join(', '));
-  for (const { event } of highlights) {
-    const preview = node('span', `calendar-date-preview${event.opportunity ? ' calendar-opportunity' : ''}`, event.title);
-    preview.title = event.title;
-    preview.setAttribute('aria-hidden', 'true');
-    button.append(preview);
-  }
+  if (highlights.length) button.setAttribute('aria-description', highlights.map(describeHighlight).join(', '));
+  for (const entry of highlights) button.append(makeHighlight(entry));
   if (entries.length > highlights.length && highlights.length) {
     const label = node('span', 'calendar-show-day', 'View all ' + entries.length + ' ›');
     label.setAttribute('aria-hidden', 'true');
@@ -296,10 +312,10 @@ function makeAgenda(dates, highlights) {
       node('strong', '', String(Number(day.slice(-2)))));
     const names = node('span', 'calendar-agenda-names');
     const shown = picks.slice(0, 2);
-    for (const {event} of shown) names.append(node('span', 'calendar-agenda-title', event.title));
+    for (const entry of shown) names.append(makeHighlight(entry, true));
     const action = node('span', 'calendar-agenda-action', total > shown.length ? 'All ' + total : 'View');
     action.setAttribute('aria-hidden', 'true');
-    button.setAttribute('aria-label', [dayLabel.format(utcDate(day)), ...shown.map(r => r.event.title),
+    button.setAttribute('aria-label', [dayLabel.format(utcDate(day)), ...shown.map(describeHighlight),
       'View ' + total + (total === 1 ? ' event' : ' events')].join(', '));
     button.append(stamp, names, action);
     list.append(button);
@@ -348,8 +364,12 @@ function makeSpanLanes(days) {
     bar.style.gridColumn = `${left + 1} / ${right + 2}`;
     bar.style.gridRow = String(lane + 1);
     const range = rangeLabel.formatRange(utcDate(first), utcDate(last));
-    bar.title = `${event.title} · ${range} · ${duration.days} days`;
-    bar.append(node('span', 'calendar-span-name', event.title), node('span', 'calendar-span-range', range));
+    bar.title = `${event.title} · ${range} · ${duration.days} days · ${attendanceLabel(event)}`;
+    const identity = node('span', 'calendar-span-content');
+    identity.append(node('span', 'calendar-span-name', event.title));
+    const size = attendanceShort(event);
+    if (size && size !== '—') identity.append(node('span', 'calendar-span-attendance', size));
+    bar.append(identity, node('span', 'calendar-span-range', range));
     bar.setAttribute('aria-label', bar.title);
     bar.addEventListener('click', () => openEntries(bar, range, [entry]));
     lanes.append(bar);
@@ -640,7 +660,7 @@ function makeDetail({ event, first, last, local }, saved) {
   }
   const labels = eventFocusLabels(event);
   if (labels.length) item.append(node('p', '', labels.join(' · ')));
-  item.append(node('p', '', scheduleLabel(event)));
+  item.append(node('p', '', scheduleLabel(event)), attendanceLine(event));
   const place = eventPlace(event);
   if (place) item.append(node('p', '', place));
   if (event.opportunity?.detail) item.append(node('p', '', event.opportunity.detail));

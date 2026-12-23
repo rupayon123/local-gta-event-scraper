@@ -2,10 +2,16 @@
 from datetime import date, datetime, timedelta
 from hashlib import sha256
 from html import escape
+from pathlib import Path
 import re
+import sys
 import unicodedata
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
+
+# The static Pages build also runs directly from hosting/pages.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from attendance import attendance_text
 
 TORONTO = ZoneInfo("America/Toronto")
 SITE = "https://local-gta-event-scraper.pages.dev"
@@ -52,6 +58,18 @@ def _link(value, label, style=""):
         return ""
     attr = f' class="{style}"' if style else ""
     return f'<a{attr} href="{href}" rel="noreferrer">{escape(label)} ↗</a>'
+
+
+def attendance_line(event):
+    # Listings are already links. Keep their content readable without a nested link.
+    return f'<span class="entry-attendance">{escape(attendance_text(event))}</span>'
+
+
+def _attendance_fact(event):
+    value = event.get("attendance")
+    source = _link(value.get("sourceUrl"), "Source") if isinstance(value, dict) else ""
+    label = attendance_text(event).removeprefix("Attendance ")
+    return escape(label[:1].upper() + label[1:]) + (f" · {source}" if source else "")
 
 
 def _local(value):
@@ -128,7 +146,7 @@ def _related(events):
         when = _day(_bounds(event)[0])
         city = event.get("municipality") or event["region"]
         rows.append(f'<li><a href="{event_path(event)}">{escape(event["title"])}</a>'
-                    f'<span>{when} · {escape(city)}</span></li>')
+                    f'<span>{when} · {escape(city)}</span>{attendance_line(event)}</li>')
     if not rows:
         return ""
     return f'<section class="detail-related"><h2>More events</h2><ul>{"".join(rows)}</ul></section>'
@@ -171,6 +189,7 @@ def detail(event, source, related):
     <div><dt>When</dt><dd>{_schedule(event)}</dd></div>
     <div><dt>Where</dt><dd>{escape(place)}</dd></div>
     <div><dt>Admission</dt><dd>{price}</dd></div>
+    <div><dt>Attendance</dt><dd>{_attendance_fact(event)}</dd></div>
   </dl>
   {overview}
   <div class="detail-actions">

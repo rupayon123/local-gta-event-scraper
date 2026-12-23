@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import quote, urlparse
 from zoneinfo import ZoneInfo
 
-from event_details import detail, event_ld, event_path
+from event_details import attendance_line, detail, event_ld, event_path
 
 BASE = "https://local-gta-event-scraper.pages.dev"
 BRAND = "Local GTA Event Scraper"
@@ -140,12 +140,13 @@ def listing(rows):
     icon = "→" if first.get("opportunity") else "↗"
     more = ""
     if len(rows) > 1:
-        dates = "".join(f'<li><a href="{esc(target(row))}">{schedule(row)} {icon}</a></li>' for row in rows[1:])
+        dates = "".join(f'<li><a href="{esc(target(row))}"><span>{schedule(row)} {icon}</span>'
+                        f'{attendance_line(row)}</a></li>' for row in rows[1:])
         label = "date" if len(rows) == 2 else "dates"
         more = f'<details><summary>{len(rows)-1} more {label}</summary><ul>{dates}</ul></details>'
     return f'''<li><a class="entry" href="{esc(target(first))}">
 <time datetime="{day.isoformat()}" aria-hidden="true">{day:%b}<strong>{day.day}</strong></time>
-<span><strong>{esc(first["title"])}</strong><span>{schedule(first)} · {esc(place)}</span></span>
+<span><strong>{esc(first["title"])}</strong><span>{schedule(first)} · {esc(place)}</span>{attendance_line(first)}</span>
 <span aria-hidden="true">{icon}</span></a>{more}</li>'''
 
 

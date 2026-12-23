@@ -1,13 +1,16 @@
 """Read event facts from the Togather open data commons, never social user profiles."""
 
 from datetime import timedelta
+from html.parser import HTMLParser
 import json
 import re
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from event_sources import MAX_PAGES, SourceError, _schema_events, _with_query, web_url
 
 HOST = "staging.toronto.togather.foundation"
+MEETUP_HOST = "www.meetup.com"
+MAX_GROUPS = 6
 CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
 SOCIAL = {
     "meetup.com": ("Meetup", r"/[\w-]+/events/[\w-]+/?"),
@@ -23,6 +26,82 @@ ORGANIZERS = {
     "torontorailwaymuseum.com", "caribanatoronto.com", "heritagetrust.on.ca",
     "niacentre.org", "wavelengthmusic.ca", "icct.info", "kofflerarts.org",
 }
+
+
+def _meetup_key(url):
+    parts = urlsplit(web_url(url) or "")
+    if parts.scheme != "https" or parts.netloc not in {MEETUP_HOST, "meetup.com"}:
+        return None
+    match = re.fullmatch(r"/([a-zA-Z0-9_][\w-]{0,99})/events/([0-9]{1,20})/?", parts.path, re.ASCII)
+    return match.groups() if match else None
+
+
+class _MeetupCards(HTMLParser):
+    """Read visible totals in the group's upcoming event cards, not member lists."""
+
+    def __init__(self):
+        super().__init__()
+        self.counts = {}
+        self.key = None
+        self.link_depth = 0
+        self.in_span = False
+
+    def handle_starttag(self, tag, attrs):
+        self.in_span = tag == "span"
+        if tag != "a":
+            return
+        # Meetup embeds links in descriptions inside the surrounding card link.
+        if self.key:
+            self.link_depth += 1
+            return
+        attrs = dict(attrs)
+        if attrs.get("data-event-label") != "Event Card":
+            return
+        href = web_url(attrs.get("href"), f"https://{MEETUP_HOST}/")
+        if href and parse_qs(urlsplit(href).query).get("eventOrigin") == ["group_upcoming_events"]:
+            self.key = _meetup_key(href)
+            self.link_depth = 1 if self.key else 0
+
+    def handle_endtag(self, tag):
+        self.in_span = False
+        if tag == "a" and self.link_depth:
+            self.link_depth -= 1
+            if not self.link_depth:
+                self.key = None
+
+    def handle_data(self, data):
+        if self.key and self.link_depth == 1 and self.in_span:
+            match = re.fullmatch(r"([0-9]{1,7}|[0-9]{1,3}(?:,[0-9]{3}){1,2}) attendees?", data.strip())
+            if match:
+                self.counts.setdefault(self.key, set()).add(int(match[1].replace(",", "")))
+
+
+def attach_meetup_rsvps(rows, load):
+    """Supplement the public feed with one optional homepage request per group."""
+    groups = {}
+    for row in rows:
+        if (row.get("discoveryPlatform") != "Meetup"
+                or row.get("attendance", {}).get("kind") not in {None, "capacity"}):
+            continue
+        key = _meetup_key(row.get("url"))
+        if key:
+            groups.setdefault(key[0], []).append((key, row))
+    for group, entries in list(groups.items())[:MAX_GROUPS]:
+        try:
+            url = f"https://{MEETUP_HOST}/{group}/"
+            body, resolved = load(url, allowed_hosts={MEETUP_HOST})
+            if resolved.rstrip("/") != url.rstrip("/"):
+                continue
+            cards = _MeetupCards()
+            cards.feed(body.decode("utf-8", errors="replace"))
+            cards.close()
+        except (SourceError, OSError, ValueError, AssertionError):
+            # An unavailable or incomplete count must not invalidate the calendar.
+            continue
+        for key, row in entries:
+            values = cards.counts.get(key)
+            if values and len(values) == 1:
+                row["attendance"] = {"kind": "rsvp", "count": next(iter(values)), "sourceUrl": url}
 
 
 def _open_event(item):

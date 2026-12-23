@@ -1,3 +1,4 @@
+import { attendanceData, attendanceLabel } from './attendance.js';
 import { ACTIONS, eventFocusLabels } from './event-focus.js';
 
 export const savedStorageKey = 'gta-events:saved:v1';
@@ -223,6 +224,7 @@ function tidySnapshot(event) {
   const { first, last } = eventDates(event);
   return {
     id, title, start,
+    attendance: attendanceData(event),
     end: dateKey(event.end) ? oneLine(event.end, 50) : '',
     localStartDay: first,
     localEndDay: last,
@@ -338,6 +340,8 @@ export function formatEventBrief(event, now = new Date()) {
     `Lead time: ${leadTimeLabel(row, now)}`,
     row.campus && `School: ${row.campus}`,
     `Where: ${location || 'Venue unlisted'}`,
+    row.attendance ? 'Attendance: ' + attendanceLabel(row) : 'Attendance not published',
+    row.attendance?.sourceUrl && 'Attendance source: ' + row.attendance.sourceUrl,
     `Category: ${categories[row.category]}`,
     `Admission: ${admission[row.price]}`,
     `Accessibility: ${access || 'Details unlisted. Check with the organizer.'}`,

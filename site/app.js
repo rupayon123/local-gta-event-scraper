@@ -1,3 +1,4 @@
+import { attendanceLine } from './attendance.js';
 import { pageSizes, readPaging, writePaging, pageBounds, pageLinks } from './pagination.js';
 import { populateCampuses, matchesCampus, matchesRegion } from './campus.js';
 import { focusControls } from './focus-controls.js';
@@ -377,6 +378,7 @@ function renderEvent(event, today, saved) {
   setText(card, '.event-date', cardDate(event, ongoing));
   if (!calendarMode.checked) setText(card, '.event-planning', leadTimeLabel(event));
   setText(card, '.event-place', eventPlace(event));
+  card.querySelector('.event-date').after(attendanceLine(event));
   setText(card, '.event-description', limitedText(event.description, 145));
 
   const features = card.querySelector('.event-features');

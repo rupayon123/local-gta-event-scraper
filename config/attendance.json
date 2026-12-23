@@ -1,0 +1,1204 @@
+{
+  "events": [
+    {
+      "title": "The Distillery Winter Village",
+      "url": "https://thedistillerywintervillage.com/",
+      "kind": "expected",
+      "count": 1000000,
+      "year": 2026,
+      "sourceUrl": "https://thedistillerywintervillage.com/media-resources/fast-facts",
+      "note": "Organizer forecast across the entire winter season through January 3, 2027.",
+      "atLeast": true,
+      "start": "2026-11-12"
+    },
+    {
+      "title": "Holiday Hills at STACKT",
+      "url": "https://stacktmarket.com/holiday-hills/",
+      "kind": "expected",
+      "count": 300000,
+      "year": 2026,
+      "sourceUrl": "https://www.newswire.ca/news-releases/holiday-hills-returns-to-stackt-market-with-the-sleigh-ground-a-new-13-000-square-foot-winter-playground-802906069.html",
+      "note": "Organizer forecast across the entire winter season through January 3, 2027.",
+      "atLeast": true,
+      "start": "2026-11-13"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-23"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-24"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-25"
+    },
+    {
+      "title": "Reviving The Islamic Spirit Convention (RIS) 2026",
+      "url": "https://www.mtccc.com/single-event/reviving-the-islamic-spirit-convention-ris-2026/",
+      "kind": "typical",
+      "count": 25000,
+      "sourceUrl": "https://www.zainabkabba.com/blog/holding-ris-questions",
+      "note": "A researcher reports typical weekend attendance, excluding the separate retreat.",
+      "atLeast": true,
+      "start": "2026-12-25"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-26"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-27"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-28"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-29"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-30"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2026-12-31"
+    },
+    {
+      "title": "New Year’s Eve",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=0d27a440-b624-44d8-88b6-8200d92a585e",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/sponsor-new-years-eve/",
+      "count": 50000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City lists more than 50,000 for its New Year’s Eve celebration as a whole, across waterfront viewing locations.",
+      "kind": "typical",
+      "start": "2026-12-31"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2027-01-01"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2027-01-02"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2027-01-03"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2027-01-04"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2027-01-05"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2027-01-06"
+    },
+    {
+      "title": "Cavalcade of Lights",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=6593833b-1629-4340-914c-311bed12ddfb",
+      "sourceUrl": "https://www.toronto.ca/business-economy/partnerships-sponsorships-donations/sponsor/major-festivals-events/cavalcade-of-lights/",
+      "count": 100000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The City estimates more than 100,000 across the entire Nov 28, 2026 to Jan 7, 2027 program, including opening night. Daily attendance is unavailable.",
+      "kind": "expected",
+      "start": "2027-01-07"
+    },
+    {
+      "title": "North American International Motorcycle Supershow",
+      "url": "https://motorcyclesupershow.ca/",
+      "kind": "historical",
+      "count": 50000,
+      "sourceUrl": "https://ridersplus.com/2020-motorcycle-supershow/",
+      "note": "Riders Plus reported more than 50,000 people at the full January 3–5 Motorcycle Supershow at the International Centre in 2020.",
+      "atLeast": true,
+      "year": 2020,
+      "start": "2027-01-08"
+    },
+    {
+      "title": "Toronto International Boat Show",
+      "url": "https://torontoboatshow.com/show-info/hours/",
+      "kind": "historical",
+      "count": 47286,
+      "year": 2026,
+      "sourceUrl": "https://www.torontoboatshow.com/downloads/press/2026/2026-TIBS-Post-Show-FINAL.pdf",
+      "note": "Organizer-reported visits over the whole 2026 boat show.",
+      "start": "2027-01-16",
+      "visits": true
+    },
+    {
+      "title": "Toronto Tea Festival 2027",
+      "url": "https://www.mtccc.com/single-event/toronto-tea-festival-2027/",
+      "kind": "historical",
+      "count": 3500,
+      "year": 2026,
+      "sourceUrl": "https://toronto.china-consulate.gov.cn/eng/news/202602/t20260205_11851413.htm",
+      "note": "Approximate turnout at the 2026 festival. The venue changes in 2027.",
+      "approximate": true,
+      "start": "2027-01-16"
+    },
+    {
+      "title": "CCNM Toronto Health Fair",
+      "url": "https://ccnm.edu/support-ccnm/health-fair",
+      "kind": "expected",
+      "count": 550,
+      "atLeast": true,
+      "year": 2027,
+      "sourceUrl": "https://ccnm.edu/support-ccnm/health-fair/toronto-exhibitor-registration-health-fair-2027",
+      "note": "CCNM advertises an audience of over 550 students to Toronto exhibitors.",
+      "start": "2027-01-20"
+    },
+    {
+      "title": "2027 DesignTO Festival",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=98c50e86-2f1d-40af-afe3-41dfd72f3cc4",
+      "kind": "historical",
+      "year": 2026,
+      "count": 250000,
+      "wholeEvent": true,
+      "sourceUrl": "https://designto.org/blog/stronger-together/",
+      "note": "The organizer reported 250,000 across the full 2026 festival.",
+      "start": "2027-01-22"
+    },
+    {
+      "title": "Hamilton Adventure Expo",
+      "url": "https://tourismhamilton.com/event/hamilton-adventure-expo/",
+      "kind": "historical",
+      "count": 5500,
+      "sourceUrl": "https://hamiltonadventureexpo.com/become-a-vendor.html",
+      "note": "The organizer reports 5,500 expo attendees in 2026. Film screening tickets are counted separately.",
+      "year": 2026,
+      "start": "2027-01-23"
+    },
+    {
+      "title": "Toronto's First-Ever Neighbouring Ceremony",
+      "url": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=4cb1147f-3787-459c-bb4e-ec9ba0ab28e9",
+      "sourceUrl": "https://www.toronto.ca/explore-enjoy/festivals-events/festivals-events-calendar/?event_id=4cb1147f-3787-459c-bb4e-ec9ba0ab28e9",
+      "count": 1000,
+      "atLeast": true,
+      "wholeEvent": true,
+      "note": "The organizer anticipates over 1,000 participants on January 23, 2027, with a limit of 200 per time slot.",
+      "kind": "expected",
+      "start": "2027-01-23"
+    },
+    {
+      "title": "Commerce Job Expo",
+      "url": "https://www.eventcreate.com/e/lang-commerce-job-expo-winter27",
+      "kind": "historical",
+      "count": 630,
+      "atLeast": true,
+      "year": 2025,
+      "sourceUrl": "https://www.uoguelph.ca/lang/careers",
+      "note": "The University of Guelph’s 2025/26 Lang Employment Report, page 18, lists 630+ students at the 2025 Winter Commerce Job Expo. The 2027 count is unknown.",
+      "start": "2027-01-26"
+    },
+    {
+      "title": "OLA Super Conference",
+      "url": "https://accessola.com/ola-events/?event=33049",
+      "kind": "historical",
+      "count": 4153,
+      "year": 2026,
+      "sourceUrl": "https://olasuperconference.ca/expo/prospectus/about-super-conference/",
+      "note": "In-person attendees across the 2026 conference. Virtual attendees excluded.",
+      "start": "2027-01-27"
+    },
+    {
+      "title": "Ottawa Home & Remodelling Show",
+      "url": "https://www.ottawahomeandremodellingshow.com/",
+      "kind": "typical",
+      "count": 16000,
+      "sourceUrl": "https://www.ottawahomeandremodellingshow.com/",
+      "note": "The organizer advertises this audience size for the four-day January show. It is not a registration count.",
+      "atLeast": true,
+      "start": "2027-01-28"
+    },
+    {
+      "title": "GTA Home Show",
+      "url": "https://torontohomeshows.com/gta-home-show/",
+      "kind": "expected",
+      "count": 14000,
+      "year": 2027,
+      "sourceUrl": "https://torontohomeshows.com/gta-home-show/be-an-exhibitor/",
+      "note": "Organizer audience estimate for all three show days.",
+      "atLeast": true,
+      "start": "2027-01-29"
+    },
+    {
+      "title": "Ramadan Expo Mississauga 2027",
+      "url": "https://ramadanexpo.co/",
+      "kind": "expected",
+      "count": 20000,
+      "sourceUrl": "https://www.eventbrite.com/e/ramadan-expo-10th-edition-mississauga-tickets-2002577876336",
+      "note": "Organizer MWpreneurs expects 20,000 or more visitors across all three days of the 2027 Mississauga expo.",
+      "atLeast": true,
+      "year": 2027,
+      "start": "2027-01-29"
+    },
+    {
+      "title": "Fire & Ice Festival",
+      "url": "https://www.altonmill.ca/event-listing/fire-ice-festival-day-one",
+      "kind": "historical",
+      "count": 2500,
+      "sourceUrl": "https://citizen.on.ca/library/2025/1_January_16.pdf#page=2",
+      "note": "The Orangeville Citizen reported approximately 2,500 visitors over the full 2024 festival weekend at Alton Mill, both days combined.",
+      "approximate": true,
+      "wholeEvent": true,
+      "year": 2024,
+      "start": "2027-01-30"
+    },
+    {
+      "title": "Fire & Ice Festival",
+      "url": "https://www.altonmill.ca/event-listing/fire-ice-festival-day-two",
+      "kind": "historical",
+      "count": 2500,
+      "sourceUrl": "https://citizen.on.ca/library/2025/1_January_16.pdf#page=2",
+      "note": "The Orangeville Citizen reported approximately 2,500 visitors over the full 2024 festival weekend at Alton Mill, both days combined.",
+      "approximate": true,
+      "wholeEvent": true,
+      "year": 2024,
+      "start": "2027-01-31"
+    },
+    {
+      "title": "P4E Job Fair",
+      "url": "https://uwaterloo.ca/career-development/events/p4e-job-fair",
+      "kind": "typical",
+      "count": 2000,
+      "upper": 4000,
+      "sourceUrl": "https://www.partners4employment.ca/cost-essential-information/",
+      "note": "P4E reports that its past in-person job fairs drew 2,000–4,000 students and alumni per fair.",
+      "start": "2027-02-03"
+    },
+    {
+      "title": "2027 Job Fair – Oshawa Campus",
+      "url": "https://durhamcollege.ca/event/2027-job-fair-oshawa-campus",
+      "kind": "historical",
+      "count": 2800,
+      "atLeast": true,
+      "year": 2024,
+      "sourceUrl": "https://durhamcollege.ca/new-notable/college-news/the-job-fair-was-awesome-durham-college-job-fairs-draw-rave-reviews-from-attendees-and-employers",
+      "note": "Durham College reported over 2,800 attendees at its joint Oshawa job fair with Ontario Tech.",
+      "start": "2027-02-04"
+    },
+    {
+      "title": "SCWIST STEM Career Expo",
+      "url": "https://stemexpo.scwist.ca/",
+      "kind": "expected",
+      "count": 15000,
+      "year": 2027,
+      "sourceUrl": "https://stemexpo.scwist.ca/industry",
+      "note": "SCWIST expects 15,000 attendees across both days of the Toronto expo.",
+      "start": "2027-02-04"
+    },
+    {
+      "title": "Toronto Spring Festival · Lunar New Year",
+      "url": "https://www.torontospringfestival.ca/",
+      "kind": "expected",
+      "count": 60000,
+      "year": 2027,
+      "sourceUrl": "https://www.torontospringfestival.ca/festival-2027",
+      "note": "Organizer forecast for both days combined, based on previous editions.",
+      "upper": 80000,
+      "approximate": true,
+      "start": "2027-02-06"
+    },
+    {
+      "title": "CAAIN – 2027 Fireside Chat",
+      "url": "https://rogers-centreottawa.ca/events/caain-2027-fireside-chat",
+      "kind": "historical",
+      "count": 300,
+      "year": 2025,
+      "sourceUrl": "https://caain.ca/wp-content/uploads/2026/02/CAAIN-2024-25-Annual-Report-Final_Web.pdf#page=9",
+      "note": "The second annual Fireside Chat took place on February 10, 2025.",
+      "atLeast": true,
+      "start": "2027-02-08"
+    },
+    {
+      "title": "2027 Job Fair – Whitby Campus",
+      "url": "https://durhamcollege.ca/event/2027-job-fair-whitby-campus",
+      "kind": "historical",
+      "count": 500,
+      "atLeast": true,
+      "year": 2024,
+      "sourceUrl": "https://durhamcollege.ca/new-notable/college-news/the-job-fair-was-awesome-durham-college-job-fairs-draw-rave-reviews-from-attendees-and-employers",
+      "note": "Durham College reported over 500 students at the Whitby campus job fair.",
+      "start": "2027-02-11"
+    },
+    {
+      "title": "Canadian International AutoShow",
+      "url": "https://autoshow.ca/visitors/show-information/",
+      "kind": "historical",
+      "count": 374678,
+      "year": 2026,
+      "sourceUrl": "https://autoshow.ca/canadian-international-autoshow-sets-attendance-record-with-nearly-375000-visitors/",
+      "note": "Organizer-reported visits across all ten days of the 2026 show.",
+      "start": "2027-02-12",
+      "visits": true
+    },
+    {
+      "title": "Barrie Winterfest 2027",
+      "url": "https://www.barrie.ca/community-recreation-environment/community-events/barrie-winterfest",
+      "kind": "historical",
+      "count": 35000,
+      "sourceUrl": "https://www.barrietoday.com/local-entertainment/downtown-ready-for-influx-of-winterfest-visitors-looking-to-beat-winter-blues-10154749",
+      "note": "Tourism Barrie reported over 35,000 visitors for the entire 2024 festival. Applies to all dates combined.",
+      "year": 2024,
+      "atLeast": true,
+      "start": "2027-02-13",
+      "wholeEvent": true
+    },
+    {
+      "title": "Barrie Winterfest 2027",
+      "url": "https://www.barrie.ca/community-recreation-environment/community-events/barrie-winterfest",
+      "kind": "historical",
+      "count": 35000,
+      "sourceUrl": "https://www.barrietoday.com/local-entertainment/downtown-ready-for-influx-of-winterfest-visitors-looking-to-beat-winter-blues-10154749",
+      "note": "Tourism Barrie reported over 35,000 visitors for the entire 2024 festival. Applies to all dates combined.",
+      "year": 2024,
+      "atLeast": true,
+      "start": "2027-02-14",
+      "wholeEvent": true
+    },
+    {
+      "title": "Ajax Winterfest",
+      "url": "https://ajax.ca/event/winterfest/",
+      "kind": "expected",
+      "count": 7000,
+      "sourceUrl": "https://ajax.ca/explore/things-to-do/festivals-seasonal-celebrations/vendor-and-exhibitor-application-form/",
+      "note": "The Town of Ajax estimates 7,000–8,000 attendees on February 15, 2027 at Audley Recreation Centre.",
+      "approximate": true,
+      "year": 2027,
+      "start": "2027-02-15",
+      "upper": 8000
+    },
+    {
+      "title": "Barrie Winterfest 2027",
+      "url": "https://www.barrie.ca/community-recreation-environment/community-events/barrie-winterfest",
+      "kind": "historical",
+      "count": 35000,
+      "sourceUrl": "https://www.barrietoday.com/local-entertainment/downtown-ready-for-influx-of-winterfest-visitors-looking-to-beat-winter-blues-10154749",
+      "note": "Tourism Barrie reported over 35,000 visitors for the entire 2024 festival. Applies to all dates combined.",
+      "year": 2024,
+      "atLeast": true,
+      "start": "2027-02-15",
+      "wholeEvent": true
+    },
+    {
+      "title": "Winterfest",
+      "url": "https://ajax.ca/event/winterfest/",
+      "kind": "expected",
+      "count": 7000,
+      "sourceUrl": "https://ajax.ca/explore/things-to-do/festivals-seasonal-celebrations/vendor-and-exhibitor-application-form/",
+      "note": "The Town of Ajax estimates 7,000–8,000 attendees on February 15, 2027 at Audley Recreation Centre.",
+      "approximate": true,
+      "year": 2027,
+      "start": "2027-02-15",
+      "upper": 8000
+    },
+    {
+      "title": "CMCC Practice OpportUnity",
+      "url": "https://www.cmcc.ca/events/",
+      "kind": "historical",
+      "count": 400,
+      "atLeast": true,
+      "year": 2026,
+      "sourceUrl": "https://www.cmcc.ca/events/practice-opportunity/",
+      "note": "CMCC counted 400+ students, faculty and staff in person, excluding exhibitors and virtual attendees.",
+      "start": "2027-02-17"
+    },
+    {
+      "title": "ISA Ontario Annual Conference & Trade Show",
+      "url": "https://www.isaontario.com/annual-conference/",
+      "kind": "expected",
+      "count": 600,
+      "sourceUrl": "https://www.isaontario.com/annual-conference/",
+      "note": "ISA Ontario advertises over 600 arborists across the three-day conference.",
+      "year": 2027,
+      "atLeast": true,
+      "start": "2027-02-17"
+    },
+    {
+      "title": "RacquetsUp Expo",
+      "url": "https://racquetsupexpo.com/",
+      "kind": "expected",
+      "count": 10000,
+      "year": 2027,
+      "sourceUrl": "https://cosmossports.com/2026/11/18/cosmos-sports-entertainment-partners-with-racquetsup-expo/",
+      "note": "Organizer forecast across all three days of the inaugural expo.",
+      "atLeast": true,
+      "start": "2027-02-19"
+    },
+    {
+      "title": "Real Capital 2027",
+      "url": "https://www.mtccc.com/single-event/real-capital-2027/",
+      "kind": "expected",
+      "count": 750,
+      "year": 2027,
+      "sourceUrl": "https://informaconnect.com/realcapital-conference/",
+      "note": "Organizer audience estimate for the one-day Toronto conference.",
+      "atLeast": true,
+      "start": "2027-02-23"
+    },
+    {
+      "title": "Vaughan Celebrates Winterfest",
+      "url": "https://www.vaughan.ca/residential/recreation-programs-and-fitness/events/winterfest",
+      "kind": "typical",
+      "count": 10000,
+      "sourceUrl": "https://www.vaughan.ca/media/352211/download?inline=",
+      "note": "Typical annual turnout for the one-day Winterfest, cited in the city’s 2027 sponsorship guide.",
+      "atLeast": true,
+      "start": "2027-02-28"
+    },
+    {
+      "title": "Connect to Careers",
+      "url": "https://www.mohawkcollege.ca/career-services/events/career-development-employment-opportunities-student-events/connect-to",
+      "kind": "expected",
+      "count": 2000,
+      "atLeast": true,
+      "year": 2027,
+      "sourceUrl": "https://connecttocareers.ca/why-attend/",
+      "note": "Organizers advertise over 2,000 students, alumni and community job seekers to employers.",
+      "start": "2027-03-02"
+    },
+    {
+      "title": "London Farm Show",
+      "url": "https://www.londonfarmshow.com/visitors",
+      "kind": "historical",
+      "count": 15000,
+      "sourceUrl": "https://thamesriver.on.ca/london-farm-show-2025/",
+      "note": "Upper Thames River Conservation Authority reports over 15,000 visitors across the 2025 show.",
+      "year": 2025,
+      "atLeast": true,
+      "start": "2027-03-03"
+    },
+    {
+      "title": "National Home Show",
+      "url": "https://torontohomeshows.com/national-home-show/faq/",
+      "kind": "expected",
+      "count": 85000,
+      "year": 2027,
+      "sourceUrl": "https://torontohomeshows.com/national-home-show/be-an-exhibitor/",
+      "note": "Organizer audience estimate across all ten show days.",
+      "atLeast": true,
+      "start": "2027-03-05"
+    },
+    {
+      "title": "Celebrate Toronto · 193rd Anniversary Festival",
+      "url": "https://www.celebratetoronto.ca/apply",
+      "kind": "typical",
+      "count": 10000,
+      "sourceUrl": "https://www.celebratetoronto.ca/faqs",
+      "note": "Organizer figure for the annual free anniversary festival.",
+      "atLeast": true,
+      "start": "2027-03-06"
+    },
+    {
+      "title": "Open Banking Expo 2027",
+      "url": "https://www.mtccc.com/single-event/open-banking-expo-2027/",
+      "kind": "expected",
+      "count": 700,
+      "year": 2027,
+      "sourceUrl": "https://www.openbankingexpo.com/canada/",
+      "note": "Organizer audience estimate for the one-day Toronto expo.",
+      "atLeast": true,
+      "start": "2027-03-11"
+    },
+    {
+      "title": "Motorama Custom Car & Motorsports Expo",
+      "url": "https://www.motoramashow.com/faq/",
+      "kind": "typical",
+      "count": 35000,
+      "sourceUrl": "https://www.motoramashow.com/about/",
+      "note": "Typical audience across three days, as listed by the organizer for 2027.",
+      "atLeast": true,
+      "start": "2027-03-12"
+    },
+    {
+      "title": "Ottawa Home & Garden Show",
+      "url": "https://www.ottawahomeshow.com/",
+      "kind": "historical",
+      "count": 32000,
+      "year": 2025,
+      "sourceUrl": "https://allthingshome.ca/home-improvement/articles/article/2026-home-and-garden-show-is-the-largest-ever-again/",
+      "note": "Approximately 32,000 people attended the full 2025 show. The source rounds the total.",
+      "approximate": true,
+      "start": "2027-03-18"
+    },
+    {
+      "title": "Toronto Comicon",
+      "url": "https://fanexpohq.com/comicontoronto/",
+      "kind": "expected",
+      "count": 45000,
+      "year": 2027,
+      "sourceUrl": "https://fanexpohq.com/comicontoronto/become-an-exhibitor/",
+      "note": "Organizer audience estimate for all three days combined.",
+      "atLeast": true,
+      "start": "2027-03-19"
+    },
+    {
+      "title": "Emergency Services Career Expo 2027",
+      "url": "https://events.annexbusinessmedia.com/event/emergency-services-career-expo/",
+      "kind": "historical",
+      "count": 450,
+      "approximate": true,
+      "year": 2026,
+      "sourceUrl": "https://www.blueline.ca/annual-emergency-services-career-expo-returns-to-the-gta/",
+      "note": "Co-organizer Blue Line reported about 450 attendees at the Mississauga expo.",
+      "start": "2027-03-24"
+    },
+    {
+      "title": "Spring Canadian Pet Expo",
+      "url": "https://canadianpetexpo.ca/plan-your-visit",
+      "kind": "expected",
+      "count": 25000,
+      "year": 2027,
+      "sourceUrl": "https://canadianpetexpo.ca/__l5e/assets-v1/9b1ee615-9cff-4189-bfec-bd76ee280253/2027-Spring-CPE-Exhibitor-Guide-Optimized.pdf#page=4",
+      "note": "Organizer planning estimate for the three-day Spring Expo, exhibitor guide p. 4.",
+      "atLeast": true,
+      "start": "2027-03-26"
+    },
+    {
+      "title": "Lifestyle Home Show",
+      "url": "https://lifestylehomeshow.ca/tickets-show/",
+      "kind": "expected",
+      "count": 10000,
+      "sourceUrl": "https://lifestylehomeshow.ca/exhibitors/",
+      "note": "The exhibitor guide advertises over 10,000 visitors across three days. The home builders’ association cites a typical audience of 8,000+.",
+      "atLeast": true,
+      "year": 2027,
+      "start": "2027-04-02"
+    },
+    {
+      "title": "DiscoveryX",
+      "url": "https://www.discoveryxconference.ca/discoveryx2027/Home",
+      "kind": "historical",
+      "count": 2044,
+      "year": 2025,
+      "sourceUrl": "https://www.oc-innovation.ca/wp-content/uploads/2025/10/OCI_AR2025_FINAL_2_.pdf",
+      "note": "Full conference attendance in the Ontario Centre of Innovation annual report.",
+      "start": "2027-04-21"
+    },
+    {
+      "title": "Mining Health and Safety Conference",
+      "url": "https://www.workplacesafetynorth.ca/en/conference/mining-health-and-safety-conference",
+      "kind": "expected",
+      "count": 300,
+      "sourceUrl": "https://www.workplacesafetynorth.ca/fr/node/114",
+      "note": "Workplace Safety North expects more than 300 in-person delegates across the two-day conference.",
+      "year": 2027,
+      "atLeast": true,
+      "start": "2027-04-21"
+    },
+    {
+      "title": "Innisfil ComicFEST",
+      "url": "https://www.innisfilidealab.ca/comicfest/",
+      "kind": "historical",
+      "count": 500,
+      "sourceUrl": "https://www.innisfilidealab.ca/wp-content/uploads/2025/05/2025MAY20-IPL-Board-Agenda-Package-WOIC.pdf#page=21",
+      "note": "Innisfil ideaLAB & Library reports more than 500 attendees at ComicFEST 2025.",
+      "year": 2025,
+      "atLeast": true,
+      "start": "2027-04-24"
+    },
+    {
+      "title": "Muskoka Maple Festival",
+      "url": "https://explorehuntsville.ca/events/muskoka-maple-festival-8/",
+      "kind": "historical",
+      "count": 5000,
+      "sourceUrl": "https://www.muskokamaple.com/_files/ugd/8647bb_bcc07fc485eb4cd08171cb2e975807ca.pdf#page=3",
+      "note": "The organizer reports nearly 5,000 people at the one-day Huntsville street festival in 2023.",
+      "year": 2023,
+      "approximate": true,
+      "start": "2027-04-24"
+    },
+    {
+      "title": "Ottawa Outdoor & Adventure Travel Show",
+      "url": "https://ottawatourism.ca/en/event-calendar/outdoor-and-adventure-travel-show",
+      "kind": "historical",
+      "count": 5000,
+      "year": 2026,
+      "sourceUrl": "https://www.ottawafestivals.ca/calendar/ottawa-outdoor-%26-adventure-travel-show",
+      "note": "The Ottawa Festivals listing reports full-show visitor numbers for 2026.",
+      "atLeast": true,
+      "start": "2027-04-24"
+    },
+    {
+      "title": "Ontario BIA Conference and Trade Show",
+      "url": "https://obiaa.com/conference/",
+      "kind": "expected",
+      "count": 300,
+      "sourceUrl": "https://obiaa.com/conference/speakers-workshop/",
+      "note": "OBIAA anticipates over 300 delegates for the full four-day conference. Exhibitors are listed separately.",
+      "year": 2027,
+      "atLeast": true,
+      "start": "2027-04-25"
+    },
+    {
+      "title": "2027 Value of Biogas East Conference",
+      "url": "https://rogers-centreottawa.ca/events/2027-value-of-biogas-east-conference",
+      "kind": "expected",
+      "count": 350,
+      "year": 2027,
+      "sourceUrl": "https://biogasassociation.ca/images/uploads/documents/2027/value_of_biogas/2027_VOB_Sponsorship_Opportunities_Package.pdf#page=3",
+      "note": "The association forecasts this total for each conference separately, including the three-day Ottawa event.",
+      "atLeast": true,
+      "start": "2027-04-26"
+    },
+    {
+      "title": "OACP & Blue Line Expo",
+      "url": "https://events.annexbusinessmedia.com/exhibit/blueline-expo-2027/",
+      "kind": "historical",
+      "count": 450,
+      "year": 2026,
+      "sourceUrl": "https://www.blueline.ca/innovation-and-leadership-insights-from-oacp-blue-line-expo-2026/",
+      "note": "Expo floor turnout, including exhibitors.",
+      "atLeast": true,
+      "start": "2027-04-28"
+    },
+    {
+      "title": "Toronto Game Expo Spring",
+      "url": "https://www.explace.on.ca/event/toronto-game-expo-spring-2027/",
+      "kind": "typical",
+      "count": 10000,
+      "sourceUrl": "https://www.torontogameexpo.ca/",
+      "note": "Organizer’s advertised audience for the full May 1–2 show. No confirmed count published.",
+      "atLeast": true,
+      "start": "2027-05-01"
+    },
+    {
+      "title": "Canadian Gerontological Nursing Association Biennial Conference",
+      "url": "https://cgna2027.ca/",
+      "kind": "expected",
+      "count": 200,
+      "year": 2027,
+      "sourceUrl": "https://cgna2027.ca/prospectus",
+      "note": "Organizer forecast for the three-day nursing conference.",
+      "upper": 300,
+      "start": "2027-05-05"
+    },
+    {
+      "title": "Pri-Med Canada Conference & Exhibition",
+      "url": "https://www.pri-med.ca/canada/in-person/",
+      "kind": "typical",
+      "count": 3000,
+      "sourceUrl": "https://www.pri-med.ca/canada/in-person/why-exhibit/",
+      "note": "Organizer’s advertised audience of healthcare professionals over three days.",
+      "atLeast": true,
+      "start": "2027-05-05"
+    },
+    {
+      "title": "2027 Humane Canada’s Summit for Animals",
+      "url": "https://rogers-centreottawa.ca/events/2027-humane-canadas-summit-for-animals",
+      "kind": "historical",
+      "count": 500,
+      "year": 2026,
+      "sourceUrl": "https://thefurbearers.com/blog/recap-humane-canadas-2026-summit-for-animals/",
+      "note": "Prior three-day summit in Whistler, BC. The 2027 edition moves to Ottawa.",
+      "atLeast": true,
+      "start": "2027-05-17"
+    },
+    {
+      "title": "OCAD U Gala 2027",
+      "url": "https://www.ocadu.ca/events-and-exhibitions/ocad-u-gala-2027",
+      "kind": "historical",
+      "count": 300,
+      "atLeast": true,
+      "year": 2026,
+      "sourceUrl": "https://www.ocadu.ca/news/night-art-design-and-community-ocad-u-gala",
+      "note": "OCAD University reported over 300 guests at the second annual gala.",
+      "start": "2027-05-26"
+    },
+    {
+      "title": "Toronto Tech Week",
+      "url": "https://www.torontotechweek.com/",
+      "kind": "historical",
+      "count": 32400,
+      "year": 2026,
+      "sourceUrl": "https://torontotechweeksignup.beehiiv.com/p/32-400-attendees-603-events-ttw-2026-by-the-numbers",
+      "note": "Across all five days and more than 600 Toronto Tech Week events.",
+      "atLeast": true,
+      "start": "2027-05-31"
+    },
+    {
+      "title": "APEX Symposium 2027",
+      "url": "https://rogers-centreottawa.ca/events/apex-symposium-2027",
+      "kind": "expected",
+      "count": 1000,
+      "year": 2027,
+      "sourceUrl": "https://rogers-centreottawa.ca/events/apex-symposium-2027",
+      "note": "The venue lists this audience for the in-person gathering. A virtual option is also available.",
+      "atLeast": true,
+      "start": "2027-06-01"
+    },
+    {
+      "title": "2027 Barrie Airshow Weekend",
+      "url": "https://www.barrie.ca/community-recreation-environment/community-events/2027-barrie-airshow-weekend",
+      "kind": "historical",
+      "count": 127271,
+      "sourceUrl": "https://barrie360.com/barrie-airshow-2026-economic-impact-2027-dates/",
+      "note": "The city counted unique visitors for the entire 2026 weekend. Applies to all dates combined.",
+      "year": 2026,
+      "start": "2027-06-11",
+      "wholeEvent": true
+    },
+    {
+      "title": "2027 Barrie Airshow Weekend",
+      "url": "https://www.barrie.ca/community-recreation-environment/community-events/2027-barrie-airshow-weekend",
+      "kind": "historical",
+      "count": 127271,
+      "sourceUrl": "https://barrie360.com/barrie-airshow-2026-economic-impact-2027-dates/",
+      "note": "The city counted unique visitors for the entire 2026 weekend. Applies to all dates combined.",
+      "year": 2026,
+      "start": "2027-06-12",
+      "wholeEvent": true
+    },
+    {
+      "title": "2027 Barrie Airshow Weekend",
+      "url": "https://www.barrie.ca/community-recreation-environment/community-events/2027-barrie-airshow-weekend",
+      "kind": "historical",
+      "count": 127271,
+      "sourceUrl": "https://barrie360.com/barrie-airshow-2026-economic-impact-2027-dates/",
+      "note": "The city counted unique visitors for the entire 2026 weekend. Applies to all dates combined.",
+      "year": 2026,
+      "start": "2027-06-13",
+      "wholeEvent": true
+    },
+    {
+      "title": "Kothu Fest",
+      "url": "https://kothufest.com/",
+      "kind": "typical",
+      "count": 20000,
+      "sourceUrl": "https://kothufest.com/",
+      "note": "Organizer reports typical attendance for the annual summer festival.",
+      "atLeast": true,
+      "start": "2027-06-26"
+    },
+    {
+      "title": "Vaughan Latin Festival",
+      "url": "https://www.fuerzalatinaservices.org/vaughan_latin_festival/",
+      "kind": "expected",
+      "count": 3500,
+      "year": 2027,
+      "sourceUrl": "https://www.fuerzalatinaservices.org/vaughan_latin_festival/",
+      "note": "Organizer forecast for the July 10 festival in Vaughan.",
+      "atLeast": true,
+      "start": "2027-07-10"
+    },
+    {
+      "title": "WorldFest Toronto",
+      "url": "https://worldfest.ca/",
+      "kind": "historical",
+      "count": 94700,
+      "year": 2026,
+      "sourceUrl": "https://worldfest.ca/",
+      "note": "Unique visitors over both days, excluding return visits.",
+      "start": "2027-07-10"
+    },
+    {
+      "title": "2027 Toronto Robotics Conference",
+      "url": "https://robotics.utoronto.ca/2027-toronto-robotics-conference/",
+      "kind": "historical",
+      "count": 400,
+      "approximate": true,
+      "year": 2026,
+      "sourceUrl": "https://robotics.utoronto.ca/news/robo-dogs-and-bouncing-bots-inside-the-toronto-robotics-conference-at-utm/",
+      "note": "The University of Toronto reported nearly 400 attendees across the two-day conference.",
+      "start": "2027-07-20"
+    },
+    {
+      "title": "Georgetown Fall Fair",
+      "url": "https://georgetownfallfair.ca/",
+      "kind": "historical",
+      "count": 9000,
+      "sourceUrl": "https://www.investhaltonhills.com/en/resources/2024-Invest-Halton-Hills-Annual-Report.pdf#page=9",
+      "note": "Invest Halton Hills reports attendance across the entire 2024 fair.",
+      "year": 2024,
+      "start": "2027-09-10"
+    },
+    {
+      "title": "Uxbridge Fall Fair",
+      "url": "https://uxbridgefair.ca/",
+      "kind": "typical",
+      "count": 8000,
+      "sourceUrl": "https://uxbridgefair.ca/about/",
+      "note": "The organizer reports 8,000 or more attendees across the annual fair weekend.",
+      "atLeast": true,
+      "start": "2027-09-10"
+    },
+    {
+      "title": "Innisfil MakerFEST",
+      "url": "https://www.innisfilidealab.ca/makerfest26/",
+      "kind": "historical",
+      "count": 600,
+      "sourceUrl": "https://innisfilidealab.ca/wp-content/uploads/2024/10/2024OCT21-IPL-Board-Agenda-Package-WOIC.pdf#page=32",
+      "note": "The library reports over 600 attendees for its September 2024 MakerFEST.",
+      "year": 2024,
+      "atLeast": true,
+      "start": "2027-09-11"
+    },
+    {
+      "title": "Milton Fall Fair",
+      "url": "https://www.miltonfair.com/",
+      "kind": "typical",
+      "count": 20000,
+      "sourceUrl": "https://www.miltonfair.com/wp-content/uploads/2026/03/Fall-Fair-2026-Sponsorship-Package.pdf#page=1",
+      "note": "The organizer lists a typical audience of 20,000 for the full fair in its 2025 and 2026 sponsorship guides.",
+      "approximate": true,
+      "start": "2027-09-24"
+    },
+    {
+      "title": "Markham Fair",
+      "url": "https://www.markhamfair.ca/",
+      "kind": "historical",
+      "count": 50000,
+      "year": 2024,
+      "sourceUrl": "https://www.markhamfair.ca/news/news2024/",
+      "note": "Organizer estimate across all four days of the fair.",
+      "approximate": true,
+      "start": "2027-09-30"
+    },
+    {
+      "title": "Fall Home Show",
+      "url": "https://www.explace.on.ca/event/fall-home-show-2027/",
+      "kind": "expected",
+      "count": 15000,
+      "year": 2027,
+      "sourceUrl": "https://torontohomeshows.com/fall-home-show/be-an-exhibitor/",
+      "note": "Organizer audience estimate for all three days combined.",
+      "atLeast": true,
+      "start": "2027-10-01"
+    },
+    {
+      "title": "Trillium Diwali Gala",
+      "url": "https://trilliumgiving.ca/events/trillium-diwali-gala",
+      "kind": "historical",
+      "count": 1118,
+      "year": 2026,
+      "sourceUrl": "https://trilliumgiving.ca/articles/diwali-gala-celebrates-25-years-raising-nearly-1-4-million",
+      "note": "The foundation counted guests, volunteers and staff at the gala.",
+      "start": "2027-10-22"
+    },
+    {
+      "title": "Critical Care Canada Forum 2027",
+      "url": "https://criticalcarecanada.com/",
+      "kind": "typical",
+      "count": 900,
+      "sourceUrl": "https://criticalcarecanada.com/",
+      "note": "Organizer’s advertised delegate audience for the full forum. No confirmed count published.",
+      "atLeast": true,
+      "start": "2027-12-01"
+    },
+    {
+      "title": "Pickering Winter Wonderland · December 4",
+      "url": "https://www.pickering.ca/parks-recreation-culture/festivals-and-events/winter-wonderland/",
+      "kind": "typical",
+      "count": 1500,
+      "sourceUrl": "https://www.pickering.ca/media/y0pknhvm/2026-sponsorship-packageacc.pdf#page=30",
+      "note": "The city advertises 1,500+ guests per date in both its 2025 and 2026 sponsorship guides.",
+      "atLeast": true,
+      "start": "2027-12-04",
+      "perDate": true
+    },
+    {
+      "title": "Pickering Winter Wonderland · December 11",
+      "url": "https://www.pickering.ca/parks-recreation-culture/festivals-and-events/winter-wonderland/",
+      "kind": "typical",
+      "count": 1500,
+      "sourceUrl": "https://www.pickering.ca/media/y0pknhvm/2026-sponsorship-packageacc.pdf#page=30",
+      "note": "The city advertises 1,500+ guests per date in both its 2025 and 2026 sponsorship guides.",
+      "atLeast": true,
+      "start": "2027-12-11",
+      "perDate": true
+    }
+  ],
+  "venues": [
+    {
+      "venue": "von Kuster Hall",
+      "sourceId": "western-university-campus",
+      "count": 225,
+      "sourceUrl": "https://music.uwo.ca/about/facilities/von-kuster-hall.html",
+      "note": "Western University lists the hall’s auditorium seating."
+    },
+    {
+      "venue": "Moscovich Recital Hall",
+      "sourceId": "western-university-campus",
+      "count": 50,
+      "sourceUrl": "https://music.uwo.ca/about/facilities/moscovich-recital-hall.html",
+      "note": "Western University lists fixed seating in this recital hall."
+    },
+    {
+      "venue": "Paul Davenport Theatre",
+      "sourceId": "western-university-campus",
+      "count": 400,
+      "sourceUrl": "https://music.uwo.ca/about/facilities/paul-davenport-theatre.html",
+      "note": "Western University lists this theatre’s seating."
+    },
+    {
+      "venue": "Kingston Grand Theatre, Regina Rosen Auditorium",
+      "sourceId": "kingston-grand",
+      "count": 729,
+      "sourceUrl": "https://www.kingstongrand.ca/about/venues",
+      "note": "Standard seating. An unused orchestra pit can accommodate 26 additional seats."
+    },
+    {
+      "venue": "The Terminal Theatre, 207 Queens Quay W, Toronto, ON, M5J 1A7",
+      "sourceId": "toronto-festivals",
+      "count": 446,
+      "sourceUrl": "https://terminaltheatre.ca/venue/the-terminal-theatre/",
+      "note": "Includes main floor and balcony seats."
+    },
+    {
+      "venue": "Main Theatre",
+      "sourceId": "burlington-performing-arts",
+      "count": 718,
+      "sourceUrl": "https://burlingtonpac.ca/about/rentals/",
+      "note": "Burlington Performing Arts Centre’s Main Theatre seating."
+    },
+    {
+      "venue": "Community Studio Theatre",
+      "sourceId": "burlington-performing-arts",
+      "count": 164,
+      "sourceUrl": "https://burlingtonpac.ca/wp-content/uploads/2025/04/BPAC-2025-Rental-Client-Information-and-Marketing-Package-Rev-Apr-3.pdf",
+      "note": "Maximum seats according to the venue’s 2025 technical package. Layout varies."
+    },
+    {
+      "venue": "Algonquin Theatre",
+      "sourceId": "explore-huntsville-events",
+      "count": 408,
+      "sourceUrl": "https://www.algonquintheatre.ca/visit-us/rent-our-space/",
+      "note": "Seats in the Huntsville theatre auditorium."
+    },
+    {
+      "venue": "Meadowvale Theatre",
+      "sourceId": "mississauga-calendar",
+      "count": 395,
+      "sourceUrl": "https://www.mississauga.ca/arts-and-culture/locations/meadowvale-theatre/rent-this-venue/",
+      "note": "Mississauga lists this seating count for the main theatre."
+    },
+    {
+      "venue": "Meadowvale Theatre",
+      "sourceId": "sauga-arts",
+      "count": 395,
+      "sourceUrl": "https://www.mississauga.ca/arts-and-culture/locations/meadowvale-theatre/rent-this-venue/",
+      "note": "Mississauga lists this seating count for the main theatre."
+    },
+    {
+      "venue": "Bluma Appel Theatre, 27 Front St E, Toronto, ON, M5E 1B4",
+      "sourceId": "toronto-festivals",
+      "count": 867,
+      "sourceUrl": "https://www.canadianstage.com/plan-your-visit/venues-directions/bluma-appel-theatre",
+      "note": "Canadian Stage lists this seating count for the Bluma Appel Theatre."
+    },
+    {
+      "venue": "Winter Garden Theatre, 189 Yonge Street, Toronto",
+      "sourceId": "toronto-festivals",
+      "count": 982,
+      "sourceUrl": "https://www.canadianstage.com/plan-your-visit/venues-directions/winter-garden",
+      "note": "Canadian Stage lists this seating count for the Winter Garden Theatre."
+    },
+    {
+      "venue": "Winter Garden Theatre, 189 Yonge Street, Toronto",
+      "sourceId": "togather-culture",
+      "count": 982,
+      "sourceUrl": "https://www.canadianstage.com/plan-your-visit/venues-directions/winter-garden",
+      "note": "Canadian Stage lists this seating count for the Winter Garden Theatre."
+    },
+    {
+      "venue": "The Second City - Toronto Mainstage, 110 Harbour St, Toronto, ON, M5J 0B7",
+      "sourceId": "toronto-festivals",
+      "count": 244,
+      "sourceUrl": "https://www.secondcity.com/the-second-city-torontos-new-home-at-one-york-street-will-have-its-grand-opening-on-november-30",
+      "note": "Mainstage seating at The Second City’s One York Street venue."
+    },
+    {
+      "venue": "Aurora Town Square – Davide De Simone Performance Hall",
+      "sourceId": "aurora-cultural-centre",
+      "count": 241,
+      "sourceUrl": "https://www.aurora.ca/recreation-arts-and-culture/facility-bookings-rentals/aurora-town-square/",
+      "note": "Full seating layout. The hall has retractable seats."
+    },
+    {
+      "venue": "Jane Mallett Theatre, St. Lawrence Centre for the Arts, 27 Front St E, Toronto, ON, M5E 1B4",
+      "sourceId": "toronto-festivals",
+      "count": 497,
+      "sourceUrl": "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-238102.pdf#page=4",
+      "note": "Toronto’s published seating count for the Jane Mallett Theatre."
+    },
+    {
+      "venue": "Tarragon Theatre Extraspace 30 Bridgman Avenue Toronto, ON M5R 1X3",
+      "sourceId": "social-studio-180",
+      "count": 108,
+      "sourceUrl": "https://tarragontheatre.com/wp-content/uploads/2025/09/Venue-Guide-2025.pdf#page=19",
+      "note": "Seating in the Extraspace auditorium."
+    },
+    {
+      "venue": "Temerty Theatre, 273 Bloor St W, Toronto, ON, M5S 1W2",
+      "sourceId": "toronto-festivals",
+      "count": 200,
+      "sourceUrl": "https://www.rcmusic.com/ggs/about/facilities",
+      "note": "Royal Conservatory seating in the Temerty Theatre."
+    },
+    {
+      "venue": "Temerty Theatre, 273 Bloor St W, Toronto, ON M5S 1W2",
+      "sourceId": "toronto-festivals",
+      "count": 200,
+      "sourceUrl": "https://www.rcmusic.com/ggs/about/facilities",
+      "note": "Royal Conservatory seating in the Temerty Theatre."
+    },
+    {
+      "venue": "Mazzoleni Concert Hall, 273 Bloor St W, Toronto, ON M5S 1W2",
+      "sourceId": "toronto-festivals",
+      "count": 237,
+      "sourceUrl": "https://www.rcmusic.com/ggs/about/facilities",
+      "note": "Royal Conservatory seating in Mazzoleni Concert Hall."
+    },
+    {
+      "venue": "Grand Theatre - Spriet Stage",
+      "sourceId": "tourism-london-special-events",
+      "count": 839,
+      "sourceUrl": "https://www.grandtheatre.com/theatre",
+      "note": "The Grand Theatre’s Spriet Stage in London."
+    },
+    {
+      "venue": "Grand Theatre - Auburn Stage",
+      "sourceId": "tourism-london-special-events",
+      "count": 144,
+      "sourceUrl": "https://www.grandtheatre.com/theatre",
+      "note": "Maximum seats in this flexible studio. Layout varies."
+    },
+    {
+      "venue": "Maja Prentice Theatre",
+      "sourceId": "sauga-arts",
+      "count": 198,
+      "sourceUrl": "https://www.mississauga.ca/arts-and-culture/locations/maja-prentice-theatre/",
+      "note": "Seating in the auditorium at Burnhamthorpe Library."
+    },
+    {
+      "venue": "Flato Markham Theatre",
+      "sourceId": "xenia-adaptive-concerts",
+      "count": 527,
+      "sourceUrl": "https://www2.markham.ca/markham/ccbs/indexfile/Agendas/2017/Development%20Services/pl170925/APPENDIX%20A%20Flato%20Markham%20Theatre%20Strategy%20by%20Interkom.pdf#page=25",
+      "note": "Flato Markham Theatre auditorium seating."
+    },
+    {
+      "venue": "Flato Markham Theatre",
+      "sourceId": "visit-markham",
+      "count": 527,
+      "sourceUrl": "https://www2.markham.ca/markham/ccbs/indexfile/Agendas/2017/Development%20Services/pl170925/APPENDIX%20A%20Flato%20Markham%20Theatre%20Strategy%20by%20Interkom.pdf#page=25",
+      "note": "Flato Markham Theatre auditorium seating."
+    }
+  ]
+}
