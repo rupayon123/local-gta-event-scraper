@@ -4,10 +4,16 @@
 
 ## Screenshots
 
-[![Desktop event results with attendance estimates, organizer participation details, and save actions](docs/screenshots/event-attendance-desktop.png)](https://local-gta-event-scraper.pages.dev/explore)
+**Homepage**
+
+[![Event Hunter homepage with its illustrated welcome panel, event explorer and agent skill links](docs/screenshots/event-home-desktop.webp)](https://local-gta-event-scraper.pages.dev/)
 
 <details>
-<summary>Calendar and mobile event details</summary>
+<summary>Browse results, the calendar and mobile event details</summary>
+
+**Event results on desktop**
+
+[![Desktop event results with attendance estimates, organizer participation details, and save actions](docs/screenshots/event-attendance-desktop.png)](https://local-gta-event-scraper.pages.dev/explore)
 
 **Month calendar**
 
