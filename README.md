@@ -9,9 +9,13 @@
 <details>
 <summary>Calendar and mobile event details</summary>
 
-| Calendar | Mobile event details |
-| --- | --- |
-| <img src="docs/screenshots/event-calendar.jpg" width="560" alt="Month calendar with day counts and multi-day event spans"> | <img src="docs/screenshots/event-attendance-mobile.png" width="250" alt="Mobile event card with a source-linked attendance estimate and organizer contact options"> |
+**Month calendar**
+
+[![Month calendar with day counts and multi-day event spans](docs/screenshots/event-calendar.jpg)](docs/screenshots/event-calendar.jpg)
+
+**Mobile event details**
+
+<a href="docs/screenshots/event-attendance-mobile.png"><img src="docs/screenshots/event-attendance-mobile.png" width="300" alt="Mobile event card with a source-linked attendance estimate and organizer contact options"></a>
 
 </details>
 
