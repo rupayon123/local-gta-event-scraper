@@ -18,8 +18,8 @@ class PublicDirectoryTests(unittest.TestCase):
         links = re.findall(r'<a [^>]*href="[^"]+/report\?[^"]+".*?</a>', page, re.S)
         self.assertEqual(len(links), 1)
         link = ElementTree.fromstring(links[0])
-        self.assertEqual("".join(link.itertext()).strip(), "Get help")
-        self.assertEqual(link.get("aria-label"), "Get help and submit a ticket")
+        self.assertEqual("".join(link.itertext()).strip(), "Get help / Submit a ticket")
+        self.assertIsNone(link.get("aria-label"))  # derive the accessible name from the visible action
         self.assertEqual(link.get("aria-haspopup"), "dialog")
         self.assertIsNotNone(link.find("svg[@aria-hidden='true']/path"))
         url = urlsplit(link.get("href"))
@@ -34,7 +34,11 @@ class PublicDirectoryTests(unittest.TestCase):
     def test_report_uses_ticket_form_across_site(self):
         pages = {"index": "Welcome", "explore": "Explore", "calendar": "Calendar",
                  "saved": "Saved events", "how-to": "How to", "alerts": "Email alerts"}
-        self.assertTrue((ROOT / "site/mission-control.js").is_file())
+        self.assertIn('Created by <strong>R.H.</strong>', (ROOT / 'site/index.html').read_text())
+        dialog = (ROOT / 'site/mission-control.js').read_text()
+        self.assertIn('<option value="feature">Suggestion</option>', dialog)
+        self.assertIn('id="invitation"', dialog)
+        self.assertNotIn("What went wrong?", dialog)
         for name, context in pages.items():
             with self.subTest(name=name):
                 self.assert_report_dialog((ROOT / f"site/{name}.html").read_text(), context)

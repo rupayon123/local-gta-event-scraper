@@ -250,7 +250,8 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .opportunity-link { display: flex; align-items: center; gap: .17rem; width: fit-content; min-height: 44px; padding-block: .25rem; font-size: .82rem; font-weight: 700; text-underline-offset: .2em; }
 .source-drawer { border-radius: .75rem; }
 .site-footer { border-top: 1px solid #e7e7e7; background: #fafafa; }
-.help-link { margin-inline-start: auto; white-space: nowrap; }
+.help-link { margin-inline-start: auto; max-width: 100%; text-align: center; }
+.help-link svg { flex: none; }
 @media (max-width: 475px) {
   .help-link { flex-basis: 100%; }
 }
@@ -367,7 +368,38 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .welcome-page .site-footer .shell { padding-block: .5rem; }
 .welcome-page .welcome-credit { font-size: .9rem; }
 .welcome-credit strong { color: var(--ink); }
-.welcome-page .help-link { flex-basis: auto; }
+.welcome-page .feedback-note { margin-inline-start: auto; font-size: .875rem; }
+.welcome-page .help-link { flex-basis: auto; margin-inline-start: 0; }
+@media (max-width: 580px) {
+  .welcome-page .site-footer .shell {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 0 .5rem;
+  }
+  .welcome-page .welcome-credit { align-self: end; }
+  .welcome-page .feedback-note { align-self: start; margin: 0; font-size: .78rem; }
+  .welcome-page .help-link {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    padding-inline: .8rem;
+    font-size: .875rem;
+    gap: .35rem;
+  }
+}
+@media (max-width: 380px) {
+  .welcome-page .welcome-credit { font-size: .84rem; }
+  .welcome-page .help-link { padding-inline: .68rem; }
+  .welcome-page .help-link svg { display: none; }
+}
+@media (max-width: 350px) {
+  .welcome-page .feedback-note { display: none; }
+  .welcome-page .welcome-credit { align-self: center; }
+  .welcome-page .help-link { padding-inline: .6rem; font-size: .84rem; }
+}
+@media (max-width: 19.9rem) {
+  .welcome-page .site-footer .shell { display: flex; }
+  .welcome-page .help-link { flex-basis: 100%; }
+}
 .welcome {
   display: grid;
   align-items: center;

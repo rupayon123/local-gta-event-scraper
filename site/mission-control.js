@@ -162,7 +162,7 @@
   const lock = glyph('M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',16);
   const copy = glyph('M9 9h11v12H9zM5 16H3V3h11v2');
   const check = glyph('m4 12 5 5L20 6');
-  // Hand-traced from Rupayon's family insignia. Keep both flowers stationary
+  // Hand-traced from the creator's family insignia. Keep both flowers stationary
   // as the two fish travel around the common center.
   const koi = `
     <path fill="#0a2838" d="M351 126Q383 140 405 166Q427 178 425 193L407 186Q431 224 431 265Q438 275 437 280L426 271Q418 306 411 324Q406 362 343 382Q370 362 389 327Q374 337 342 344Q371 323 390 301Q400 285 399 265L390 278L393 247Q386 221 359 203Q361 219 372 232Q343 225 338 188L326 176Q310 163 316 142Q322 117 351 126Z"/>
@@ -340,25 +340,26 @@
     const host = document.createElement('div');
     const shadow = host.attachShadow({mode:'open'});
     shadow.innerHTML = `
-      <dialog aria-labelledby="heading">
+      <dialog aria-labelledby="heading" aria-describedby="invitation">
         <header>
           ${core}
           <div><div class="project"></div><h2 id="heading" tabindex="-1">Submit a ticket</h2></div>
         </header>
         <button type="button" class="close" aria-label="Close ticket form">${closeGlyph}</button>
         <form>
+          <p id="invitation">Know of a missing event, have a suggestion, or need help? Let me know.</p>
           <div class="pair">
             <label><span>Name <small>(optional)</small></span><input name="name" maxlength="100" autocomplete="name" placeholder="Your name"></label>
-            <label>Issue type<select name="category">
-              <option value="bug">Bug</option><option value="content">Incorrect information</option>
-              <option value="accessibility">Accessibility</option><option value="feature">Suggestion</option>
-              <option value="other">Other</option>
+            <label>Topic<select name="category">
+              <option value="feature">Suggestion</option><option value="content">Missing or incorrect event</option>
+              <option value="bug">Bug</option><option value="accessibility">Accessibility</option>
+              <option value="other">Other feedback or help</option>
             </select></label>
           </div>
-          <label>Summary<input name="title" maxlength="120" required placeholder="What went wrong?"></label>
-          <label>Details<textarea name="description" rows="3" required placeholder="What happened? What did you expect?"></textarea></label>
+          <label>Summary<input name="title" maxlength="120" required placeholder="What would you like to share?"></label>
+          <label>Details<textarea name="description" rows="3" required placeholder="Describe your idea or the issue. Include an event link if you have one."></textarea></label>
           <mc-screenshots></mc-screenshots>
-          <p class="help">${lock}<span>This goes to Rupayon’s private inbox. Keep sensitive details out of your report and screenshots.</span></p>
+          <p class="help">${lock}<span>This goes directly to R.H. Leave sensitive details out of your message and screenshots.</span></p>
           <div hidden><input name="website" autocomplete="off" tabindex="-1" aria-label="Leave blank"></div>
           <p class="error" role="alert" tabindex="-1" hidden></p>
           <button class="primary" type="submit">${sendGlyph} Send ticket</button>
@@ -372,7 +373,7 @@
           <div class="message">
             <div class="eyebrow"></div>
             <h2 id="delivery" tabindex="-1"></h2>
-            <p class="description"></p>
+            <p class="description" id="receipt-description"></p>
             <div class="delivered details">
               <div class="reference"><div><small id="reference-status" role="status">Ticket number</small><strong></strong></div>
                 <button class="copy" type="button" aria-label="Copy ticket number" title="Copy ticket number">${copy}</button>
@@ -406,12 +407,13 @@
       copyId.disabled = done.disabled = !success;
       form.hidden = header.hidden = !editing;
       dialog.setAttribute('aria-labelledby', editing ? 'heading' : 'delivery');
+      dialog.setAttribute('aria-describedby', editing ? 'invitation' : 'receipt-description');
       if (!editing) {
         label.textContent = success ? 'Ticket delivered' : 'Sending ticket…';
         receipt.querySelector('.eyebrow').textContent = success ? 'Saved to database' : 'Mission Control';
         receipt.querySelector('.description').textContent = success
-          ? 'Your ticket is in Rupayon’s private project inbox.'
-          : 'Connecting to Rupayon’s private project inbox.';
+          ? 'Thanks for your feedback. Your ticket is in the private inbox.'
+          : 'Sending your ticket to the private inbox.';
         dialog.scrollTop = 0;
         label.focus({preventScroll:true});
       } else {

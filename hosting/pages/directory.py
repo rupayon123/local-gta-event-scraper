@@ -115,11 +115,11 @@ def frame(header, path, title, description, content, schema=None, event=False):
 <a class="text-button" href="/explore#sources">Calendar sources</a>
 <a class="text-button" href="/alerts">Get email alerts</a>
 <a class="primary-button help-link" href="https://rupayon-mission-control.rupayon123.chatgpt.site/report?project=local-gta-events&amp;source=web&amp;context={report_context}"
-   aria-label="Get help and submit a ticket" aria-haspopup="dialog" rel="noreferrer">
+   aria-haspopup="dialog" rel="noreferrer">
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <path d="M3 14v-2a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-5"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/>
   </svg>
-  Get help
+  Get help / Submit a ticket
 </a>
 </div></footer>
 <script src="/mission-control.js"></script>
