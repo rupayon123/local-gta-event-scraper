@@ -39,6 +39,8 @@ class PublicDirectoryTests(unittest.TestCase):
         self.assertIn('<option value="feature">Suggestion</option>', dialog)
         self.assertIn('id="invitation"', dialog)
         self.assertNotIn("What went wrong?", dialog)
+        self.assertIn("This goes directly to Rupayon.", dialog)
+        self.assertNotIn("This goes directly to R.H.", dialog)
         for name, context in pages.items():
             with self.subTest(name=name):
                 self.assert_report_dialog((ROOT / f"site/{name}.html").read_text(), context)

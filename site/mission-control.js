@@ -221,26 +221,29 @@
     :host([small]) .seal g{stroke-width:7.5}
     :host([small]) .detail{display:none}
     :host([phase="sent"]) .badge{opacity:1}
-    :host([phase="sent"]) svg{color:#72f5c6}
+    :host([phase="sent"]) svg,:host([green]) svg{color:#72f5c6}
     :host([phase="sending"]) svg{color:#62c5ff}
     :host([phase="idle"]) .wake,:host([small]) .wake{display:none}
   `;
   const clamp01 = n => Math.min(1,Math.max(0,n));
   function ease(n) { const x=clamp01(n); return x*x*(3-2*x); }
-  // Integral of smoothstep. The angle and its velocity are continuous at
-  // every boundary, including the instant the server confirms delivery.
-  function integral(x) { return x*x*x*(1-.5*x); }
+  // The dashboard and ticket receipts share a single swim. Add three turns
+  // over a steady orbit, changing colour only while both wakes are at full blur.
   const cruise = 78;
-  function orbit(t,start) {
-    const lead=.37, rise=1.03, hold=.46, fall=1.51;
-    const end=360*Math.ceil((start+2270)/360);
-    const peak=(end-start-cruise*(lead+rise/2))/(rise/2+hold+fall/2);
-    const a=clamp01((t-lead)/rise);
-    const b=clamp01((t-lead-rise-hold)/fall);
-    const angle=start+cruise*Math.min(t,lead+rise)+(peak-cruise)*rise*integral(a)
-      +peak*Math.min(hold,Math.max(0,t-lead-rise))+peak*fall*(b-integral(b));
-    const speed=(cruise+(peak-cruise)*ease(a))*(1-ease(b));
-    return {angle,speed};
+  const rise = .62, hold = .32, fall = .96;
+  const duration = rise + hold + fall;
+  const peak = 1080 / (rise / 2 + hold + fall / 2);
+  // Integral of smoothstep, so position and speed stay continuous at every
+  // boundary and when a second tap arrives in the middle of a turn.
+  function travel(x) { return x*x*x*(1-.5*x); }
+  function spinAt(t, {angle, speed, tint, target}) {
+    const up=clamp01(t/rise), down=clamp01((t-rise-hold)/fall);
+    return {
+      angle:angle + rise*(speed*up+(peak-speed)*travel(up))
+        + peak*(hold*clamp01((t-rise)/hold)+fall*(down-travel(down))),
+      speed:speed+(peak-speed)*ease(up)-peak*ease(down),
+      tint:tint+(target-tint)*ease((t-.52)/.51)
+    };
   }
   // The outline is drawn with absolute M/L/Q points. Each cross-section
   // follows the preceding one, with the largest lateral stroke at the fork.
@@ -266,7 +269,7 @@
     };
   }
   class Insignia extends HTMLElement {
-    static get observedAttributes() {return ['phase'];}
+    static get observedAttributes() {return ['phase','green'];}
     constructor(){
       super();
       const shadow=this.attachShadow({mode:'open'});
@@ -281,7 +284,10 @@
       this.svg=shadow.querySelector('svg');
       this.badge=shadow.querySelector('.badge');
       this.reduced=matchMedia('(prefers-reduced-motion: reduce)');
-      this.onPreference=()=>{if(this.reduced.matches)this.stop();};
+      this.onPreference=()=>{
+        if(this.reduced.matches)this.stop();
+        else if(this.getAttribute('phase')!=='sent')this.play();
+      };
       this.frame=()=>this.paint(performance.now());
     }
     connectedCallback(){
@@ -294,11 +300,20 @@
       this.stop();
     }
     attributeChangedCallback(name,oldPhase,phase){
-      if(this.isConnected && oldPhase!==phase)this.play();
+      if(!this.isConnected || oldPhase===phase)return;
+      if(name==='green'){
+        if(this.running && this.getAttribute('phase')==='swimming') {
+          this.startSpin(Number(this.hasAttribute('green')), performance.now());
+        }
+      } else this.play();
+    }
+    startSpin(target, now){
+      this.spin={...this.motion,target,start:now};
     }
     stop(){
       cancelAnimationFrame(this.raf);
       this.running=false;
+      this.spin=null;
       this.svg.style.removeProperty('color');
       this.badge.style.removeProperty('opacity');
       this.badge.style.removeProperty('transform');
@@ -312,42 +327,54 @@
     }
     play(){
       const phase=this.getAttribute('phase');
-      if(this.reduced.matches || (phase!=='sending' && phase!=='sent'))return this.stop();
+      if(this.reduced.matches || !['swimming','sending','sent'].includes(phase))return this.stop();
       if(!this.fish)this.fish=Array.from(this.shadowRoot.querySelectorAll('.fish'),group=>({
         group,body:group.querySelector('.body'),wake:group.querySelector('.wake'),
         flex:Array.from(group.querySelectorAll('.body path'),rig)
       }));
       cancelAnimationFrame(this.raf);
       const now=performance.now();
-      if(phase==='sending'||!this.running)this.begin=now;
+      if(phase!=='sent'||!this.running){
+        this.begin=now;
+        this.motion={angle:0,speed:0,tint:Number(this.hasAttribute('green'))};
+        this.spin=null;
+      }
       this.running=true;
       this.sent=phase==='sent'?now:null;
+      if(this.sent!==null)this.startSpin(1,now);
       this.paint(now);
     }
     paint(now){
       if(!this.running)return;
       const age=Math.max(0,now-this.begin)/1000;
       const t=this.sent===null?0:Math.max(0,now-this.sent)/1000;
-      if(t>=3.65)return this.stop();
-      const {angle,speed}=orbit(t,(age-t)*cruise);
-      const blur=ease((speed-225)/630);
-      const green=ease((t-1.31)/.63);
-      const lift=ease(age/.24)*(1-ease((t-2.98)/.64));
-      const radians=angle*Math.PI/180;
-      const phase=age*7.4+radians*.67;
-      this.svg.style.color='rgb('+Math.round(98+16*green)+','+Math.round(197+48*green)+','+Math.round(255-57*green)+')';
+      if(this.spin){
+        const elapsed=Math.max(0,(now-this.spin.start)/1000);
+        this.motion=spinAt(elapsed,this.spin);
+        if(elapsed>=duration){
+          this.motion.angle%=360;
+          this.motion.speed=0;
+          this.spin=null;
+        }
+      }
+      const {angle,speed,tint}=this.motion;
+      const blur=ease((speed-145)/630);
+      const lift=ease(age/.24);
+      const orbit=age*cruise;
+      const phase=age*7.4+orbit*Math.PI/180*.67;
+      this.svg.style.color='rgb('+Math.round(98+16*tint)+','+Math.round(197+48*tint)+','+Math.round(255-57*tint)+')';
       for(const [index,fish] of this.fish.entries()){
         // A small changing radius carries the fins across the petal edges.
         const stroke=phase+index*2.36;
         const scale=1-lift*(.065+.035*Math.sin(stroke*.5)*(1-blur));
-        const turn=-angle+lift*(1-blur)*Math.sin(stroke)*2.8;
+        const turn=-orbit-angle+lift*(1-blur)*Math.sin(stroke)*2.8;
         fish.group.setAttribute('transform',`translate(277 263) rotate(${turn}) scale(${scale}) translate(-277 -263)`);
         fish.wake.setAttribute('opacity',String(blur));
-        fish.body.setAttribute('opacity',String((1-blur*.995)*(1-(index?0:.13)*lift)));
+        fish.body.setAttribute('opacity',String((1-blur)*(1-(index?0:.13)*lift)));
         fish.body.style.filter=blur>.03?'blur('+(blur*5).toFixed(1)+'px)':'none';
         if(blur<.999)fish.flex.forEach(bend=>bend(stroke,lift));
       }
-      const check=ease((t-3.05)/.38);
+      const check=ease((t-duration)/.32);
       this.badge.style.opacity=String(check);
       this.badge.style.transform='scale('+(0.54+.46*check+.14*Math.sin(check*Math.PI))+')';
       this.raf=requestAnimationFrame(this.frame);
@@ -408,8 +435,8 @@
     .flow{stroke-dasharray:11 179;animation:mc-packet 1.1s linear infinite}
     .pending .delivered{visibility:hidden;pointer-events:none}
     .complete .flow{animation-direction:reverse;animation-iteration-count:2}
-    .complete .circuit,.complete .eyebrow{animation:confirm-color 3.65s both}
-    @keyframes confirm-color{0%,36%{color:#77eaff}53%,100%{color:#72f5d1}}
+    .complete .circuit,.complete .eyebrow{animation:confirm-color .51s .52s ease-in-out both}
+    @keyframes confirm-color{from{color:#77eaff}to{color:#72f5c6}}
     .complete .core,.complete .eyebrow,.complete .circuit{color:#72f5d1}
     .complete .core{background:radial-gradient(#36c9f53d,transparent 65%)}
     .message{padding:0 26px 26px;display:grid;justify-items:center;gap:12px}
@@ -462,7 +489,7 @@
           <label>Summary<input name="title" maxlength="120" required placeholder="What would you like to share?"></label>
           <label>Details<textarea name="description" rows="3" required placeholder="Describe your idea or the issue. Include an event link if you have one."></textarea></label>
           <mc-screenshots></mc-screenshots>
-          <p class="help">${lock}<span>This goes directly to R.H. Leave sensitive details out of your message and screenshots.</span></p>
+          <p class="help">${lock}<span>This goes directly to Rupayon. Leave sensitive details out of your message and screenshots.</span></p>
           <div hidden><input name="website" autocomplete="off" tabindex="-1" aria-label="Leave blank"></div>
           <p class="error" role="alert" tabindex="-1" hidden></p>
           <button class="primary" type="submit">${sendGlyph} Send ticket</button>
