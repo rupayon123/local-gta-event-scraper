@@ -186,56 +186,87 @@
     <path class="detail" d="M229 333Q260 327 281 336Q313 330 331 337M271 285Q271 314 281 336L292 290M268 388L281 336Q292 349 295 385M244 348L281 336L318 351M264 316L298 354M260 356L302 315"/>
     <circle cx="281" cy="336" r="6" fill="currentColor"/>
   `;
+  // The back koi disappears behind the opaque petals. The other one passes
+  // in front. Keep the paths in the original drawing's coordinate system.
+  function swimmer(layer) {
+    return `<g class="fish ${layer}">
+      <g transform="${layer === 'back' ? 'rotate(180 274 255)' : 'rotate(0)'}">
+        <g class="wake" opacity="0" stroke="currentColor" fill="none" transform="rotate(-62 277 263)">
+          <g style="filter:blur(8px)">
+            <circle cx="277" cy="263" r="132" stroke-width="25" opacity=".49" stroke-dasharray="405 430"/>
+            <circle cx="277" cy="263" r="140" stroke-width="11" opacity=".7" stroke-dasharray="240 650"/>
+          </g>
+          <g style="filter:blur(2.6px)">
+            <circle cx="277" cy="263" r="131" stroke-width="10" opacity=".78" stroke-dasharray="295 550"/>
+            <circle cx="277" cy="263" r="124" stroke-width="5" opacity=".56" stroke-dasharray="170 615"/>
+            <circle cx="277" cy="263" r="147" stroke-width="4" opacity=".76" stroke-dasharray="325 610"/>
+          </g>
+          <path stroke="#e0ffff" opacity=".66" stroke-width="2.3" d="M410 263A133 133 0 0 1 319 389M409 206A144 144 0 0 1 418 291"/>
+        </g>
+        <g class="body">${koi}</g>
+      </g>
+    </g>`;
+  }
   const crest = `<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    ${swimmer('back')}
     <g class="flowers">${flowers}</g>
-    <g class="fish">${koi}<g transform="rotate(180 274 255)">${koi}</g></g>
+    ${swimmer('front')}
   </g>`;
   const emblemStyles = `
     :host{display:inline-grid;place-items:center;aspect-ratio:1;position:relative;pointer-events:none;color:inherit}
     svg{display:block;width:100%;height:100%;overflow:visible;color:inherit;filter:drop-shadow(0 0 5px #36dffc42)}
     .detail{stroke-width:2.1;opacity:.82}
-    .flowers{color:#ddfaff;transform-origin:277px 263px}
-    .fish{transform-origin:277px 263px}
+    .flowers{color:#ddfaff}
     .badge{opacity:0;transform-origin:305px 288px}
     :host([small]) .seal g{stroke-width:7.5}
     :host([small]) .detail{display:none}
     :host([phase="sent"]) .badge{opacity:1}
-    @media(prefers-reduced-motion:no-preference){
-      :host([phase="sending"]) .flowers{transform:scale(.71);transition:transform .35s ease-out}
-      :host([phase="sent"]) .flowers{animation:open-flower 2.4s ease-in-out both}
-      :host([phase="sent"]) svg{animation:resolve-color 2.4s ease-in-out both}
-      :host([phase="sent"]) .badge{animation:confirm 2.4s ease-out both}
-    }
-    @keyframes open-flower{0%,77%{transform:scale(.71)}95%,100%{transform:scale(1)}}
-    @keyframes resolve-color{
-      0%,42%{color:#62c5ff;filter:drop-shadow(0 0 4px #56b9ff70)}
-      71%{color:#6dffcc;filter:drop-shadow(0 0 11px #52fbc2a8)}
-      100%{color:#72f5c6;filter:drop-shadow(0 0 5px #48f9c452)}
-    }
-    @keyframes confirm{0%,81%{opacity:0;transform:scale(.45)}91%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+    :host([phase="sent"]) svg{color:#72f5c6}
+    :host([phase="sending"]) svg{color:#62c5ff}
+    :host([phase="idle"]) .wake,:host([small]) .wake{display:none}
   `;
+  const clamp01 = n => Math.min(1,Math.max(0,n));
+  function ease(n) { const x=clamp01(n); return x*x*(3-2*x); }
+  // Integral of smoothstep. The angle and its velocity are continuous at
+  // every boundary, including the instant the server confirms delivery.
+  function integral(x) { return x*x*x*(1-.5*x); }
+  const cruise = 78;
+  function orbit(t,start) {
+    const lead=.37, rise=1.03, hold=.46, fall=1.51;
+    const end=360*Math.ceil((start+2270)/360);
+    const peak=(end-start-cruise*(lead+rise/2))/(rise/2+hold+fall/2);
+    const a=clamp01((t-lead)/rise);
+    const b=clamp01((t-lead-rise-hold)/fall);
+    const angle=start+cruise*Math.min(t,lead+rise)+(peak-cruise)*rise*integral(a)
+      +peak*Math.min(hold,Math.max(0,t-lead-rise))+peak*fall*(b-integral(b));
+    const speed=(cruise+(peak-cruise)*ease(a))*(1-ease(b));
+    return {angle,speed};
+  }
+  // The outline is drawn with absolute M/L/Q points. Each cross-section
+  // follows the preceding one, with the largest lateral stroke at the fork.
+  function rig(path) {
+    const rest=path.getAttribute('d');
+    const parts=rest.split(/(\d+ \d+)/g);
+    const joints=[];
+    for(let i=1;i<parts.length;i+=2){
+      const [x,y]=parts[i].split(' ').map(Number);
+      const dx=x-277,dy=y-263;
+      const distance=Math.hypot(dx,dy);
+      const u=clamp01((Math.atan2(dy,dx)+.87)/1.95);
+      const flex=(2.4+19*u*u)*(y>311 && x<380 ? 1.15 : 1);
+      joints.push({x,y,i,wx:dx*flex/distance,wy:dy*flex/distance,lag:u*5.4});
+    }
+    return (phase,strength)=>{
+      if(!strength){path.setAttribute('d',rest);return;}
+      for(const {x,y,i,wx,wy,lag} of joints){
+        const beat=Math.sin(phase-lag)*strength;
+        parts[i]=(x+wx*beat).toFixed(2)+' '+(y+wy*beat).toFixed(2);
+      }
+      path.setAttribute('d',parts.join(''));
+    };
+  }
   class Insignia extends HTMLElement {
     static get observedAttributes() {return ['phase'];}
-    attributeChangedCallback(name,oldPhase,phase) {
-      if (phase === oldPhase) return;
-      const fish = this.shadowRoot.querySelector('.fish');
-      const angle = -360 * (this.motion?.effect.getComputedTiming().progress || 0);
-      this.motion?.cancel();
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      if (reduced.matches || !fish.animate) return;
-      if (phase === 'sending') {
-        this.motion = fish.animate([{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],
-          {duration:5600, iterations:Infinity});
-      } else if (phase === 'sent') {
-        // Start at the exact angle of the pending orbit. Accelerate through
-        // the color change, ease to the original orientation, then hold.
-        this.motion = fish.animate([
-          {transform:'rotate('+angle+'deg)',offset:0,easing:'cubic-bezier(.42,.04,.74,.33)'},
-          {transform:'rotate(-820deg)',offset:.68,easing:'cubic-bezier(.28,.55,.42,1)'},
-          {transform:'rotate(-1080deg)',offset:1}
-        ], {duration:2110, iterations:1});
-      }
-    }
     constructor(){
       super();
       const shadow=this.attachShadow({mode:'open'});
@@ -247,6 +278,79 @@
         </g>
       </svg>`;
       addStyles(shadow,emblemStyles);
+      this.svg=shadow.querySelector('svg');
+      this.badge=shadow.querySelector('.badge');
+      this.reduced=matchMedia('(prefers-reduced-motion: reduce)');
+      this.onPreference=()=>{if(this.reduced.matches)this.stop();};
+      this.frame=()=>this.paint(performance.now());
+    }
+    connectedCallback(){
+      if(this.hasAttribute('small'))return;
+      this.reduced.addEventListener?.('change',this.onPreference);
+      this.play();
+    }
+    disconnectedCallback(){
+      this.reduced.removeEventListener?.('change',this.onPreference);
+      this.stop();
+    }
+    attributeChangedCallback(name,oldPhase,phase){
+      if(this.isConnected && oldPhase!==phase)this.play();
+    }
+    stop(){
+      cancelAnimationFrame(this.raf);
+      this.running=false;
+      this.svg.style.removeProperty('color');
+      this.badge.style.removeProperty('opacity');
+      this.badge.style.removeProperty('transform');
+      for(const fish of this.fish||[]){
+        fish.group.removeAttribute('transform');
+        fish.body.removeAttribute('opacity');
+        fish.body.style.removeProperty('filter');
+        fish.wake.setAttribute('opacity','0');
+        fish.flex.forEach(bend=>bend(0,0));
+      }
+    }
+    play(){
+      const phase=this.getAttribute('phase');
+      if(this.reduced.matches || (phase!=='sending' && phase!=='sent'))return this.stop();
+      if(!this.fish)this.fish=Array.from(this.shadowRoot.querySelectorAll('.fish'),group=>({
+        group,body:group.querySelector('.body'),wake:group.querySelector('.wake'),
+        flex:Array.from(group.querySelectorAll('.body path'),rig)
+      }));
+      cancelAnimationFrame(this.raf);
+      const now=performance.now();
+      if(phase==='sending'||!this.running)this.begin=now;
+      this.running=true;
+      this.sent=phase==='sent'?now:null;
+      this.paint(now);
+    }
+    paint(now){
+      if(!this.running)return;
+      const age=Math.max(0,now-this.begin)/1000;
+      const t=this.sent===null?0:Math.max(0,now-this.sent)/1000;
+      if(t>=3.65)return this.stop();
+      const {angle,speed}=orbit(t,(age-t)*cruise);
+      const blur=ease((speed-225)/630);
+      const green=ease((t-1.31)/.63);
+      const lift=ease(age/.24)*(1-ease((t-2.98)/.64));
+      const radians=angle*Math.PI/180;
+      const phase=age*7.4+radians*.67;
+      this.svg.style.color='rgb('+Math.round(98+16*green)+','+Math.round(197+48*green)+','+Math.round(255-57*green)+')';
+      for(const [index,fish] of this.fish.entries()){
+        // A small changing radius carries the fins across the petal edges.
+        const stroke=phase+index*2.36;
+        const scale=1-lift*(.065+.035*Math.sin(stroke*.5)*(1-blur));
+        const turn=-angle+lift*(1-blur)*Math.sin(stroke)*2.8;
+        fish.group.setAttribute('transform',`translate(277 263) rotate(${turn}) scale(${scale}) translate(-277 -263)`);
+        fish.wake.setAttribute('opacity',String(blur));
+        fish.body.setAttribute('opacity',String((1-blur*.995)*(1-(index?0:.13)*lift)));
+        fish.body.style.filter=blur>.03?'blur('+(blur*5).toFixed(1)+'px)':'none';
+        if(blur<.999)fish.flex.forEach(bend=>bend(stroke,lift));
+      }
+      const check=ease((t-3.05)/.38);
+      this.badge.style.opacity=String(check);
+      this.badge.style.transform='scale('+(0.54+.46*check+.14*Math.sin(check*Math.PI))+')';
+      this.raf=requestAnimationFrame(this.frame);
     }
   }
   customElements.define('mc-insignia', Insignia);
@@ -302,12 +406,12 @@
     .circuit{position:absolute;right:calc(50% + 81px);width:40%;color:var(--cyan)}
     .circuit:last-child{left:calc(50% + 81px);transform:scaleX(-1)}
     .flow{stroke-dasharray:11 179;animation:mc-packet 1.1s linear infinite}
-    .pending .delivered{display:none!important}
+    .pending .delivered{visibility:hidden;pointer-events:none}
     .complete .flow{animation-direction:reverse;animation-iteration-count:2}
-    .complete .circuit,.complete .eyebrow{animation:confirm-color 2.4s both}
-    @keyframes confirm-color{0%,42%{color:#77eaff}72%,100%{color:#72f5d1}}
+    .complete .circuit,.complete .eyebrow{animation:confirm-color 3.65s both}
+    @keyframes confirm-color{0%,36%{color:#77eaff}53%,100%{color:#72f5d1}}
     .complete .core,.complete .eyebrow,.complete .circuit{color:#72f5d1}
-    .complete .core{background:radial-gradient(#15d6ab3d,transparent 68%)}
+    .complete .core{background:radial-gradient(#36c9f53d,transparent 65%)}
     .message{padding:0 26px 26px;display:grid;justify-items:center;gap:12px}
     .message h2{margin:0;font-size:29px}
     .message p{font-size:15px;color:#c1d6e5;max-width:340px;text-wrap:balance}
@@ -318,7 +422,9 @@
     .reference small{display:block;color:#b2c8d8;font-size:13px;margin-bottom:4px}
     .reference strong{color:#dcf6ff;font:600 16px/1.4 var(--mono);letter-spacing:.25px;overflow-wrap:anywhere;user-select:all}
     .copy{background:#122e41;color:var(--cyan);padding:0;width:44px;flex:none}
-    .pending .message{padding-bottom:48px}
+    .message .description{min-height:2.9em}
+    .pending .message::after{content:"";position:absolute;bottom:95px;width:112px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);background-size:60% 100%;background-repeat:no-repeat;animation:waiting 1.6s ease-in-out infinite alternate}
+    @keyframes waiting{from{background-position:0 0}to{background-position:100% 0}}
     @keyframes mc-packet{from{stroke-dashoffset:12}to{stroke-dashoffset:-178}}
     @media(max-width:480px){form{padding:17px 17px 18px;gap:13px}header{padding:18px 47px 17px 15px;gap:10px}.pair{gap:9px}
       .core{width:54px;height:54px}.close{right:3px;top:7px}h2{font-size:24px}.project{font-size:10px;letter-spacing:.85px}
