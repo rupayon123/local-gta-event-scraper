@@ -10,7 +10,8 @@ const now = Date.parse('2026-12-22T15:00:00Z');
 const snapshot = {
   updatedAt: new Date(now).toISOString(),
   events: [
-    {id: 'a', url: origin + '/a', title: 'Teachers conference', audiences: ['teachers']},
+    {id: 'a', url: origin + '/a', title: 'Teachers conference', audiences: ['teachers'],
+      attendance: {kind:'expected',count:1200,wholeEvent:true,label:'1,200 expected · full event'}},
     {id: 'b', url: origin + '/b', title: 'School open day'},
   ].map((event) => ({...event, start: '2027-01-01', discoveredAt: new Date(now - 1000).toISOString()})),
 };
@@ -117,6 +118,7 @@ test('A partial AgentMail failure does not duplicate accepted digests or send to
   assert.notEqual(outgoing[0].headers['Idempotency-Key'], outgoing[1].headers['Idempotency-Key']);
   assert.equal(outgoing[1].headers['Idempotency-Key'], outgoing[2].headers['Idempotency-Key']);
   assert.match(outgoing[0].body.text, /Teachers conference/);
+  assert.match(outgoing[0].body.text, /Attendance · 1,200 expected · full event/);
   assert.doesNotMatch(outgoing[0].body.text, /School open day/);
   assert.match(outgoing[0].body.text, /\/api\/subscriptions\/unsubscribe\?token=/);
   assert.deepEqual(await sendDailyDigests(env, snapshot), {status: 'already_sent', sent: 0});

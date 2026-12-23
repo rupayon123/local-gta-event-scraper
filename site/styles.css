@@ -86,10 +86,11 @@ h2 { font-size: clamp(1.9rem, 3.6vw, 2.85rem); line-height: 1.06; letter-spacing
 .card-tags { display: flex; justify-content: flex-end; align-items: flex-start; gap: .35rem; flex-wrap: wrap; }
 .card-tags > span, .feature-tag { display: inline-block; padding: .14rem .36rem; border-radius: .18rem; background: #f0f0f0; color: #4d4d4d; font-size: .71rem; font-weight: 650; line-height: 1.45; }
 .card-tags > .is-free { background: var(--green-soft); color: var(--green); }
-.event-card h3 { font-size: clamp(1.13rem, 1.75vw, 1.4rem); line-height: 1.13; letter-spacing: -.025em; margin-bottom: .65rem; overflow-wrap: anywhere; }
+.event-card h3 { text-wrap: balance; font-size: clamp(1.13rem, 1.75vw, 1.4rem); line-height: 1.13; letter-spacing: -.025em; margin-bottom: .65rem; overflow-wrap: anywhere; }
 .event-link { font-weight: 690; text-decoration: none; }
 .event-link:hover .event-title { text-decoration: underline; }
-.event-link .arrow { display: inline-block; padding-inline-start: .4rem; color: var(--accent); font-family: var(--body); font-size: .78em; }
+.event-link .arrow::before { content: "\00a0"; }
+.event-link .arrow { white-space: nowrap; color: var(--accent); font-family: var(--body); font-size: .78em; }
 .event-date, .event-place, .event-description { margin-bottom: .45rem; font-size: .87rem; overflow-wrap: anywhere; }
 .event-date { font-weight: 650; }
 .event-place, .event-description { color: var(--soft-ink); }
@@ -798,7 +799,7 @@ details[open] > summary::after { transform: rotate(180deg); }
   stroke-linecap: round;
   fill: none;
 }
-.event-attendance span { min-width: 0; }
+.event-attendance span { min-width: 0; text-wrap: balance; }
 .event-attendance a {
   display: inline-flex;
   align-items: center;
