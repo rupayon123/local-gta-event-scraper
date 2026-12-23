@@ -250,6 +250,10 @@ h1 { margin-bottom: 1rem; font-size: clamp(3rem, 6.05vw, 5.35rem); line-height: 
 .opportunity-link { display: flex; align-items: center; gap: .17rem; width: fit-content; min-height: 44px; padding-block: .25rem; font-size: .82rem; font-weight: 700; text-underline-offset: .2em; }
 .source-drawer { border-radius: .75rem; }
 .site-footer { border-top: 1px solid #e7e7e7; background: #fafafa; }
+.help-link { margin-inline-start: auto; white-space: nowrap; }
+@media (max-width: 475px) {
+  .help-link { flex-basis: 100%; }
+}
 
 @media (max-width: 690px) {
   h1 { font-size: clamp(2.68rem, 9.3vw, 4.3rem); }

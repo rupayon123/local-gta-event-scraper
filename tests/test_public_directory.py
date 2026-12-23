@@ -1,5 +1,4 @@
 from pathlib import Path
-from html import unescape
 import json
 import re
 import sys
@@ -16,9 +15,14 @@ from event_details import event_path
 
 class PublicDirectoryTests(unittest.TestCase):
     def assert_report_dialog(self, page, context):
-        links = re.findall(r'<a [^>]*href="([^"]+)"[^>]*>Report an issue</a>', page)
+        links = re.findall(r'<a [^>]*href="[^"]+/report\?[^"]+".*?</a>', page, re.S)
         self.assertEqual(len(links), 1)
-        url = urlsplit(unescape(links[0]))
+        link = ElementTree.fromstring(links[0])
+        self.assertEqual("".join(link.itertext()).strip(), "Get help")
+        self.assertEqual(link.get("aria-label"), "Get help and submit a ticket")
+        self.assertEqual(link.get("aria-haspopup"), "dialog")
+        self.assertIsNotNone(link.find("svg[@aria-hidden='true']/path"))
+        url = urlsplit(link.get("href"))
         self.assertEqual(url.scheme, "https")
         self.assertEqual(url.hostname, "rupayon-mission-control.rupayon123.chatgpt.site")
         self.assertEqual(url.path, "/report")
@@ -58,7 +62,9 @@ class PublicDirectoryTests(unittest.TestCase):
                 self.assert_report_dialog(page, path)
             self.assertNotIn('/saved', paths)
             self.assertNotIn('/events/york', paths)
-            self.assertIn('noindex', (root / "404.html").read_text())
+            missing = (root / "404.html").read_text()
+            self.assertIn('noindex', missing)
+            self.assert_report_dialog(missing, "Page unavailable")
 
     def test_tags_and_non_http_links(self):
         self.assertEqual(topics(dict(interests=["finance"], audiences=["doctors"], winterHoliday=True)),
