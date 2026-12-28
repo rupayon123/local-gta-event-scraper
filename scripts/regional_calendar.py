@@ -3,6 +3,7 @@
 from datetime import date, datetime, timedelta, timezone
 import json
 import re
+import time
 from urllib.parse import parse_qs, urlsplit
 
 from event_sources import SourceError, _tribe_rows
@@ -20,7 +21,15 @@ def regional_rows(source, start, end, load):
 
     def read(page=None):
         path = f"https://{HOST}/api/calendars/{calendar}" + (f"/{page}" if page else "")
-        body, resolved = load(path, allowed_hosts={HOST})
+        for attempt in range(2):
+            try:
+                body, resolved = load(path, allowed_hosts={HOST})
+                break
+            except SourceError as error:
+                if attempt == 0 and re.search(r"\bHTTP 5\d\d\b", str(error)):
+                    time.sleep(2)
+                    continue
+                raise
         response = json.loads(body)
         if (resolved != path or response.get("id") != calendar or response.get("page") != (page or 1)
                 or response.get("start") != start.isoformat() or response.get("end") != end.isoformat()):

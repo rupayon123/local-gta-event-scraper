@@ -358,8 +358,8 @@
   {
     "id": "brampton-downtown",
     "name": "Downtown Brampton BIA",
-    "url": "https://downtownbramptonbia.ca/events/list/?ical=1",
-    "kind": "ics",
+    "url": "https://downtownbramptonbia.ca/wp-json/tribe/events/v1/events",
+    "kind": "tribe",
     "region": "Peel",
     "municipality": "Brampton",
     "pageUrl": "https://downtownbramptonbia.ca/events/"
