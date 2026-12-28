@@ -938,9 +938,13 @@ def _jsonld_rows(source):
     body, page_url = _load(source["url"])
     rows, candidates = _jsonld_parse(body, page_url)
     yield from rows
+    empty_marker = source.get("emptyMarker")
+    page_text = body.decode("utf-8", errors="ignore") if isinstance(body, (bytes, bytearray)) else str(body)
     event_path = source.get("eventPath")
     if not event_path:
         if not rows:
+            if empty_marker and empty_marker in page_text:
+                return
             raise SourceError("Publisher page has no recognized structured event records")
         return
     pattern = re.compile(event_path)
@@ -969,6 +973,8 @@ def _jsonld_rows(source):
         rows.extend(detail_rows)
         yield from detail_rows
     if not rows:
+        if empty_marker and empty_marker in page_text:
+            return
         raise SourceError("Publisher page has no recognized structured event records")
 
 

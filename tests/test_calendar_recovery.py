@@ -81,3 +81,17 @@ class RecoveryTests(unittest.TestCase):
         self.assertFalse(checked_today(tag, NOW.date()))
         self.assertTrue(checked_today(tag, NOW.date() - timedelta(days=1)))
         self.assertFalse(checked_today({"status":"ok","lastSuccessAt":"invalid"}, NOW.date()))
+
+    def test_jsonld_empty_marker_is_fail_closed(self):
+        from event_sources import SourceError, _jsonld_rows
+        marker = "No upcoming events yet. Please check back soon."
+        source = dict(id="ukraineinfo-oshawa", kind="jsonld", url="https://example.org/events", emptyMarker=marker)
+        with patch("event_sources._load", return_value=(f"<html><body><p>{marker}</p></body></html>".encode(), source["url"])):
+            self.assertEqual(list(_jsonld_rows(source)), [])
+        with patch("event_sources._load", return_value=(b"<html><body>Unexpected layout</body></html>", source["url"])):
+            with self.assertRaises(SourceError):
+                list(_jsonld_rows(source))
+        without_marker = dict(id="other", kind="jsonld", url="https://example.org/events")
+        with patch("event_sources._load", return_value=(f"<html><body><p>{marker}</p></body></html>".encode(), source["url"])):
+            with self.assertRaises(SourceError):
+                list(_jsonld_rows(without_marker))

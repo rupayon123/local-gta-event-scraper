@@ -1453,7 +1453,8 @@
     "interests": [
       "culture"
     ],
-    "category": "community"
+    "category": "community",
+    "emptyMarker": "No upcoming events yet. Please check back soon."
   },
   {
     "id": "ukraineinfo-oakville",
@@ -1465,7 +1466,8 @@
     "interests": [
       "culture"
     ],
-    "category": "community"
+    "category": "community",
+    "emptyMarker": "No upcoming events yet. Please check back soon."
   },
   {
     "id": "ukraineinfo-mississauga",
@@ -1477,7 +1479,8 @@
     "interests": [
       "culture"
     ],
-    "category": "community"
+    "category": "community",
+    "emptyMarker": "No upcoming events yet. Please check back soon."
   },
   {
     "id": "ukraineinfo-toronto",
@@ -1489,7 +1492,8 @@
     "interests": [
       "culture"
     ],
-    "category": "community"
+    "category": "community",
+    "emptyMarker": "No upcoming events yet. Please check back soon."
   },
   {
     "id": "jaffari",
